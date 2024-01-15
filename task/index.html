@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Demo</title>
+    <link rel="stylesheet" href="libs/css/styles.css">
+</head>
+
+<body>
+    <div id="preloader"></div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>API</th>
+                <th>API Description</th>
+                <th>Parameters</th>
+                <th>Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- API 1: Timezone API  -->
+            <tr>
+                <td>Timezone API</td>
+                <td>Get Timezone Information based on Coordinates</td>
+                <td>
+                    <!-- input fields for Timezone API parameters -->
+                    <label for="geoNamesLat">Latitude:</label>
+                    <input type="text" id="geoNamesLat">
+                    <label for="geoNamesLng">Longitude:</label>
+                    <input type="text" id="geoNamesLng">
+                    <button onclick="runApi('geoNamesTimezone')">Run</button>
+                </td>
+                <td id="resultGeoNamesTimezone"></td>
+            </tr>
+
+            <!-- API 2: CountryCode API -->
+            <tr>
+                <td>CountryCode API</td>
+                <td>Get ISO Country Code for a Given Point</td>
+                <td>
+                    <!-- input fields for CountryCode API parameters -->
+                    <label for="countryCodeLat">Latitude:</label>
+                    <input type="text" id="countryCodeLat">
+                    <label for="countryCodeLng">Longitude:</label>
+                    <input type="text" id="countryCodeLng">
+                    <button onclick="runApi('countryCode')">Run</button>
+                </td>
+                <td id="resultCountryCode"></td>
+            </tr>
+
+            <!-- API 3: Neighbourhood API -->
+            <!-- API 3: Neighbours API -->
+            <tr>
+                <td>Neighbours API</td>
+                <td>Returns all neighbours for a country or administrative division.</td>
+                <td>
+                    <!-- input fields for Neighbours API parameters -->
+                    <label for="neighboursCountry">Country Code:</label>
+                    <input type="text" id="neighboursCountry">
+                    <button onclick="runApi('neighbours')">Run</button>
+                </td>
+                <td id="resultNeighbours"></td>
+            </tr>
+
+        </tbody>
+    </table>
+
+    <script type="application/javascript" src="libs/js/jquery-2.2.3.min.js"></script>
+    <script type="application/javascript" src="libs/js/script.js"></script>
+</body>
+
+</html>
