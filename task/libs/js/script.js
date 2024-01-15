@@ -18,8 +18,8 @@ $(document).ready(function () {
             case 'countryCode':
                 callCountryCode();
                 break;
-            case 'neighbourhood':
-                callNeighbourhood();
+            case 'neighbours':
+                callNeighbours();
                 break;
         }
     };
@@ -141,38 +141,60 @@ $(document).ready(function () {
 
     // Function to handle API result and update HTML
     function handleApiResult(result, resultElementId, apiIdentifier) {
-        console.log(JSON.stringify(result));
-        console.log(result);
-    
-        // Check if the API call was successful based on the API identifier
-        if (result && (
-            (apiIdentifier === 'geoNamesTimezone' && result.timezoneId) ||
-            (apiIdentifier === 'countryCode' && result.countryCode) ||
-            (apiIdentifier === 'neighbours' && result.countryName) 
-        )) {
-            // Updating HTML with API data based on the API identifier
-            switch (apiIdentifier) {
-                case 'geoNamesTimezone':
+    console.log(JSON.stringify(result));
+    console.log(result);
+
+    // Check if the API call was successful based on the API identifier
+    if (result) {
+        // Update HTML with API data based on the API identifier
+        switch (apiIdentifier) {
+            case 'geoNamesTimezone':
+                if (result.timezoneId) {
                     $('#' + resultElementId).html('Timezone: ' + result.timezoneId);
-                    break;
-    
-                case 'countryCode':
+                } else {
+                    handleApiError(resultElementId);
+                }
+                break;
+
+            case 'countryCode':
+                if (result.countryCode) {
                     $('#' + resultElementId).html('Country Code: ' + result.countryCode);
-                    break;
-    
-                case 'neighbours':
-                    // Handle neighbours API data display here
-                    $('#' + resultElementId).html('Neighbours: ' + result.countryName);
-                    break;
-            }
-        } else {
-            // Handling the case where the API call was not successful
-            console.error('Error in API call:', result ? result : 'Unknown error');
+                } else {
+                    handleApiError(resultElementId);
+                }
+                break;
+
+            case 'neighbours':
+                if (result.geonames && result.geonames.length > 0) {
+                    var neighbours = result.geonames.map(function (neighbor) {
+                        return neighbor.name;
+                    });
+                    $('#' + resultElementId).html('Neighbours: ' + neighbours.join(', '));
+                } else {
+                    handleApiError(resultElementId);
+                }
+                break;
+
+            default:
+                // Handling the case where the API call was not successful or unknown
+                handleApiError(resultElementId);
+                break;
         }
-    
-        // To Hide preloader after API call is completed
-        hidePreloader();
+    } else {
+        // Handling the case where the API call was not successful or unknown
+        handleApiError(resultElementId);
     }
+
+    // To Hide preloader after API call is completed
+    hidePreloader();
+    }
+
+    // Function to handle API error
+    function handleApiError(resultElementId) {
+        console.error('Error in API call: Unknown error');
+        $('#' + resultElementId).html('Error in API call: Unknown error');
+    }
+
     
 
 
