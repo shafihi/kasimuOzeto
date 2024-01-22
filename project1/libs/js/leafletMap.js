@@ -1,0 +1,107 @@
+// Initialize Leaflet map
+var map = L.map('map', {
+    maxBounds: [
+        [-90, -180], // Southwest coordinates (bottom-left)
+        [90, 180]    // Northeast coordinates (top-right)
+    ],
+    minZoom: 2,    // Sets the minimum zoom level
+    maxZoom: 10,   // Sets the maximum zoom level 
+    worldCopyJump: false, // Prevents duplication of maps on the horizontal plane
+    maxBoundsViscosity: 1.0 // Limits movement of the map within the specified bounds
+});
+
+// Adds a tile layer
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// Function to update map with country borders
+function updateMap(countryCode) {
+    // Clears previous borders
+    map.eachLayer(layer => {
+        if (layer instanceof L.GeoJSON) {
+            map.removeLayer(layer);
+        }
+    });
+
+    // AJAX call to get specific country borders
+    $.ajax({
+        url: 'libs/php/countryBorders.php',
+        dataType: 'json',
+        success: function (bordersData) {
+            // Creates a Leaflet GeoJSON layer from the received data
+            var bordersLayer = L.geoJSON(bordersData, {
+                style: {
+                    color: '#3388ff',  // Border color for highlighted country
+                    weight: 2          // Border weight for highlighted country
+                }
+            });
+
+            // Adds the GeoJSON layer to the map
+            bordersLayer.addTo(map);
+
+            if (countryCode) {
+                // Finds the selected country feature
+                var selectedCountry = bordersData.features.find(country => country.properties.iso_a2 === countryCode);
+
+                if (selectedCountry) {
+                    // Highlights the selected country
+                    L.geoJSON(selectedCountry, {
+                        style: {
+                            color: '#ff0000',  // Highlights color for selected country
+                            weight: 3          // Highlights weight for selected country
+                        }
+                    }).addTo(map);
+
+                    // Calculates bounds based on the selected country feature
+                    var bounds = L.geoJSON(selectedCountry).getBounds();
+
+                    // Zooms and pans the map to fit the calculated bounds with a higher zoom level
+                    map.fitBounds(bounds, { padding: [10, 10], maxZoom: 12 }); 
+                }
+            }
+        },
+        error: function (error) {
+            console.error('Error fetching country borders:', error);
+        }
+    });
+
+}
+
+
+// Function to set the user's current location on page load
+function setCurrentLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                const { latitude, longitude } = position.coords;
+                fetch('libs/php/countryInfo.php?latitude=' + latitude + '&longitude=' + longitude)
+                    .then(response => response.json())
+                    .then(data => {
+                        const countryCode = data.countryCode;
+                        updateMap(countryCode);
+                    })
+                    .catch(error => console.error('Error fetching current location data:', error));
+            },
+            error => {
+                console.error('Error getting current location:', error);
+            }
+        );
+    } else {
+        console.error('Geolocation is not supported by this browser.');
+    }
+}
+
+// Event listener for country select change
+document.getElementById('countrySelect').addEventListener('change', function () {
+    var selectedCountryCode = this.value;
+    updateMap(selectedCountryCode);
+});
+
+// Triggers an initial map update without highlighting any country
+updateMap(null);
+
+// Function to determine and set the user's current location on page load
+document.addEventListener('DOMContentLoaded', function () {
+    setCurrentLocation();
+});
