@@ -15,6 +15,13 @@ body {
     padding: 0;
 }
 
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; /* Center items vertically */
+    padding: 10px 20px; 
+}
+
 #map-container {
     flex-grow: 1;
     align-items: center;
@@ -44,4 +51,19 @@ body {
     align-items: center;
     justify-content: center;
     z-index: 1000;
+}
+#countryInfoButton:active {
+    background-color: #ffffff;
+    color: #007bff; /* or any color you prefer for the inverted text */
+}
+
+@media (max-width: 767px) {
+    .navbar {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .country-select {
+        margin-top: 10px;
+    }
 }

@@ -10,9 +10,6 @@ function hideLoader() {
     loaderOverlay.style.display = 'none';
 }
 
-// Calling the function to show the loader when the page starts loading
-showLoader();
-
 // Function to fetch country data
 function fetchCountryData(countryCode) {
     // To show loader while fetching data
@@ -34,19 +31,6 @@ function fetchCountryData(countryCode) {
             console.error('Error fetching country data:', error);
             // To hide loader in case of an error
             hideLoader();
-        }
-    });
-
-    // Additional AJAX call to get country borders
-    $.ajax({
-        url: 'libs/php/countryBorders.php',
-        dataType: 'json',
-        success: function (borders) {
-            // To update the map with country borders
-            updateCountryBorders(borders);
-        },
-        error: function (error) {
-            console.error('Error fetching country borders:', error);
         }
     });
 }
@@ -102,5 +86,43 @@ function updateCountrySelect(countryList) {
     });
 }
 
-// Calls the function to fetch and populate the country select dropdown
-fetchCountryList();
+// Function to create and show country info button
+function createCountryInfoButton() {
+    console.log('createCountryInfoButton function called!'); 
+
+    // Adding click event listener to the existing button
+    var countryInfoButton = document.getElementById('countryInfoButton');
+    if (countryInfoButton) {
+        countryInfoButton.addEventListener('click', function () {
+            console.log('Button clicked!');
+            
+            // Get the selected country code from the dropdown
+            var selectedCountryCode = document.getElementById('countrySelect').value;
+
+            // Call the function to display the modal with country data
+            displayCountryData(selectedCountryCode);
+        });
+    } else {
+        console.error('Button not found.');
+    }
+}
+
+
+// Function to close the modal
+function closeModal() {
+    $('#countryInfoModal').modal('hide');
+}
+
+// Call the functions when the DOM content is loaded
+document.addEventListener('DOMContentLoaded', function () {
+    createCountryInfoButton();
+    fetchCountryList();
+
+    // Add click event listener to close button in the modal header
+    var closeModalButton = document.getElementById('countryInfoModal').querySelector('.close');
+    if (closeModalButton) {
+        closeModalButton.addEventListener('click', closeModal);
+    } else {
+        console.error('Close button not found.');
+    }
+});

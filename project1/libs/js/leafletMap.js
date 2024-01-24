@@ -1,4 +1,4 @@
-// Initialize Leaflet map
+// Initialising the Leaflet map
 var map = L.map('map', {
     maxBounds: [
         [-90, -180], // Southwest coordinates (bottom-left)
@@ -10,7 +10,7 @@ var map = L.map('map', {
     maxBoundsViscosity: 1.0 // Limits movement of the map within the specified bounds
 });
 
-// Adds a tile layer
+// Adding a tile layer
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
@@ -65,9 +65,7 @@ function updateMap(countryCode) {
             console.error('Error fetching country borders:', error);
         }
     });
-
 }
-
 
 // Function to set the user's current location on page load
 function setCurrentLocation() {
@@ -75,13 +73,18 @@ function setCurrentLocation() {
         navigator.geolocation.getCurrentPosition(
             position => {
                 const { latitude, longitude } = position.coords;
-                fetch('libs/php/countryInfo.php?latitude=' + latitude + '&longitude=' + longitude)
-                    .then(response => response.json())
-                    .then(data => {
+                $.ajax({
+                    url: 'libs/php/countryInfo.php',
+                    data: { latitude: latitude, longitude: longitude },
+                    dataType: 'json',
+                    success: function (data) {
                         const countryCode = data.countryCode;
                         updateMap(countryCode);
-                    })
-                    .catch(error => console.error('Error fetching current location data:', error));
+                    },
+                    error: function (error) {
+                        console.error('Error fetching current location data:', error);
+                    }
+                });
             },
             error => {
                 console.error('Error getting current location:', error);
@@ -98,10 +101,8 @@ document.getElementById('countrySelect').addEventListener('change', function () 
     updateMap(selectedCountryCode);
 });
 
-// Triggers an initial map update without highlighting any country
-updateMap(null);
-
 // Function to determine and set the user's current location on page load
 document.addEventListener('DOMContentLoaded', function () {
     setCurrentLocation();
+    updateMap(null); // Trigger initial map update without highlighting any country
 });
