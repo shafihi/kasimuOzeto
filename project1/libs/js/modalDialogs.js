@@ -1,28 +1,28 @@
 // libs/js/modalDialogs.js
 
 // Function to display modal dialogs with country data
-function displayCountryData() {
-    // Get the highlighted country feature
-    var highlightedLayer = map._layers[L.Util.stamp(highlightedLayer)]; // Assuming highlightedLayer is the variable storing the highlighted GeoJSON layer
-    var highlightedCountryCode = highlightedLayer.feature.properties.iso_a2;
-
+function displayCountryData(countryCode) {
     // AJAX call to get country information
     $.ajax({
-        url: 'libs/php/countryInfo.php',
-        data: { countryCode: highlightedCountryCode },
+        url: 'libs/php/countryBorders.php',
         dataType: 'json',
-        success: function (data) {
-            // Update the modal title with the highlighted country's name
-            var modalTitle = document.getElementById('countryInfoModalLabel');
-            modalTitle.innerText = data.countryName; // Assuming the country name is in the 'countryName' property of the data
+        success: function (bordersData) {
+            // Finds the selected country feature
+            var selectedCountry = bordersData.features.find(country => country.properties.iso_a2 === countryCode);
 
-            // Show the modal
-            $('#countryInfoModal').modal('show');
+            if (selectedCountry) {
+                // Update the modal title with the selected country's name
+                var modalTitle = document.getElementById('countryInfoModalLabel');
+                modalTitle.innerText = selectedCountry.properties.name;
 
-            // Rest of your code to populate modal content...
+                // Show the modal
+                $('#countryInfoModal').modal('show');
+            } else {
+                console.error('Selected country not found.');
+            }
         },
         error: function (error) {
-            console.error('Error fetching country information:', error);
+            console.error('Error fetching country borders:', error);
         }
     });
 }
