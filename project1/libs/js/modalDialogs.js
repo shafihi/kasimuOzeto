@@ -3,33 +3,41 @@
 // Function to display modal dialogs with country data
 function displayCountryData(countryCode) {
     if (countryCode) {
-        // AJAX call to get country information
-        $.ajax({
-            url: 'libs/php/countryBorders.php',
-            dataType: 'json',
-            success: function (bordersData) {
-                // Finds the selected country feature
-                var selectedCountry = bordersData.features.find(country => country.properties.iso_a2 === countryCode);
-
-                if (selectedCountry) {
-                    // Update the modal title with the selected country's name
-                    var modalTitle = document.getElementById('countryInfoModalLabel');
-                    modalTitle.innerText = selectedCountry.properties.name;
-
-                    // Show the modal
-                    $('#countryInfoModal').modal('show');
-                } else {
-                    console.error('Selected country not found.');
-                }
-            },
-            error: function (error) {
-                console.error('Error fetching country borders:', error);
-            }
-        });
+        // Use the provided country code to fetch additional information
+        fetchAdditionalCountryInfo(countryCode);
     } else {
-        // Use the user's current location to set the initial modal title
+        // Use the user's current location to set the initial modal title and body
         setCurrentLocationForModal();
     }
+}
+
+// Function to fetch additional country information by country code
+function fetchAdditionalCountryInfo(countryCode) {
+    // AJAX call to get additional country information
+    $.ajax({
+        url: 'libs/php/countryInfo.php',
+        data: { countryCode: countryCode },
+        dataType: 'json',
+        success: function (countryData) {
+            // Update the modal title with the selected country's name
+            var modalTitle = document.getElementById('countryInfoModalLabel');
+            modalTitle.innerText = countryData.countryName;
+
+            // Update the modal body with country information
+            var modalBody = document.getElementById('countryInfoModalBody');
+            modalBody.innerHTML = `
+                <p><strong>Continent:</strong> ${countryData.continentName}</p>
+                <p><strong>Capital:</strong> ${countryData.capital}</p>
+                <p><strong>Population:</strong> ${countryData.population}</p>
+            `;
+
+            // Show the modal
+            $('#countryInfoModal').modal('show');c
+        },
+        error: function (error) {
+            console.error('Error fetching additional country data:', error);
+        }
+    });
 }
 
 // Function to set the user's current location for modal title

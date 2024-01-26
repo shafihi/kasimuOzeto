@@ -36,44 +36,8 @@ function getCountryInfo($latitude, $longitude) {
     return $countryInfo;
 }
 
-// Function to fetch country name by country code
-function getCountryNameByCode($countryCode) {
-    $geoNamesUsername = 'shafihi';
-
-    if (!$countryCode) {
-        return ['error' => 'Country code not provided.'];
-    }
-
-    // GeoNames API endpoint for country information
-    $apiEndpoint = "http://api.geonames.org/countryInfoJSON?country=$countryCode&username=$geoNamesUsername";
-
-    // Initialises cURL session
-    $ch = curl_init($apiEndpoint);
-
-    // Set cURL options
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-    // Executes cURL session and get the response
-    $response = curl_exec($ch);
-
-    // Checks for cURL errors
-    if (curl_errno($ch)) {
-        // Handles cURL error
-        return ['error' => 'Failed to fetch country information.'];
-    }
-
-    // Closes cURL session
-    curl_close($ch);
-
-    // Decodes the JSON response
-    $countryInfo = json_decode($response, true);
-
-    // Extracts and returns the country name
-    return isset($countryInfo['countryName']) ? ['countryName' => $countryInfo['countryName']] : ['error' => 'Country name not found.'];
-}
-
 // Function to fetch additional country details by country code
-function getCountryDetailsByCode($countryCode) {
+function getCountryDetails($countryCode) {
     $geoNamesUsername = 'shafihi';
 
     if (!$countryCode) {
@@ -111,7 +75,7 @@ function getCountryDetailsByCode($countryCode) {
         'continentName' => $countryInfo['geonames'][0]['continentName'] ?? null,
     ];
 
-    return $details;
+    return array_merge($countryInfo, $details);
 }
 
 // Checks if latitude and longitude are provided in the request
@@ -128,7 +92,7 @@ if (isset($_GET['latitude']) && isset($_GET['longitude'])) {
     // Checks if country code is provided in the request
     $countryCode = $_GET['countryCode'];
 
-    $countryDetails = getCountryDetailsByCode($countryCode);
+    $countryDetails = getCountryDetails($countryCode);
 
     // Returns JSON response
     header('Content-Type: application/json');
