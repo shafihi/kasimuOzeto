@@ -12,7 +12,7 @@ function getCountryInfo($latitude, $longitude) {
     // GeoNames API endpoint for reverse geocoding
     $apiEndpoint = "http://api.geonames.org/countryCodeJSON?lat=$latitude&lng=$longitude&username=$geoNamesUsername";
 
-    // Initialises cURL session
+    // Initializes cURL session
     $ch = curl_init($apiEndpoint);
 
     // Set cURL options
@@ -33,8 +33,18 @@ function getCountryInfo($latitude, $longitude) {
     // Decodes the JSON response
     $countryInfo = json_decode($response, true);
 
-    return $countryInfo;
+    if (!isset($countryInfo['countryCode'])) {
+        return ['error' => 'Country information not found.'];
+    }
+
+    // Get additional country details
+    $countryDetails = getCountryDetails($countryInfo['countryCode']);
+
+    // Merge the details into the original response
+    return array_merge($countryInfo, $countryDetails);
 }
+
+
 
 // Function to fetch additional country details by country code
 function getCountryDetails($countryCode) {

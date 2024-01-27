@@ -49,7 +49,7 @@ function fetchAdditionalCountryInfo(countryCode) {
 }
 
 
-// Function to set the user's current location for modal title
+// Function to set the user's current location for modal title and body
 function setCurrentLocationForModal() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -60,9 +60,17 @@ function setCurrentLocationForModal() {
                     data: { latitude: latitude, longitude: longitude },
                     dataType: 'json',
                     success: function (data) {
-                        // Set the modal title with the message and the user's current country name
+                        // Set the modal title with the user's current country name
                         var modalTitle = document.getElementById('countryInfoModalLabel');
                         modalTitle.innerText = 'Your current location is ' + data.countryName;
+
+                        // Set the modal body with additional details
+                        var modalBody = document.getElementById('countryInfoModalBody');
+                        modalBody.innerHTML = `
+                            <p><strong>Continent:</strong> ${data.continentName}</p>
+                            <p><strong>Capital:</strong> ${data.capital}</p>
+                            <p><strong>Population:</strong> ${data.population}</p>
+                        `;
 
                         // Show the modal
                         $('#countryInfoModal').modal('show');
@@ -80,3 +88,4 @@ function setCurrentLocationForModal() {
         console.error('Geolocation is not supported by this browser.');
     }
 }
+
