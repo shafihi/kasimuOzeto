@@ -11,6 +11,7 @@ function displayCountryData(countryCode) {
     }
 }
 
+// Function to fetch additional country information and currency exchange details
 function fetchAdditionalCountryInfo(countryCode) {
     // AJAX call to get additional country information
     $.ajax({
@@ -36,6 +37,9 @@ function fetchAdditionalCountryInfo(countryCode) {
                     <p><strong>Population:</strong> ${population}</p>
                 `;
 
+                // Fetch currency exchange information based on the selected country code
+                fetchCurrencyExchangeInfo(countryCode, countryName);
+
                 // Show the modal
                 $('#countryInfoModal').modal('show');
             } catch (error) {
@@ -48,6 +52,51 @@ function fetchAdditionalCountryInfo(countryCode) {
     });
 }
 
+// Function to fetch currency exchange information based on the selected country code
+function fetchCurrencyExchangeInfo(countryCode, countryName) {
+    // AJAX call to get currency exchange information
+    $.ajax({
+        url: 'libs/php/countryInfo.php',
+        data: { countryCode: countryCode },
+        dataType: 'json',
+        success: function (countryData) {
+            try {
+                // Extract currency details from the country data
+                var currency = countryData.currencyCode;
+                
+                // AJAX call to get currency exchange information based on the currency code
+                $.ajax({
+                    url: 'libs/php/currencyExchange.php',
+                    data: { countryCode: currency },
+                    dataType: 'json',
+                    success: function (currencyData) {
+                        console.log('Currency Data:', currencyData); // Log the retrieved currency data
+                        try {
+                            // Update the modal body with currency information
+                            var modalBody = document.getElementById('countryInfoModalBody');
+                            var exchangeRateToUSD = currencyData[currency].exchangeRateToUSD;
+
+                            modalBody.innerHTML += `
+                                <p><strong>Currency:</strong> ${currency}</p>
+                                <p><strong>Exchange Rate to USD:</strong> ${exchangeRateToUSD}</p>
+                            `;
+                        } catch (error) {
+                            console.error('Error updating modal content with currency information:', error);
+                        }
+                    },
+                    error: function (error) {
+                        console.error('Error fetching currency exchange data:', error);
+                    }
+                });
+            } catch (error) {
+                console.error('Error extracting currency code from country data:', error);
+            }
+        },
+        error: function (error) {
+            console.error('Error fetching country data for currency exchange:', error);
+        }
+    });
+}
 
 // Function to set the user's current location for modal title and body
 function setCurrentLocationForModal() {
@@ -88,4 +137,3 @@ function setCurrentLocationForModal() {
         console.error('Geolocation is not supported by this browser.');
     }
 }
-

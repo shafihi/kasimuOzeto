@@ -47,6 +47,7 @@ function getCountryInfo($latitude, $longitude) {
 
 
 // Function to fetch additional country details by country code
+// Function to fetch additional country details by country code
 function getCountryDetails($countryCode) {
     $geoNamesUsername = 'shafihi';
 
@@ -57,36 +58,38 @@ function getCountryDetails($countryCode) {
     // GeoNames API endpoint for country information with additional details
     $apiEndpoint = "http://api.geonames.org/countryInfoJSON?country=$countryCode&formatted=true&username=$geoNamesUsername";
 
-    // Initialises cURL session
+    // Initialize cURL session
     $ch = curl_init($apiEndpoint);
 
     // Set cURL options
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
-    // Executes cURL session and get the response
+    // Execute cURL session and get the response
     $response = curl_exec($ch);
 
-    // Checks for cURL errors
+    // Check for cURL errors
     if (curl_errno($ch)) {
-        // Handles cURL error
+        // Handle cURL error
         return ['error' => 'Failed to fetch country information.'];
     }
 
-    // Closes cURL session
+    // Close cURL session
     curl_close($ch);
 
-    // Decodes the JSON response
+    // Decode the JSON response
     $countryInfo = json_decode($response, true);
 
-    // Extracts the required details (capital, population, continentName)
+    // Extract the required details (capital, population, continentName, currencyCode)
     $details = [
         'capital' => $countryInfo['geonames'][0]['capital'] ?? null,
         'population' => $countryInfo['geonames'][0]['population'] ?? null,
         'continentName' => $countryInfo['geonames'][0]['continentName'] ?? null,
+        'currencyCode' => $countryInfo['geonames'][0]['currencyCode'] ?? null,
     ];
 
     return array_merge($countryInfo, $details);
 }
+
 
 // Checks if latitude and longitude are provided in the request
 if (isset($_GET['latitude']) && isset($_GET['longitude'])) {

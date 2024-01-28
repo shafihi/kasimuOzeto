@@ -1,17 +1,14 @@
 <?php
+//libs/php/currencyExchange.php
+
 // Enable error reporting
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Function to fetch currency and exchange rate details for a specific country
-function getCurrencyExchangeDetails($countryCode) {
+function getCurrencyExchangeDetails() {
     // Replace 'YOUR_APP_ID' with your actual App ID from Open Exchange Rates
     $appId = 'd3b99d7548d24eeba6a035f31b964ba9';
-
-    // Check if country code is provided
-    if (!$countryCode) {
-        return ['error' => 'Country code not provided.'];
-    }
 
     // API endpoint for currency and exchange rate data
     $exchangeApiEndpoint = "https://openexchangerates.org/api/latest.json?app_id=$appId&base=USD";
@@ -57,16 +54,25 @@ function getCurrencyExchangeDetails($countryCode) {
         return ['error' => 'Currency exchange data not found.'];
     }
 
-    // Extracts the currency and exchange rate for the provided country code
-    $currency = isset($exchangeData['rates'][$countryCode]) ? $exchangeData['rates'][$countryCode] : null;
+    // Merge the exchange rates with currency codes
+    $mergedData = [];
+    foreach ($exchangeData['rates'] as $currencyCode => $exchangeRate) {
+        if (isset($currenciesData[$currencyCode])) {
+            $mergedData[$currencyCode] = [
+                'currency' => $currenciesData[$currencyCode],
+                'exchangeRateToUSD' => $exchangeRate
+            ];
+        }
+    }
 
-    // Return currency and currencies list
-    return ['currency' => $currency, 'currenciesList' => $currenciesData];
+    // Return the merged data
+    return $mergedData;
 }
 
 // Example usage:
-$countryCode = 'USD'; // Replace with the actual country code
-$result = getCurrencyExchangeDetails($countryCode);
-print_r($result);
-
+$result = getCurrencyExchangeDetails();
+// Set the header to indicate JSON content
+header('Content-Type: application/json');
+// Return the result as JSON
+echo json_encode($result);
 ?>
