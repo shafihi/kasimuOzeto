@@ -129,51 +129,45 @@ async function setCurrentLocationForModal() {
 // Function to fetch currency exchange information for the user's current location
 async function fetchCurrencyExchangeForCurrentLocation() {
     if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            async position => {
-                const { latitude, longitude } = position.coords;
-                try {
-                    const countryData = await $.ajax({
-                        url: 'libs/php/countryInfo.php',
-                        data: { latitude: latitude, longitude: longitude },
-                        dataType: 'json'
-                    });
+        try {
+            const position = await new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject);
+            });
+            const { latitude, longitude } = position.coords;
 
-                    // Extract currency code for the user's current location
-                    const currencyCode = countryData.currencyCode;
+            const countryData = await $.ajax({
+                url: 'libs/php/countryInfo.php',
+                data: { latitude: latitude, longitude: longitude },
+                dataType: 'json'
+            });
 
-                    // Fetch currency exchange information based on the currency code
-                    const currencyExchangeData = await $.ajax({
-                        url: 'libs/php/currencyExchange.php',
-                        data: { countryCode: currencyCode },
-                        dataType: 'json'
-                    });
+            // Extract currency code for the user's current location
+            const currencyCode = countryData.currencyCode;
 
-                    // Extract currency name and exchange rate from the currency exchange data
-                    const currencyName = currencyExchangeData[currencyCode].currency;
-                    const exchangeRateToUSD = currencyExchangeData[currencyCode].exchangeRateToUSD;
+            const currencyExchangeData = await $.ajax({
+                url: 'libs/php/currencyExchange.php',
+                data: { countryCode: currencyCode },
+                dataType: 'json'
+            });
 
-                    // Update the modal body with currency information
-                    const modalBody = document.getElementById('countryInfoModalBody');
-                    modalBody.innerHTML += `
-                        <p><strong>Currency:</strong> ${currencyName}</p>
-                        <p><strong>Exchange Rate to USD:</strong> ${exchangeRateToUSD}</p>
-                    `;
+            // Extract currency name and exchange rate from the currency exchange data
+            const currencyName = currencyExchangeData[currencyCode].currency;
+            const exchangeRateToUSD = currencyExchangeData[currencyCode].exchangeRateToUSD;
 
-                    // Show the modal after updating all information
-                    $('#countryInfoModal').modal('show');
-                } catch (error) {
-                    console.error('Error fetching currency exchange data for current location:', error);
-                }
-            },
-            error => {
-                console.error('Error getting current location:', error);
-            }
-        );
+            // Update the modal body with currency information
+            const modalBody = document.getElementById('countryInfoModalBody');
+            modalBody.innerHTML += `
+                <p><strong>Currency:</strong> ${currencyName}</p>
+                <p><strong>Exchange Rate to USD:</strong> ${exchangeRateToUSD}</p>
+            `;
+
+            // Show the modal after updating all information
+            $('#countryInfoModal').modal('show');
+        } catch (error) {
+            console.error('Error fetching currency exchange data for current location:', error);
+        }
     } else {
         console.error('Geolocation is not supported by this browser.');
     }
 }
-
-
 
