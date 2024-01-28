@@ -62,22 +62,24 @@ function fetchCurrencyExchangeInfo(countryCode, countryName) {
         success: function (countryData) {
             try {
                 // Extract currency details from the country data
-                var currency = countryData.currencyCode;
+                var currencyCode = countryData.currencyCode;
                 
                 // AJAX call to get currency exchange information based on the currency code
                 $.ajax({
                     url: 'libs/php/currencyExchange.php',
-                    data: { countryCode: currency },
+                    data: { countryCode: currencyCode },
                     dataType: 'json',
                     success: function (currencyData) {
                         console.log('Currency Data:', currencyData); // Log the retrieved currency data
                         try {
+                            // Extract currency name and exchange rate from the currency data
+                            var currencyName = currencyData[currencyCode].currency;
+                            var exchangeRateToUSD = currencyData[currencyCode].exchangeRateToUSD;
+
                             // Update the modal body with currency information
                             var modalBody = document.getElementById('countryInfoModalBody');
-                            var exchangeRateToUSD = currencyData[currency].exchangeRateToUSD;
-
                             modalBody.innerHTML += `
-                                <p><strong>Currency:</strong> ${currency}</p>
+                                <p><strong>Currency:</strong> ${currencyName}</p>
                                 <p><strong>Exchange Rate to USD:</strong> ${exchangeRateToUSD}</p>
                             `;
                         } catch (error) {
@@ -97,6 +99,7 @@ function fetchCurrencyExchangeInfo(countryCode, countryName) {
         }
     });
 }
+
 
 // Function to set the user's current location for modal title and body
 function setCurrentLocationForModal() {
