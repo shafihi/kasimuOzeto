@@ -1,8 +1,17 @@
-// Function to show loader
+// Variable to track if map rendering is complete
+var mapRendered = false;
+
+// Function to show loader for 5 seconds
 function showLoader() {
     var loaderOverlay = document.getElementById('loaderOverlay');
     loaderOverlay.style.display = 'flex';
+
+    // Hide loader after 5 seconds
+    setTimeout(function () {
+        hideLoader();
+    }, 5000); // 5000 milliseconds = 5 seconds
 }
+
 
 // Function to hide loader
 function hideLoader() {
@@ -24,13 +33,10 @@ function fetchCountryData(countryCode) {
             // To update modal dialogs with country data
             displayCountryData(data);
 
-            // To hide loader after fetching data
-            hideLoader();
         },
         error: function (error) {
             console.error('Error fetching country data:', error);
-            // To hide loader in case of an error
-            hideLoader();
+
         }
     });
 }
@@ -49,13 +55,10 @@ function fetchCountryList() {
             // Updates the country select dropdown
             updateCountrySelect(countryList);
 
-            // Hides loader after fetching data
-            hideLoader();
         },
         error: function (error) {
             console.error('Error fetching country list:', error);
-            // Hides loader in case of an error
-            hideLoader();
+
         }
     });
 }
@@ -86,26 +89,39 @@ function updateCountrySelect(countryList) {
     });
 }
 
+// Function to show loader overlay with spinner
+function showLoaderWithSpinner() {
+    var loaderOverlay = document.getElementById('loaderOverlay');
+    loaderOverlay.innerHTML = '<div id="loaderSpinner"></div>'; // Add spinner to loader overlay
+    loaderOverlay.style.display = 'flex';
+}
+
 // Function to create and show country info button
 function createCountryInfoButton() {
-    console.log('createCountryInfoButton function called!'); 
+    console.log('createCountryInfoButton function called!');
 
     // Adding click event listener to the existing button
     var countryInfoButton = document.getElementById('countryInfoButton');
     if (countryInfoButton) {
         countryInfoButton.addEventListener('click', function () {
             console.log('Button clicked!');
-            
+
+            // Show loader overlay with spinner
+            showLoaderWithSpinner();
+
             // Get the selected country code from the dropdown
             var selectedCountryCode = document.getElementById('countrySelect').value;
 
-            // Call the function to display the modal with country data
-            displayCountryData(selectedCountryCode);
+            // Call the function to display the modal with country data after a delay
+            setTimeout(function () {
+                displayCountryData(selectedCountryCode);
+            }, 1000); // Adjust the delay as needed
         });
     } else {
         console.error('Button not found.');
     }
 }
+
 
 
 // Function to close the modal

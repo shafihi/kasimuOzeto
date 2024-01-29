@@ -3,13 +3,14 @@
 // Function to display modal dialogs with country data
 async function displayCountryData(countryCode) {
     if (countryCode) {
-        // Use the provided country code to fetch additional information
         await fetchAdditionalCountryInfo(countryCode);
+        hideLoader(); // Hide loader after rendering modal
     } else {
-        // Use the user's current location to set the initial modal title and body
         await setCurrentLocationForModal();
+        hideLoader(); // Hide loader after rendering modal
     }
 }
+
 
 // Function to fetch flag URL for a given country code
 async function fetchFlagUrl(countryCode) {

@@ -1,3 +1,24 @@
+// Variable to track if map rendering is complete
+var mapRendered = false;
+
+// Function to show loader for 5 seconds only on page load
+function showLoader() {
+    var loaderOverlay = document.getElementById('loaderOverlay');
+    if (!mapRendered) { // Check if map rendering is complete
+        loaderOverlay.style.display = 'flex';
+        // Hide loader after 5 seconds only on page load
+        setTimeout(function () {
+            hideLoader();
+        }, 5000); // 5000 milliseconds = 5 seconds
+    }
+}
+
+// Function to hide loader
+function hideLoader() {
+    var loaderOverlay = document.getElementById('loaderOverlay');
+    loaderOverlay.style.display = 'none';
+}
+
 // Initialising the Leaflet map
 var map = L.map('map', {
     maxBounds: [
@@ -17,6 +38,14 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 // Function to update map with country borders
 function updateMap(countryCode) {
+    // Check if countryCode is null, indicating that this is a page load
+    var isPageLoad = countryCode === null;
+
+    // Show loader only on page load
+    if (isPageLoad) {
+        showLoader();
+    }
+
     // Clears previous borders
     map.eachLayer(layer => {
         if (layer instanceof L.GeoJSON) {
@@ -60,12 +89,25 @@ function updateMap(countryCode) {
                     map.fitBounds(bounds, { padding: [10, 10], maxZoom: 12 }); 
                 }
             }
+
+            // Set map rendering flag to true only on page load
+            if (isPageLoad) {
+                mapRendered = true;
+            }
+
+            // Hide loader only on page load
+            if (isPageLoad) {
+                hideLoader();
+            }
+
         },
         error: function (error) {
             console.error('Error fetching country borders:', error);
+
         }
     });
 }
+
 
 // Function to set the user's current location on page load
 function setCurrentLocation() {
@@ -83,15 +125,18 @@ function setCurrentLocation() {
                     },
                     error: function (error) {
                         console.error('Error fetching current location data:', error);
+
                     }
                 });
             },
             error => {
                 console.error('Error getting current location:', error);
+
             }
         );
     } else {
         console.error('Geolocation is not supported by this browser.');
+
     }
 }
 
