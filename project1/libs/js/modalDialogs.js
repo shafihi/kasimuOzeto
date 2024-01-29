@@ -11,7 +11,7 @@ async function displayCountryData(countryCode) {
     }
 }
 
-// Function to fetch additional country information and currency exchange details
+// Function to fetch additional country information, including weather, currency exchange details, and Wikipedia link
 async function fetchAdditionalCountryInfo(countryCode) {
     try {
         // AJAX call to get additional country information
@@ -21,9 +21,14 @@ async function fetchAdditionalCountryInfo(countryCode) {
             dataType: 'json'
         });
 
+        // Extract country name from the country data
+        const countryName = countryData.geonames && countryData.geonames[0] && countryData.geonames[0].countryName;
+
+        // Fetch latitude and longitude for the country
+        const { latitude, longitude } = await fetchCoordinates(countryName);
+
         // Update the modal title with the selected country's name
         const modalTitle = document.getElementById('countryInfoModalLabel');
-        const countryName = countryData.geonames && countryData.geonames[0] && countryData.geonames[0].countryName;
         modalTitle.innerText = (countryName !== undefined) ? countryName : 'Unknown';
 
         // Update the modal body with country information
@@ -41,12 +46,47 @@ async function fetchAdditionalCountryInfo(countryCode) {
         // Fetch currency exchange information based on the selected country code
         await fetchCurrencyExchangeInfo(countryCode, countryName);
 
+        // Fetch weather information based on the latitude and longitude
+        await fetchWeatherInfo(latitude, longitude);
+
+        // Fetch Wikipedia link for the country
+        const wikipediaLink = await fetchWikipediaLink(countryName);
+        console.log('Wikipedia Link:', wikipediaLink); // Log the Wikipedia link response
+
+        // Render Wikipedia link in the modal body
+        if (wikipediaLink) {
+            modalBody.innerHTML += `<p><strong>Wikipedia:</strong> <a href="${wikipediaLink}" target="_blank">${countryName}</a></p>`;
+        }
+
+
         // Show the modal
         $('#countryInfoModal').modal('show');
     } catch (error) {
         console.error('Error fetching additional country data:', error);
     }
 }
+
+
+async function fetchWikipediaLink(countryName) {
+    try {
+        // Replace spaces with underscores
+        const formattedCountryName = countryName.replace(/\s+/g, '_');
+
+        const response = await $.ajax({
+            url: 'libs/php/wikipediaInfo.php',
+            data: { countryName: formattedCountryName },
+            dataType: 'json'
+        });
+
+        // Assuming the Wikipedia link is returned in the 'wikipediaLink' field of the response
+        return response.wikipediaLink;
+    } catch (error) {
+        console.error('Error fetching Wikipedia link:', error);
+        return null;
+    }
+}
+
+
 
 // Function to fetch currency exchange information based on the selected country code
 async function fetchCurrencyExchangeInfo(countryCode, countryName) {
@@ -70,7 +110,7 @@ async function fetchCurrencyExchangeInfo(countryCode, countryName) {
 
         // Extract currency name and exchange rate from the currency data
         const currencyName = currencyExchangeData[currencyCode].currency;
-        const exchangeRateToUSD = currencyExchangeData[currencyCode].exchangeRateToUSD;
+        const exchangeRateToUSD = parseFloat(currencyExchangeData[currencyCode].exchangeRateToUSD).toFixed(2);
 
         // Update the modal body with currency information
         const modalBody = document.getElementById('countryInfoModalBody');
@@ -83,7 +123,65 @@ async function fetchCurrencyExchangeInfo(countryCode, countryName) {
     }
 }
 
-// Function to set the user's current location for modal title and body
+// Function to fetch weather information based on latitude and longitude
+async function fetchWeatherInfo(latitude, longitude) {
+    try {
+        // AJAX call to get weather information
+        const weatherData = await $.ajax({
+            url: 'libs/php/weatherInfo.php',
+            data: { latitude: latitude, longitude: longitude, appid: '5fc7d66a1cc0c2041e1a08c18dcbd51a' },
+            dataType: 'json'
+        });
+
+        // Extract weather details from the weather data
+        console.log('Weather data:', weatherData); // Log the weather data to check temperature values
+        const weatherDescription = weatherData.weather[0].description;
+        // Convert temperature from Kelvin to Celsius
+        const temperatureCelsius = (weatherData.main.temp - 273.15).toFixed(2);
+        console.log('Temperature in Celsius:', temperatureCelsius); // Log the converted temperature
+        const humidity = weatherData.main.humidity;
+
+        // Update the modal body with weather information
+        const modalBody = document.getElementById('countryInfoModalBody');
+        modalBody.innerHTML += `
+            <p><strong>Weather Description:</strong> ${weatherDescription}</p>
+            <p><strong>Temperature:</strong> ${temperatureCelsius} °C</p>
+            <p><strong>Humidity:</strong> ${humidity}%</p>
+        `;
+    } catch (error) {
+        console.error('Error fetching weather data:', error);
+    }
+}
+
+
+
+
+// Function to fetch coordinates for a given country name
+async function fetchCoordinates(countryName) {
+    try {
+        const response = await $.ajax({
+            url: 'https://nominatim.openstreetmap.org/search',
+            data: {
+                format: 'json',
+                q: countryName
+            },
+            dataType: 'json'
+        });
+
+        if (response.length > 0) {
+            return {
+                latitude: response[0].lat,
+                longitude: response[0].lon
+            };
+        } else {
+            throw new Error('Coordinates not found for the country.');
+        }
+    } catch (error) {
+        console.error('Error fetching coordinates:', error);
+        return null;
+    }
+}
+
 async function setCurrentLocationForModal() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -95,6 +193,9 @@ async function setCurrentLocationForModal() {
                         data: { latitude: latitude, longitude: longitude },
                         dataType: 'json'
                     });
+
+                    // Format country name (replace spaces with underscores)
+                    const countryName = data.countryName.replace(/\s+/g, '_');
 
                     // Set the modal title with the user's current country name
                     const modalTitle = document.getElementById('countryInfoModalLabel');
@@ -110,6 +211,18 @@ async function setCurrentLocationForModal() {
 
                     // Fetch currency exchange information for the user's current location
                     await fetchCurrencyExchangeForCurrentLocation();
+
+                    // Fetch weather information for the user's current location
+                    await fetchWeatherInfo(latitude, longitude);
+
+                    // Fetch Wikipedia link for the user's current location
+                    const wikipediaLink = await fetchWikipediaLink(countryName);
+                    console.log('Wikipedia Link:', wikipediaLink); // Log the Wikipedia link response
+
+                    // Render Wikipedia link in the modal body
+                    if (wikipediaLink) {
+                        modalBody.innerHTML += `<p><strong>Wikipedia:</strong> <a href="${wikipediaLink}" target="_blank">${data.countryName}</a></p>`;
+                    }
 
                     // Show the modal
                     $('#countryInfoModal').modal('show');
@@ -152,7 +265,7 @@ async function fetchCurrencyExchangeForCurrentLocation() {
 
             // Extract currency name and exchange rate from the currency exchange data
             const currencyName = currencyExchangeData[currencyCode].currency;
-            const exchangeRateToUSD = currencyExchangeData[currencyCode].exchangeRateToUSD;
+            const exchangeRateToUSD = parseFloat(currencyExchangeData[currencyCode].exchangeRateToUSD).toFixed(2);
 
             // Update the modal body with currency information
             const modalBody = document.getElementById('countryInfoModalBody');
@@ -170,4 +283,3 @@ async function fetchCurrencyExchangeForCurrentLocation() {
         console.error('Geolocation is not supported by this browser.');
     }
 }
-
