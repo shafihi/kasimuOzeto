@@ -11,7 +11,22 @@ async function displayCountryData(countryCode) {
     }
 }
 
-// Function to fetch additional country information, including weather, currency exchange details, and Wikipedia link
+// Function to fetch flag URL for a given country code
+async function fetchFlagUrl(countryCode) {
+    try {
+        const response = await $.ajax({
+            url: 'libs/php/flagInfo.php',
+            data: { countryCode: countryCode },
+            dataType: 'json'
+        });
+        return response.flagUrl;
+    } catch (error) {
+        console.error('Error fetching flag URL:', error);
+        return null;
+    }
+}
+
+// Function to fetch additional country information, including weather, currency exchange details, Wikipedia link, and flag
 async function fetchAdditionalCountryInfo(countryCode) {
     try {
         // AJAX call to get additional country information
@@ -23,9 +38,6 @@ async function fetchAdditionalCountryInfo(countryCode) {
 
         // Extract country name from the country data
         const countryName = countryData.geonames && countryData.geonames[0] && countryData.geonames[0].countryName;
-
-        // Fetch latitude and longitude for the country
-        const { latitude, longitude } = await fetchCoordinates(countryName);
 
         // Update the modal title with the selected country's name
         const modalTitle = document.getElementById('countryInfoModalLabel');
@@ -47,6 +59,24 @@ async function fetchAdditionalCountryInfo(countryCode) {
         await fetchCurrencyExchangeInfo(countryCode, countryName);
 
         // Fetch weather information based on the latitude and longitude
+        let latitude, longitude;
+
+        // Handle special cases where manual coordinates need to be specified
+        if (countryName === 'N. Cyprus') {
+            // Set coordinates for N. Cyprus
+            latitude = 35.1753;
+            longitude = 33.3653;
+        } else {
+            // Fetch coordinates for the country
+            const coordinates = await fetchCoordinates(countryName);
+            if (coordinates) {
+                latitude = coordinates.latitude;
+                longitude = coordinates.longitude;
+            } else {
+                throw new Error('Coordinates not found for the country.');
+            }
+        }
+
         await fetchWeatherInfo(latitude, longitude);
 
         // Fetch Wikipedia link for the country
@@ -58,6 +88,13 @@ async function fetchAdditionalCountryInfo(countryCode) {
             modalBody.innerHTML += `<p><strong>Wikipedia:</strong> <a href="${wikipediaLink}" target="_blank">${countryName}</a></p>`;
         }
 
+        // Fetch flag URL for the country
+        const flagUrl = await fetchFlagUrl(countryCode);
+
+        // Render flag in the modal body
+        if (flagUrl) {
+            modalBody.innerHTML += `<p><strong>Flag:</strong> <img src="${flagUrl}" alt="${countryName} Flag"></p>`;
+        }
 
         // Show the modal
         $('#countryInfoModal').modal('show');
@@ -156,32 +193,41 @@ async function fetchWeatherInfo(latitude, longitude) {
 
 
 
-// Function to fetch coordinates for a given country name
 async function fetchCoordinates(countryName) {
     try {
-        const response = await $.ajax({
-            url: 'https://nominatim.openstreetmap.org/search',
-            data: {
-                format: 'json',
-                q: countryName
-            },
-            dataType: 'json'
-        });
+        let latitude, longitude;
 
-        if (response.length > 0) {
-            return {
-                latitude: response[0].lat,
-                longitude: response[0].lon
-            };
+        // Handle special cases where manual coordinates need to be specified
+        if (countryName === 'N. Cyprus') {
+            // Set coordinates for N. Cyprus
+            latitude = 35.1753;
+            longitude = 33.3653;
         } else {
-            throw new Error('Coordinates not found for the country.');
+            const response = await $.ajax({
+                url: 'https://nominatim.openstreetmap.org/search',
+                data: {
+                    format: 'json',
+                    q: countryName
+                },
+                dataType: 'json'
+            });
+
+            if (response.length > 0) {
+                latitude = response[0].lat;
+                longitude = response[0].lon;
+            } else {
+                throw new Error('Coordinates not found for the country.');
+            }
         }
+
+        return { latitude, longitude };
     } catch (error) {
         console.error('Error fetching coordinates:', error);
         return null;
     }
 }
 
+// Function to fetch additional country information for the user's current location
 async function setCurrentLocationForModal() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -224,7 +270,15 @@ async function setCurrentLocationForModal() {
                         modalBody.innerHTML += `<p><strong>Wikipedia:</strong> <a href="${wikipediaLink}" target="_blank">${data.countryName}</a></p>`;
                     }
 
-                    // Show the modal
+                    // Fetch flag URL for the user's current location
+                    const flagUrl = await fetchFlagUrl(data.countryCode.toLowerCase());
+
+                    // Render flag in the modal body
+                    if (flagUrl) {
+                        modalBody.innerHTML += `<p><strong>Flag:</strong> <img src="${flagUrl}" alt="${data.countryName} Flag"></p>`;
+                    }
+
+                    // Show the modal after updating all information
                     $('#countryInfoModal').modal('show');
                 } catch (error) {
                     console.error('Error fetching current location data:', error);
