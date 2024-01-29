@@ -55,9 +55,6 @@ async function fetchAdditionalCountryInfo(countryCode) {
             <p><strong>Population:</strong> ${population}</p>
         `;
 
-        // Fetch currency exchange information based on the selected country code
-        await fetchCurrencyExchangeInfo(countryCode, countryName);
-
         // Fetch weather information based on the latitude and longitude
         let latitude, longitude;
 
@@ -78,6 +75,9 @@ async function fetchAdditionalCountryInfo(countryCode) {
         }
 
         await fetchWeatherInfo(latitude, longitude);
+
+        // Fetch currency exchange information based on the selected country code
+        await fetchCurrencyExchangeInfo(countryCode, countryName);
 
         // Fetch Wikipedia link for the country
         const wikipediaLink = await fetchWikipediaLink(countryName);
@@ -227,12 +227,13 @@ async function fetchCoordinates(countryName) {
     }
 }
 
-// Function to fetch additional country information for the user's current location
 async function setCurrentLocationForModal() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
             async position => {
                 const { latitude, longitude } = position.coords;
+                let wikipediaLink, flagUrl; // Declare both variables here
+
                 try {
                     const data = await $.ajax({
                         url: 'libs/php/countryInfo.php',
@@ -256,22 +257,24 @@ async function setCurrentLocationForModal() {
                     `;
 
                     // Fetch currency exchange information for the user's current location
-                    await fetchCurrencyExchangeForCurrentLocation();
+                    const currencyPromise = fetchCurrencyExchangeForCurrentLocation();
 
                     // Fetch weather information for the user's current location
-                    await fetchWeatherInfo(latitude, longitude);
+                    const weatherPromise = fetchWeatherInfo(latitude, longitude);
 
                     // Fetch Wikipedia link for the user's current location
-                    const wikipediaLink = await fetchWikipediaLink(countryName);
-                    console.log('Wikipedia Link:', wikipediaLink); // Log the Wikipedia link response
+                    wikipediaLink = await fetchWikipediaLink(countryName);
+
+                    // Fetch flag URL for the user's current location
+                    flagUrl = await fetchFlagUrl(data.countryCode.toLowerCase());
+
+                    // Wait for all promises to resolve
+                    await Promise.all([currencyPromise, weatherPromise]);
 
                     // Render Wikipedia link in the modal body
                     if (wikipediaLink) {
                         modalBody.innerHTML += `<p><strong>Wikipedia:</strong> <a href="${wikipediaLink}" target="_blank">${data.countryName}</a></p>`;
                     }
-
-                    // Fetch flag URL for the user's current location
-                    const flagUrl = await fetchFlagUrl(data.countryCode.toLowerCase());
 
                     // Render flag in the modal body
                     if (flagUrl) {
@@ -292,6 +295,7 @@ async function setCurrentLocationForModal() {
         console.error('Geolocation is not supported by this browser.');
     }
 }
+
 
 // Function to fetch currency exchange information for the user's current location
 async function fetchCurrencyExchangeForCurrentLocation() {
