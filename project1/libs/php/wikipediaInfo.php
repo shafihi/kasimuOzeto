@@ -1,11 +1,11 @@
 <?php
-// Get the country name from the request
+// Gets the country name from the request
 $countryName = $_GET['countryName'];
 
 // URL to fetch Wikipedia data for the country
 $url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' . urlencode($countryName);
 
-// Initialize cURL session
+// Initialises cURL session
 $curl = curl_init();
 
 // Set cURL options
@@ -22,17 +22,17 @@ curl_setopt_array($curl, [
     ],
 ]);
 
-// Execute cURL request
+// Executes cURL request
 $response = curl_exec($curl);
 
-// Check for errors
+// Checks for errors
 if ($response === false) {
     echo json_encode(['error' => 'Failed to fetch Wikipedia data']);
 } else {
-    // Parse response and extract the Wikipedia link
+    // Parses response and extract the Wikipedia link
     $data = json_decode($response, true);
     if (isset($data['content_urls']['desktop']['page'])) {
-        // Extract the Wikipedia link
+        // Extracts the Wikipedia link
         $wikipediaLink = $data['content_urls']['desktop']['page'];
         echo json_encode(['wikipediaLink' => $wikipediaLink]);
     } else {
@@ -40,6 +40,6 @@ if ($response === false) {
     }
 }
 
-// Close cURL session
+// Closes cURL session
 curl_close($curl);
 ?>

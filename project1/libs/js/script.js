@@ -80,7 +80,7 @@ function updateCountrySelect(countryList) {
     var features = countryList.features;
     features.sort((a, b) => a.properties.name.localeCompare(b.properties.name));
 
-    // Adds each country to the dropdown
+    // To Add each country to the dropdown
     features.forEach(function (country) {
         var option = document.createElement('option');
         option.text = country.properties.name;
@@ -100,22 +100,22 @@ function showLoaderWithSpinner() {
 function createCountryInfoButton() {
     console.log('createCountryInfoButton function called!');
 
-    // Adding click event listener to the existing button
+    // To Add click event listener to the existing button
     var countryInfoButton = document.getElementById('countryInfoButton');
     if (countryInfoButton) {
         countryInfoButton.addEventListener('click', function () {
             console.log('Button clicked!');
 
-            // Show loader overlay with spinner
+            // To Show loader overlay with spinner
             showLoaderWithSpinner();
 
-            // Get the selected country code from the dropdown
+            // To Get the selected country code from the dropdown
             var selectedCountryCode = document.getElementById('countrySelect').value;
 
-            // Call the function to display the modal with country data after a delay
+            // To Call the function to display the modal with country data after a delay
             setTimeout(function () {
                 displayCountryData(selectedCountryCode);
-            }, 1000); // Adjust the delay as needed
+            }, 1000); // To Adjust the delay
         });
     } else {
         console.error('Button not found.');
@@ -129,12 +129,12 @@ function closeModal() {
     $('#countryInfoModal').modal('hide');
 }
 
-// Call the functions when the DOM content is loaded
+// To Call the functions when the DOM content is loaded
 document.addEventListener('DOMContentLoaded', function () {
     createCountryInfoButton();
     fetchCountryList();
 
-    // Add click event listener to close button in the modal header
+    // To Add click event listener to close button in the modal header
     var closeModalButton = document.getElementById('countryInfoModal').querySelector('.close');
     if (closeModalButton) {
         closeModalButton.addEventListener('click', closeModal);

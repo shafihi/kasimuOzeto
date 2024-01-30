@@ -32,22 +32,22 @@ var map = L.map('map', {
 });
 
 
-// Adding a tile layer
+// To Add a tile layer
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
 // Function to update map with country borders
 function updateMap(countryCode) {
-    // Check if countryCode is null, indicating that this is a page load
+    // To Check if countryCode is null, indicating that this is a page load
     var isPageLoad = countryCode === null;
 
-    // Show loader only on page load
+    // To Show loader only on page load
     if (isPageLoad) {
         showLoader();
     }
 
-    // Clears previous borders
+    // To Clear previous borders
     map.eachLayer(layer => {
         if (layer instanceof L.GeoJSON) {
             map.removeLayer(layer);
@@ -59,7 +59,7 @@ function updateMap(countryCode) {
         url: 'libs/php/countryBorders.php',
         dataType: 'json',
         success: function (bordersData) {
-            // Creates a Leaflet GeoJSON layer from the received data
+            // To Create a Leaflet GeoJSON layer from the received data
             var bordersLayer = L.geoJSON(bordersData, {
                 style: {
                     color: '#3388ff',  // Border color for highlighted country
@@ -67,11 +67,11 @@ function updateMap(countryCode) {
                 }
             });
 
-            // Adds the GeoJSON layer to the map
+            // To Add the GeoJSON layer to the map
             bordersLayer.addTo(map);
 
             if (countryCode) {
-                // Finds the selected country feature
+                // To Find the selected country feature
                 var selectedCountry = bordersData.features.find(country => country.properties.iso_a2 === countryCode);
 
                 if (selectedCountry) {
@@ -83,20 +83,20 @@ function updateMap(countryCode) {
                         }
                     }).addTo(map);
 
-                    // Calculates bounds based on the selected country feature
+                    // To Calculate bounds based on the selected country feature
                     var bounds = L.geoJSON(selectedCountry).getBounds();
 
-                    // Zooms and pans the map to fit the calculated bounds with a higher zoom level
+                    // To Zoom and pan the map 
                     map.fitBounds(bounds, { padding: [10, 10], maxZoom: 12 }); 
                 }
             }
 
-            // Set map rendering flag to true only on page load
+            // To Set map rendering flag to true only on page load
             if (isPageLoad) {
                 mapRendered = true;
             }
 
-            // Hide loader only on page load
+            // To Hide loader only on page load
             if (isPageLoad) {
                 hideLoader();
             }
@@ -176,5 +176,5 @@ document.getElementById('countrySelect').addEventListener('change', function () 
 // Function to determine and set the user's current location on page load
 document.addEventListener('DOMContentLoaded', function () {
     setCurrentLocation();
-    updateMap(null); // Trigger initial map update without highlighting any country
+    updateMap(null); // Triggers initial map update without highlighting any country
 });

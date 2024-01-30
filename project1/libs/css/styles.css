@@ -18,7 +18,7 @@ body {
 .navbar {
     display: flex;
     justify-content: space-between;
-    align-items: center; /* Center items vertically */
+    align-items: center; 
     padding: 10px 20px; 
 }
 
@@ -54,7 +54,7 @@ body {
 }
 #countryInfoButton:active {
     background-color: #ffffff;
-    color: #007bff; /* or any color you prefer for the inverted text */
+    color: #007bff; 
 }
 
 @media (max-width: 767px) {

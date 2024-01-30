@@ -10,40 +10,40 @@ function fetchWeatherData($latitude, $longitude) {
     // Construct the API URL
     $url = "https://api.openweathermap.org/data/2.5/weather?lat={$latitude}&lon={$longitude}&appid={$apiKey}";
 
-    // Initialize cURL session
+    // Initialises cURL session
     $ch = curl_init();
 
-    // Set cURL options
+    // Sets cURL options
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // For testing only. Remove in production.
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); 
 
-    // Execute the cURL request
+    // Executes the cURL request
     $response = curl_exec($ch);
 
-    // Check for errors
+    // Checks for errors
     if (curl_errno($ch)) {
         $error = curl_error($ch);
         curl_close($ch);
         return json_encode(array('error' => 'Failed to fetch weather data: ' . $error));
     }
 
-    // Close cURL session
+    // Closes cURL session
     curl_close($ch);
 
-    // Return the response
+    // Returns the response
     return $response;
 }
 
-// Check if latitude and longitude are provided
+// Checks if latitude and longitude are provided
 if (isset($_GET['latitude']) && isset($_GET['longitude'])) {
     $latitude = $_GET['latitude'];
     $longitude = $_GET['longitude'];
 
-    // Fetch weather data for the specified location
+    // Fetches weather data for the specified location
     $weatherData = fetchWeatherData($latitude, $longitude);
 
-    // Output the weather data as JSON
+    // Outputs the weather data as JSON
     header('Content-Type: application/json');
     echo $weatherData;
 } else {

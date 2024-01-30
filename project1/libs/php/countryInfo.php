@@ -12,7 +12,7 @@ function getCountryInfo($latitude, $longitude) {
     // GeoNames API endpoint for reverse geocoding
     $apiEndpoint = "http://api.geonames.org/countryCodeJSON?lat=$latitude&lng=$longitude&username=$geoNamesUsername";
 
-    // Initializes cURL session
+    // Initialises cURL session
     $ch = curl_init($apiEndpoint);
 
     // Set cURL options
@@ -37,16 +37,13 @@ function getCountryInfo($latitude, $longitude) {
         return ['error' => 'Country information not found.'];
     }
 
-    // Get additional country details
+    // To Get additional country details
     $countryDetails = getCountryDetails($countryInfo['countryCode']);
 
-    // Merge the details into the original response
+    // To Merge the details into the original response
     return array_merge($countryInfo, $countryDetails);
 }
 
-
-
-// Function to fetch additional country details by country code
 // Function to fetch additional country details by country code
 function getCountryDetails($countryCode) {
     $geoNamesUsername = 'shafihi';
@@ -58,28 +55,28 @@ function getCountryDetails($countryCode) {
     // GeoNames API endpoint for country information with additional details
     $apiEndpoint = "http://api.geonames.org/countryInfoJSON?country=$countryCode&formatted=true&username=$geoNamesUsername";
 
-    // Initialize cURL session
+    // Initialises cURL session
     $ch = curl_init($apiEndpoint);
 
     // Set cURL options
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
-    // Execute cURL session and get the response
+    // Executes cURL session and get the response
     $response = curl_exec($ch);
 
-    // Check for cURL errors
+    // Checks for cURL errors
     if (curl_errno($ch)) {
         // Handle cURL error
         return ['error' => 'Failed to fetch country information.'];
     }
 
-    // Close cURL session
+    // Closes cURL session
     curl_close($ch);
 
     // Decode the JSON response
     $countryInfo = json_decode($response, true);
 
-    // Extract the required details (capital, population, continentName, currencyCode)
+    // Extracts the required details (capital, population, continentName, currencyCode)
     $details = [
         'capital' => $countryInfo['geonames'][0]['capital'] ?? null,
         'population' => $countryInfo['geonames'][0]['population'] ?? null,
