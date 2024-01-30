@@ -26,10 +26,11 @@ var map = L.map('map', {
         [90, 180]    // Northeast coordinates (top-right)
     ],
     minZoom: 2,    // Sets the minimum zoom level
-    maxZoom: 10,   // Sets the maximum zoom level 
+    maxZoom: 18,   // Sets the maximum zoom level 
     worldCopyJump: false, // Prevents duplication of maps on the horizontal plane
     maxBoundsViscosity: 1.0 // Limits movement of the map within the specified bounds
 });
+
 
 // Adding a tile layer
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -115,6 +116,30 @@ function setCurrentLocation() {
         navigator.geolocation.getCurrentPosition(
             position => {
                 const { latitude, longitude } = position.coords;
+
+                // Add marker for current location
+                var marker = L.marker([latitude, longitude]).addTo(map);
+                
+                // Fetch city name using reverse geocoding
+                $.ajax({
+                    url: 'https://nominatim.openstreetmap.org/reverse',
+                    data: {
+                        format: 'json',
+                        lat: latitude,
+                        lon: longitude,
+                        zoom: 18
+                    },
+                    dataType: 'json',
+                    success: function (data) {
+                        const cityName = data.address.city || data.address.town || data.address.village || data.address.hamlet;
+                        marker.bindPopup(`<b>Your current location:</b><br>${cityName}`).openPopup();
+                    },
+                    error: function (error) {
+                        console.error('Error fetching city data:', error);
+                        marker.bindPopup("<b>Your current location</b>").openPopup(); // Show default popup if city name not available
+                    }
+                });
+
                 $.ajax({
                     url: 'libs/php/countryInfo.php',
                     data: { latitude: latitude, longitude: longitude },
@@ -139,6 +164,8 @@ function setCurrentLocation() {
 
     }
 }
+
+
 
 // Event listener for country select change
 document.getElementById('countrySelect').addEventListener('change', function () {
