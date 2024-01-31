@@ -1,5 +1,3 @@
-//libs/js/script.js
-
 // Variable to track if map rendering is complete
 var mapRendered = false;
 
@@ -13,7 +11,6 @@ function showLoader() {
         hideLoader();
     }, 5000); // 5000 milliseconds = 5 seconds
 }
-
 
 // Function to hide loader
 function hideLoader() {
@@ -34,11 +31,9 @@ function fetchCountryData(countryCode) {
         success: function (data) {
             // To update modal dialogs with country data
             displayCountryData(data);
-
         },
         error: function (error) {
             console.error('Error fetching country data:', error);
-
         }
     });
 }
@@ -56,11 +51,9 @@ function fetchCountryList() {
             console.log('Fetched Country List:', countryList); // Logs the fetched country list
             // Updates the country select dropdown
             updateCountrySelect(countryList);
-
         },
         error: function (error) {
             console.error('Error fetching country list:', error);
-
         }
     });
 }
@@ -98,34 +91,6 @@ function showLoaderWithSpinner() {
     loaderOverlay.style.display = 'flex';
 }
 
-// Function to create and show country info button
-function createCountryInfoButton() {
-    console.log('createCountryInfoButton function called!');
-
-    // To Add click event listener to the existing button
-    var countryInfoButton = document.getElementById('countryInfoButton');
-    if (countryInfoButton) {
-        countryInfoButton.addEventListener('click', function () {
-            console.log('Button clicked!');
-
-            // To Show loader overlay with spinner
-            showLoaderWithSpinner();
-
-            // To Get the selected country code from the dropdown
-            var selectedCountryCode = document.getElementById('countrySelect').value;
-
-            // To Call the function to display the modal with country data after a delay
-            setTimeout(function () {
-                displayCountryData(selectedCountryCode);
-            }, 1000); // To Adjust the delay
-        });
-    } else {
-        console.error('Button not found.');
-    }
-}
-
-
-
 // Function to close the modal
 function closeModal() {
     $('#countryInfoModal').modal('hide');
@@ -133,7 +98,6 @@ function closeModal() {
 
 // To Call the functions when the DOM content is loaded
 document.addEventListener('DOMContentLoaded', function () {
-    createCountryInfoButton();
     fetchCountryList();
 
     // To Add click event listener to close button in the modal header
