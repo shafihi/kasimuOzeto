@@ -43,13 +43,22 @@ var easyButton = L.easyButton({
     states: [{
         stateName: 'default',
         icon: '<img src="libs/img/info.svg" style="width: 15px; height: 20px;">', // Path to the icon image
-        title: 'Hello World',
+        title: 'Show Country Info',
         onClick: function(btn, map) {
-            alert('Hello World!');
+            console.log('EasyButton clicked!');
+            // To Show loader overlay with spinner
+            showLoaderWithSpinner();
+
+            // To Get the selected country code from the dropdown
+            var selectedCountryCode = document.getElementById('countrySelect').value;
+
+            // To Call the function to display the modal with country data after a delay
+            setTimeout(function () {
+                displayCountryData(selectedCountryCode);
+            }, 1000); // To Adjust the delay
         }
     }]
 }).addTo(map);
-
 
 // Function to update map with country borders
 function updateMap(countryCode) {
