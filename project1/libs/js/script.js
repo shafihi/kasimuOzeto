@@ -1,3 +1,5 @@
+//libs/js/script.js
+
 // Variable to track if map rendering is complete
 var mapRendered = false;
 

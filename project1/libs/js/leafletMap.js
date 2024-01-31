@@ -1,3 +1,5 @@
+//libs/js/leafletMap.js
+
 // Variable to track if map rendering is complete
 var mapRendered = false;
 
@@ -31,10 +33,14 @@ var map = L.map('map', {
     maxBoundsViscosity: 1.0 // Limits movement of the map within the specified bounds
 });
 
-
 // To Add a tile layer
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// Add EasyButton for additional functionality
+var easyButton = L.easyButton('fa-globe', function(btn, map){
+    alert('Hello World!');
 }).addTo(map);
 
 // Function to update map with country borders
@@ -109,7 +115,6 @@ function updateMap(countryCode) {
     });
 }
 
-
 // Function to set the user's current location on page load
 function setCurrentLocation() {
     if (navigator.geolocation) {
@@ -164,8 +169,6 @@ function setCurrentLocation() {
 
     }
 }
-
-
 
 // Event listener for country select change
 document.getElementById('countrySelect').addEventListener('change', function () {
