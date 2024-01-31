@@ -42,7 +42,7 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 var easyButton = L.easyButton({
     states: [{
         stateName: 'default',
-        icon: '<img src="libs/img/info.svg" style="width: 15px; height: 20px;">', // Path to the icon image
+        icon: '<img src="libs/img/info.svg" style="width: 15px; height: 25px;">', // Path to the icon image
         title: 'Show Country Info',
         onClick: function(btn, map) {
             console.log('EasyButton clicked!');
