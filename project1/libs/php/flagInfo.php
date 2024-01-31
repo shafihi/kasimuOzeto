@@ -1,5 +1,5 @@
 <?php
-
+// libs/php/flagInfo.php
 function fetchFlagImageUrl($countryCode) {
     // Base URL for the flag API
     $baseUrl = 'https://flagcdn.com/';

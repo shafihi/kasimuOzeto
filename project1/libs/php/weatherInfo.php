@@ -1,5 +1,5 @@
 <?php
-
+// libs/php/weatherInfo.php
 // OpenWeather API key
 $apiKey = '5fc7d66a1cc0c2041e1a08c18dcbd51a';
 

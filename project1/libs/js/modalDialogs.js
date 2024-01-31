@@ -11,7 +11,6 @@ async function displayCountryData(countryCode) {
     }
 }
 
-
 // Function to fetch flag URL for a given country code
 async function fetchFlagUrl(countryCode) {
     try {
@@ -104,7 +103,6 @@ async function fetchAdditionalCountryInfo(countryCode) {
     }
 }
 
-
 async function fetchWikipediaLink(countryName) {
     try {
         // To Replace spaces with underscores
@@ -123,8 +121,6 @@ async function fetchWikipediaLink(countryName) {
         return null;
     }
 }
-
-
 
 // Function to fetch currency exchange information based on the selected country code
 async function fetchCurrencyExchangeInfo(countryCode, countryName) {
@@ -191,9 +187,6 @@ async function fetchWeatherInfo(latitude, longitude) {
     }
 }
 
-
-
-
 async function fetchCoordinates(countryName) {
     try {
         let latitude, longitude;
@@ -233,59 +226,26 @@ async function setCurrentLocationForModal() {
         navigator.geolocation.getCurrentPosition(
             async position => {
                 const { latitude, longitude } = position.coords;
-                let wikipediaLink, flagUrl; // Declare both variables here
-
                 try {
-                    const data = await $.ajax({
+                    // Fetch country information based on coordinates
+                    const countryData = await $.ajax({
                         url: 'libs/php/countryInfo.php',
                         data: { latitude: latitude, longitude: longitude },
                         dataType: 'json'
                     });
 
-                    // To Format country name (replaces spaces with underscores)
-                    const countryName = data.countryName.replace(/\s+/g, '_');
+                    // If country data is retrieved, display modal with country information
+                    if (countryData && countryData.countryCode) {
+                        await displayCountryData(countryData.countryCode);
 
-                    // To Set the modal title with the user's current country name
-                    const modalTitle = document.getElementById('countryInfoModalLabel');
-                    modalTitle.innerText = 'Your current location is ' + data.countryName;
-
-                    // To Set the modal body with additional details
-                    const modalBody = document.getElementById('countryInfoModalBody');
-                    modalBody.innerHTML = `
-                        <p><strong>Continent:</strong> ${data.continentName}</p>
-                        <p><strong>Capital:</strong> ${data.capital}</p>
-                        <p><strong>Population:</strong> ${data.population}</p>
-                    `;
-
-                    // To Fetch currency exchange information for the user's current location
-                    const currencyPromise = fetchCurrencyExchangeForCurrentLocation();
-
-                    // To Fetch weather information for the user's current location
-                    const weatherPromise = fetchWeatherInfo(latitude, longitude);
-
-                    // To Fetch Wikipedia link for the user's current location
-                    wikipediaLink = await fetchWikipediaLink(countryName);
-
-                    // To Fetch flag URL for the user's current location
-                    flagUrl = await fetchFlagUrl(data.countryCode.toLowerCase());
-
-                    // To Wait for all promises to resolve
-                    await Promise.all([currencyPromise, weatherPromise]);
-
-                    // To Render Wikipedia link in the modal body
-                    if (wikipediaLink) {
-                        modalBody.innerHTML += `<p><strong>Wikipedia:</strong> <a href="${wikipediaLink}" target="_blank">${data.countryName}</a></p>`;
+                        // Set the selected option in the dropdown to the current country
+                        const countrySelect = document.getElementById('countrySelect');
+                        countrySelect.value = countryData.countryCode;
+                    } else {
+                        console.error('Country data not found.');
                     }
-
-                    // To Render flag in the modal body
-                    if (flagUrl) {
-                        modalBody.innerHTML += `<p><strong>Flag:</strong> <img src="${flagUrl}" alt="${data.countryName} Flag"></p>`;
-                    }
-
-                    // To Show the modal after updating all information
-                    $('#countryInfoModal').modal('show');
                 } catch (error) {
-                    console.error('Error fetching current location data:', error);
+                    console.error('Error fetching country data:', error);
                 }
             },
             error => {
@@ -297,48 +257,39 @@ async function setCurrentLocationForModal() {
     }
 }
 
-
-// Function to fetch currency exchange information for the user's current location
-async function fetchCurrencyExchangeForCurrentLocation() {
+// Function to set the selected option in the dropdown based on current location
+async function setSelectedOptionForCurrentLocation() {
     if (navigator.geolocation) {
-        try {
-            const position = await new Promise((resolve, reject) => {
-                navigator.geolocation.getCurrentPosition(resolve, reject);
-            });
-            const { latitude, longitude } = position.coords;
+        navigator.geolocation.getCurrentPosition(
+            async position => {
+                const { latitude, longitude } = position.coords;
+                try {
+                    // Fetch country information based on coordinates
+                    const countryData = await $.ajax({
+                        url: 'libs/php/countryInfo.php',
+                        data: { latitude: latitude, longitude: longitude },
+                        dataType: 'json'
+                    });
 
-            const countryData = await $.ajax({
-                url: 'libs/php/countryInfo.php',
-                data: { latitude: latitude, longitude: longitude },
-                dataType: 'json'
-            });
-
-            // To Extract currency code for the user's current location
-            const currencyCode = countryData.currencyCode;
-
-            const currencyExchangeData = await $.ajax({
-                url: 'libs/php/currencyExchange.php',
-                data: { countryCode: currencyCode },
-                dataType: 'json'
-            });
-
-            // To Extract currency name and exchange rate from the currency exchange data
-            const currencyName = currencyExchangeData[currencyCode].currency;
-            const exchangeRateToUSD = parseFloat(currencyExchangeData[currencyCode].exchangeRateToUSD).toFixed(2);
-
-            // To Update the modal body with currency information
-            const modalBody = document.getElementById('countryInfoModalBody');
-            modalBody.innerHTML += `
-                <p><strong>Currency:</strong> ${currencyName}</p>
-                <p><strong>Exchange Rate to USD:</strong> ${exchangeRateToUSD}</p>
-            `;
-
-            // To Show the modal after updating all information
-            $('#countryInfoModal').modal('show');
-        } catch (error) {
-            console.error('Error fetching currency exchange data for current location:', error);
-        }
+                    // If country data is retrieved, set the selected option in the dropdown
+                    if (countryData && countryData.countryCode) {
+                        const countrySelect = document.getElementById('countrySelect');
+                        countrySelect.value = countryData.countryCode;
+                    } else {
+                        console.error('Country data not found.');
+                    }
+                } catch (error) {
+                    console.error('Error fetching country data:', error);
+                }
+            },
+            error => {
+                console.error('Error getting current location:', error);
+            }
+        );
     } else {
         console.error('Geolocation is not supported by this browser.');
     }
 }
+
+// Add an event listener to call setSelectedOptionForCurrentLocation() when the page is loaded
+window.addEventListener('load', setSelectedOptionForCurrentLocation);
