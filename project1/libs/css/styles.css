@@ -73,6 +73,23 @@ body {
     color: #007bff; 
 }
 
+/* Adjustments for EasyButton */
+.leaflet-control-easyButton {
+    width: 30px; /* Adjust the width as needed */
+    height: 30px; /* Adjust the height as needed */
+}
+
+.leaflet-control-easyButton-button {
+    width: 100%; /* Ensure the button fills the container */
+    height: 100%; /* Ensure the button fills the container */
+}
+
+.leaflet-bar a {
+    width: 30px !important; /* Adjust the width to match EasyButton */
+    height: 30px !important; /* Adjust the height to match EasyButton */
+    line-height: 30px !important; /* Adjust the line-height to match EasyButton */
+}
+
 @media (max-width: 767px) {
     .navbar {
         flex-direction: column;

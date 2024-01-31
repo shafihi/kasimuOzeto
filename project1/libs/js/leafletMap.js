@@ -39,9 +39,17 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 // Add EasyButton for additional functionality
-var easyButton = L.easyButton('fa-globe', function(btn, map){
-    alert('Hello World!');
+var easyButton = L.easyButton({
+    states: [{
+        stateName: 'default',
+        icon: '<img src="libs/img/info.svg" style="width: 15px; height: 20px;">', // Path to the icon image
+        title: 'Hello World',
+        onClick: function(btn, map) {
+            alert('Hello World!');
+        }
+    }]
 }).addTo(map);
+
 
 // Function to update map with country borders
 function updateMap(countryCode) {
