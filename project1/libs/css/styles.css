@@ -16,11 +16,12 @@ body {
 }
 
 #map-container {
-    flex-grow: 1;
-    height: calc(100vh - 40px); /* Adjusted height to account for select dropdown */
-    overflow: hidden;
-    margin: 0;
-    padding: 0;
+    position: fixed; /* Ensure the map covers the entire screen */
+    top: 0;
+    left: 0;
+    width: 100%; /* Cover the entire width */
+    height: 100vh; /* Cover the entire viewport height */
+    z-index: 0; /* Set a lower z-index to ensure it's below other elements */
 }
 
 #map {
@@ -28,10 +29,11 @@ body {
 }
 
 .country-select {
+    position: relative; /* Ensure the select dropdown is positioned relative to its parent */
+    z-index: 1; /* Set a higher z-index to ensure it's above the map */
     margin: 10px auto; /* Center the dropdown vertically */
-    width: 300px; /* Set the desired width */
+    width: 250px; /* Set the desired width */
 }
-
 
 .loader-overlay {
     position: fixed;
@@ -54,7 +56,6 @@ body {
     height: 30px;
     animation: spin 1s linear infinite;
 }
-
 
 /* Animation for the spinner */
 @keyframes spin {
