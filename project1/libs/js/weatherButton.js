@@ -105,13 +105,16 @@ function displayWeatherModal(weatherData) {
             alert(weatherData.error);
             return;
         }
+        
+        // To Get the selected country name from the dropdown
+        var selectedCountryName = $('#countrySelect option:selected').text();
 
-        // Update the modal title with the location name
+        // Update the modal title with the selected country name
         const modalTitle = document.getElementById('countryInfoModalLabel');
-        modalTitle.innerText = weatherData.location.name;
+        modalTitle.innerText = selectedCountryName + ' Weather Forecast';
 
         // Create HTML content for weather information
-        var htmlContent = '<h5>Weather Forecast Information</h5>';
+        var htmlContent = '';
 
         // Get the current hour
         var currentHour = new Date().getHours();
@@ -125,16 +128,24 @@ function displayWeatherModal(weatherData) {
             var date = new Date(forecastDay.date);
             var dateString = date.toDateString();
 
+            // Determine the weather condition to display based on time of day
+            var weatherCondition = isDay ? forecastDay.day.condition.text : forecastDay.day.condition.text;
+
+            // Special handling for code 1000 during night
+            if (!isDay && forecastDay.day.condition.code === 1000) {
+                weatherCondition = 'Clear';
+            }
+
             // Add a section for each day's forecast
             htmlContent += '<div class="weather-day">' +
-                '<h6>' + dateString + '</h6>' +
-                '<p>Max Temperature: ' + forecastDay.day.maxtemp_c + '°C</p>' +
-                '<p>Min Temperature: ' + forecastDay.day.mintemp_c + '°C</p>' +
+                '<h2>' + dateString + '</h2>' +
+                '<img src="' + getWeatherIconUrl(forecastDay.day.condition.code, isDay) + '" alt="Weather Icon">' +
+                '<span>&nbsp' + weatherCondition + '</span><br>' + 
+                '<p>H: ' + forecastDay.day.maxtemp_c + '°C  &nbsp&nbsp  L: ' + forecastDay.day.mintemp_c + '°C</p>' +
+                '<span></span>' +
                 '<p>Average Temperature: ' + forecastDay.day.avgtemp_c + '°C</p>' +
                 '<p>Max Wind Speed: ' + forecastDay.day.maxwind_kph + ' km/h</p>' +
-                '<p>Total Precipitation: ' + forecastDay.day.totalprecip_mm + ' mm</p>' +
-                '<p>Weather Condition: ' + forecastDay.day.condition.text + '</p>' +
-                '<img src="' + getWeatherIconUrl(forecastDay.day.condition.code, isDay) + '" alt="Weather Icon">' +
+                '<p>Total Precipitation: ' + forecastDay.day.totalprecip_mm + ' mm</p><br>'+
                 '</div>';
         });
 
