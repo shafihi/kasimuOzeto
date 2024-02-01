@@ -111,14 +111,32 @@ function displayWeatherModal(weatherData) {
         modalTitle.innerText = weatherData.location.name;
 
         // Create HTML content for weather information
-        var htmlContent = '<h5>Weather Forecast Information</h5>' +
-            '<p>Region: ' + weatherData.location.region + '</p>' +
-            '<p>Country: ' + weatherData.location.country + '</p>' +
-            '<p>Latitude: ' + weatherData.location.lat + '</p>' +
-            '<p>Longitude: ' + weatherData.location.lon + '</p>' +
-            '<p>Timezone: ' + weatherData.location.tz_id + '</p>' +
-            '<p>Current Temperature: ' + weatherData.current.temp_c + '°C</p>' +
-            '<p>Current Condition: ' + weatherData.current.condition.text + '</p>';
+        var htmlContent = '<h5>Weather Forecast Information</h5>';
+
+        // Get the current hour
+        var currentHour = new Date().getHours();
+
+        // Determine whether it's day or night
+        var isDay = currentHour >= 6 && currentHour < 18; // Assume day is from 6:00 to 17:59
+
+        // Loop through each day's forecast
+        weatherData.forecast.forecastday.forEach(function(forecastDay) {
+            // Get the date of the forecast
+            var date = new Date(forecastDay.date);
+            var dateString = date.toDateString();
+
+            // Add a section for each day's forecast
+            htmlContent += '<div class="weather-day">' +
+                '<h6>' + dateString + '</h6>' +
+                '<p>Max Temperature: ' + forecastDay.day.maxtemp_c + '°C</p>' +
+                '<p>Min Temperature: ' + forecastDay.day.mintemp_c + '°C</p>' +
+                '<p>Average Temperature: ' + forecastDay.day.avgtemp_c + '°C</p>' +
+                '<p>Max Wind Speed: ' + forecastDay.day.maxwind_kph + ' km/h</p>' +
+                '<p>Total Precipitation: ' + forecastDay.day.totalprecip_mm + ' mm</p>' +
+                '<p>Weather Condition: ' + forecastDay.day.condition.text + '</p>' +
+                '<img src="' + getWeatherIconUrl(forecastDay.day.condition.code, isDay) + '" alt="Weather Icon">' +
+                '</div>';
+        });
 
         // Open modal dialog with weather forecast information
         $('#countryInfoModalBody').html(htmlContent);
@@ -129,3 +147,72 @@ function displayWeatherModal(weatherData) {
     }
 }
 
+
+// Function to get the URL of the weather icon based on the condition code and time of day
+function getWeatherIconUrl(conditionCode, isDay) {
+    // Base URL where weather icons are stored in your project
+    var baseUrl = 'libs/img/weather/64x64/';
+
+    // Determine the folder based on the time of day (day or night)
+    var folder = isDay ? 'day/' : 'night/';
+
+    // Define the icon map based on the provided condition codes and their corresponding icon codes
+    var iconMap = {
+        '1000': '113.png',
+        '1003': '116.png',
+        '1006': '119.png',
+        '1009': '122.png',
+        '1030': '143.png',
+        '1063': '176.png',
+        '1066': '179.png',
+        '1069': '182.png',
+        '1072': '185.png',
+        '1087': '200.png',
+        '1114': '227.png',
+        '1117': '230.png',
+        '1135': '248.png',
+        '1147': '260.png',
+        '1150': '263.png',
+        '1153': '266.png',
+        '1168': '281.png',
+        '1171': '284.png',
+        '1180': '293.png',
+        '1183': '296.png',
+        '1186': '299.png',
+        '1189': '302.png',
+        '1192': '305.png',
+        '1195': '308.png',
+        '1198': '311.png',
+        '1201': '314.png',
+        '1204': '317.png',
+        '1207': '320.png',
+        '1210': '323.png',
+        '1213': '326.png',
+        '1216': '329.png',
+        '1219': '332.png',
+        '1222': '335.png',
+        '1225': '338.png',
+        '1237': '350.png',
+        '1240': '353.png',
+        '1243': '356.png',
+        '1246': '359.png',
+        '1249': '362.png',
+        '1252': '365.png',
+        '1255': '368.png',
+        '1258': '371.png',
+        '1261': '374.png',
+        '1264': '377.png',
+        '1273': '386.png',
+        '1276': '389.png',
+        '1279': '392.png',
+        '1282': '395.png'
+    };
+
+    // Get the icon filename for the given condition code
+    var iconFilename = iconMap[conditionCode];
+
+    // Construct the complete URL
+    var iconUrl = baseUrl + folder + iconFilename;
+
+    return iconUrl;
+}
