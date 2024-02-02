@@ -3,10 +3,6 @@
 // Function to display modal dialogs with country data
 async function displayCountryData(countryCode) {
     if (countryCode && countryCode !== 'Select a Country') {
-        // Hide both previous and next buttons
-        $('#previousDayButton').hide();
-        $('#nextDayButton').hide();
-
         await fetchAdditionalCountryInfo(countryCode);
         hideLoader(); // To Hide loader after rendering modal
     } else {
@@ -35,7 +31,7 @@ async function fetchFlagUrl(countryCode) {
     }
 }
 
-// Function to fetch additional country information, including weather, currency exchange details, Wikipedia link, and flag
+// Function to fetch additional country information, including currency exchange details, Wikipedia link, and flag
 async function fetchAdditionalCountryInfo(countryCode) {
     try {
         // AJAX call to get additional country information
@@ -64,29 +60,8 @@ async function fetchAdditionalCountryInfo(countryCode) {
             <p><strong>Population:</strong> ${population}</p>
         `;
 
-        // To Fetch weather information based on the latitude and longitude
-        let latitude, longitude;
-
-        // To Handle special cases where manual coordinates need to be specified
-        if (countryName === 'N. Cyprus') {
-            // Set coordinates for N. Cyprus
-            latitude = 35.1753;
-            longitude = 33.3653;
-        } else {
-            // To Fetch coordinates for the country
-            const coordinates = await fetchCoordinates(countryName);
-            if (coordinates) {
-                latitude = coordinates.latitude;
-                longitude = coordinates.longitude;
-            } else {
-                throw new Error('Coordinates not found for the country.');
-            }
-        }
-
-        await fetchWeatherInfo(latitude, longitude);
-
         // To Fetch currency exchange information based on the selected country code
-        await fetchCurrencyExchangeInfo(countryCode, countryName);
+        await fetchCurrencyExchangeInfo(countryCode);
 
         // To Fetch Wikipedia link for the country
         const wikipediaLink = await fetchWikipediaLink(countryName);
@@ -132,7 +107,7 @@ async function fetchWikipediaLink(countryName) {
 }
 
 // Function to fetch currency exchange information based on the selected country code
-async function fetchCurrencyExchangeInfo(countryCode, countryName) {
+async function fetchCurrencyExchangeInfo(countryCode) {
     try {
         // AJAX call to get currency exchange information
         const countryData = await $.ajax({
@@ -163,70 +138,6 @@ async function fetchCurrencyExchangeInfo(countryCode, countryName) {
         `;
     } catch (error) {
         console.error('Error fetching currency exchange data:', error);
-    }
-}
-
-// Function to fetch weather information based on latitude and longitude
-async function fetchWeatherInfo(latitude, longitude) {
-    try {
-        // AJAX call to get weather information
-        const weatherData = await $.ajax({
-            url: 'libs/php/weatherInfo.php',
-            data: { latitude: latitude, longitude: longitude, appid: '5fc7d66a1cc0c2041e1a08c18dcbd51a' },
-            dataType: 'json'
-        });
-
-        // To Extract weather details from the weather data
-        console.log('Weather data:', weatherData); // Log the weather data to check temperature values
-        const weatherDescription = weatherData.weather[0].description;
-        // To Convert temperature from Kelvin to Celsius
-        const temperatureCelsius = (weatherData.main.temp - 273.15).toFixed(2);
-        console.log('Temperature in Celsius:', temperatureCelsius); // Log the converted temperature
-        const humidity = weatherData.main.humidity;
-
-        // To Update the modal body with weather information
-        const modalBody = document.getElementById('countryInfoModalBody');
-        modalBody.innerHTML += `
-            <p><strong>Weather Description:</strong> ${weatherDescription}</p>
-            <p><strong>Temperature:</strong> ${temperatureCelsius} °C</p>
-            <p><strong>Humidity:</strong> ${humidity}%</p>
-        `;
-    } catch (error) {
-        console.error('Error fetching weather data:', error);
-    }
-}
-
-async function fetchCoordinates(countryName) {
-    try {
-        let latitude, longitude;
-
-        // To Handle special cases where manual coordinates need to be specified
-        if (countryName === 'N. Cyprus') {
-            // To Set coordinates for N. Cyprus
-            latitude = 35.1753;
-            longitude = 33.3653;
-        } else {
-            const response = await $.ajax({
-                url: 'https://nominatim.openstreetmap.org/search',
-                data: {
-                    format: 'json',
-                    q: countryName
-                },
-                dataType: 'json'
-            });
-
-            if (response.length > 0) {
-                latitude = response[0].lat;
-                longitude = response[0].lon;
-            } else {
-                throw new Error('Coordinates not found for the country.');
-            }
-        }
-
-        return { latitude, longitude };
-    } catch (error) {
-        console.error('Error fetching coordinates:', error);
-        return null;
     }
 }
 
