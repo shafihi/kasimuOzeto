@@ -105,7 +105,7 @@ function displayWeatherModal(weatherData) {
             alert(weatherData.error);
             return;
         }
-        
+
         // To Get the selected country name from the dropdown
         var selectedCountryName = $('#countrySelect option:selected').text();
 
@@ -122,8 +122,13 @@ function displayWeatherModal(weatherData) {
         // Determine whether it's day or night
         var isDay = currentHour >= 6 && currentHour < 18; // Assume day is from 6:00 to 17:59
 
-        // Loop through each day's forecast
-        weatherData.forecast.forecastday.forEach(function(forecastDay) {
+        // Initialize index to keep track of the current forecast day
+        var currentIndex = 0;
+
+        // Function to update the modal content based on the current index
+        function updateModalContent() {
+            var forecastDay = weatherData.forecast.forecastday[currentIndex];
+
             // Get the date of the forecast
             var date = new Date(forecastDay.date);
             var dateString = date.toDateString();
@@ -136,21 +141,47 @@ function displayWeatherModal(weatherData) {
                 weatherCondition = 'Clear';
             }
 
-            // Add a section for each day's forecast
-            htmlContent += '<div class="weather-day">' +
+            // Construct the HTML content for the current forecast day
+            htmlContent = '<div class="weather-day">' +
                 '<h2>' + dateString + '</h2>' +
                 '<img src="' + getWeatherIconUrl(forecastDay.day.condition.code, isDay) + '" alt="Weather Icon">' +
-                '<span>&nbsp' + weatherCondition + '</span><br>' + 
+                '<span>&nbsp' + weatherCondition + '</span><br>' +
                 '<p>H: ' + forecastDay.day.maxtemp_c + '°C  &nbsp&nbsp  L: ' + forecastDay.day.mintemp_c + '°C</p>' +
                 '<span></span>' +
                 '<p>Average Temperature: ' + forecastDay.day.avgtemp_c + '°C</p>' +
                 '<p>Max Wind Speed: ' + forecastDay.day.maxwind_kph + ' km/h</p>' +
-                '<p>Total Precipitation: ' + forecastDay.day.totalprecip_mm + ' mm</p><br>'+
+                '<p>Total Precipitation: ' + forecastDay.day.totalprecip_mm + ' mm</p><br>' +
                 '</div>';
+
+            // Open modal dialog with updated content
+            $('#countryInfoModalBody').html(htmlContent);
+
+            // Show/hide previous and next buttons based on current index
+            $('#previousDayButton').toggle(currentIndex > 0);
+            $('#nextDayButton').toggle(currentIndex < weatherData.forecast.forecastday.length - 1);
+        }
+
+        // Initial update of modal content
+        updateModalContent();
+
+        // Add event listeners for previous and next buttons
+        $('#previousDayButton').on('click', function() {
+            // Decrement index
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateModalContent();
+            }
         });
 
-        // Open modal dialog with weather forecast information
-        $('#countryInfoModalBody').html(htmlContent);
+        $('#nextDayButton').on('click', function() {
+            // Increment index
+            if (currentIndex < weatherData.forecast.forecastday.length - 1) {
+                currentIndex++;
+                updateModalContent();
+            }
+        });
+
+        // Open modal dialog
         $('#countryInfoModal').modal('show');
     } catch (error) {
         console.error('Error displaying weather data:', error);
