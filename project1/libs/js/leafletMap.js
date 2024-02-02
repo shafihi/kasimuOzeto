@@ -1,7 +1,8 @@
-//libs/js/leafletMap.js
-
 // Variable to track if map rendering is complete
 var mapRendered = false;
+
+// Declare map as a global variable
+var map;
 
 // Function to show loader for 5 seconds only on page load
 function showLoader() {
@@ -22,7 +23,7 @@ function hideLoader() {
 }
 
 // Initialising the Leaflet map
-var map = L.map('map', {
+map = L.map('map', {
     maxBounds: [
         [-90, -180], // Southwest coordinates (bottom-left)
         [90, 180]    // Northeast coordinates (top-right)

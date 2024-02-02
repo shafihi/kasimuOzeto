@@ -95,3 +95,9 @@ body {
         margin-top: 10px;
     }
 }
+
+/* Add initial display settings for the buttons */
+#previousDayButton,
+#nextDayButton {
+    display: none;
+}

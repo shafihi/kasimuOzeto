@@ -189,7 +189,6 @@ function displayWeatherModal(weatherData) {
     }
 }
 
-
 // Function to get the URL of the weather icon based on the condition code and time of day
 function getWeatherIconUrl(conditionCode, isDay) {
     // Base URL where weather icons are stored in your project
