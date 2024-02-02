@@ -4,7 +4,7 @@
 var weatherButton = L.easyButton({
     states: [{
         stateName: 'default',
-        icon: '<img src="libs/img/weather.svg" style="width: 15px; height: 25px;">', // Path to the weather icon image
+        icon: '<img src="libs/img/weather.gif" style="width: 25px; height: 25px;">', // Path to the weather icon image
         title: 'Show Weather',
         onClick: async function(btn, map) {
             console.log('Weather Button clicked!');

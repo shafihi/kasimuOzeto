@@ -82,7 +82,7 @@
     var currencyCalculatorButton = L.easyButton({
         states: [{
             stateName: 'default',
-            icon: '<img src="libs/img/currency.png" style="width: 15px; height: 25px;">', // Path to the currency calculator icon image
+            icon: '<img src="libs/img/currency.gif" style="width: 25px; height: 25px;">', // Path to the currency calculator icon image
             title: 'Currency Calculator',
             onClick: function(btn, map) {
                 console.log('Currency Calculator Button clicked!');

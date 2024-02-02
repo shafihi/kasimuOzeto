@@ -30,14 +30,17 @@ $response = curl_exec($curl);
 if ($response === false) {
     echo json_encode(['error' => 'Failed to fetch Wikipedia data']);
 } else {
-    // Parses response and extract the Wikipedia link
+    // Parses response and extract the Wikipedia link and summary
     $data = json_decode($response, true);
-    if (isset($data['content_urls']['desktop']['page'])) {
-        // Extracts the Wikipedia link
+    if (isset($data['content_urls']['desktop']['page']) && isset($data['extract'])) {
+        // Extracts the Wikipedia link and summary
         $wikipediaLink = $data['content_urls']['desktop']['page'];
-        echo json_encode(['wikipediaLink' => $wikipediaLink]);
+        $summary = $data['extract'];
+        
+        // Return the Wikipedia link and summary as JSON
+        echo json_encode(['wikipediaLink' => $wikipediaLink, 'summary' => $summary]);
     } else {
-        echo json_encode(['error' => 'Wikipedia link not found']);
+        echo json_encode(['error' => 'Wikipedia data not found']);
     }
 }
 
