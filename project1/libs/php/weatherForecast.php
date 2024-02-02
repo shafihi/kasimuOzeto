@@ -8,7 +8,7 @@ function fetchWeatherForecast($latitude, $longitude) {
     global $apiKey;
 
     // Construct the API URL
-    $url = "http://api.weatherapi.com/v1/forecast.json?key={$apiKey}&q={$latitude},{$longitude}&days=3";
+    $url = "http://api.weatherapi.com/v1/forecast.json?key={$apiKey}&q={$latitude},{$longitude}&days=8";
 
     // Initialize cURL session
     $ch = curl_init();
