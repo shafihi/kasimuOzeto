@@ -62,6 +62,9 @@
 
                 // Show the modal
                 $('#countryInfoModal').addClass('currency-calculator-modal').modal('show');
+
+                // Hide previous and next buttons when currency calculator modal is shown
+                $('#previousDayButton, #nextDayButton').hide();
             }
         }
     }
