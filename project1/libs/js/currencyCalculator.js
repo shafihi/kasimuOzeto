@@ -39,6 +39,9 @@
         // Fetch currency exchange rates based on the selected country code
         var selectedCountryCode = $('#countrySelect').val();
         if (selectedCountryCode && selectedCountryCode !== 'Select a Country') {
+            // Show loader overlay with spinner only if a country is selected
+            showLoaderWithSpinner();
+
             currencyExchangeRates = await fetchCurrencyExchangeInfo(selectedCountryCode);
 
             if (currencyExchangeRates !== null) {
@@ -65,6 +68,9 @@
 
                 // Hide previous and next buttons when currency calculator modal is shown
                 $('#previousDayButton, #nextDayButton').hide();
+
+                // Hide loader once the currency calculator modal is shown
+                hideLoader();
             }
         } else {
             // Alert the user to select a country from the list
