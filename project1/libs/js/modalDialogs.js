@@ -3,6 +3,10 @@
 // Function to display modal dialogs with country data
 async function displayCountryData(countryCode) {
     if (countryCode) {
+        // Hide both previous and next buttons
+        $('#previousDayButton').hide();
+        $('#nextDayButton').hide();
+
         await fetchAdditionalCountryInfo(countryCode);
         hideLoader(); // To Hide loader after rendering modal
     } else {
@@ -10,6 +14,7 @@ async function displayCountryData(countryCode) {
         hideLoader(); // To Hide loader after rendering modal
     }
 }
+
 
 // Function to fetch flag URL for a given country code
 async function fetchFlagUrl(countryCode) {
