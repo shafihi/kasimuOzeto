@@ -82,10 +82,14 @@ async function fetchAdditionalCountryInfo(countryCode) {
 
         // To Show the modal
         $('#countryInfoModal').modal('show');
+
+        // Hide previous and next buttons when country info modal is shown
+        $('#previousDayButton, #nextDayButton').hide();
     } catch (error) {
         console.error('Error fetching additional country data:', error);
     }
 }
+
 
 async function fetchWikipediaLink(countryName) {
     try {
