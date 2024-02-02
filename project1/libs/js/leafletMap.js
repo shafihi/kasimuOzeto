@@ -47,19 +47,27 @@ var easyButton = L.easyButton({
         title: 'Show Country Info',
         onClick: function(btn, map) {
             console.log('EasyButton clicked!');
-            // To Show loader overlay with spinner
-            showLoaderWithSpinner();
 
-            // To Get the selected country code from the dropdown
+            // Get the selected country code from the dropdown
             var selectedCountryCode = document.getElementById('countrySelect').value;
 
-            // To Call the function to display the modal with country data after a delay
+            // Check if a country is selected
+            if (!selectedCountryCode || selectedCountryCode === 'Select a Country') {
+                displayCountrySelectAlert();
+                return; // Stop execution if no country is selected
+            }
+
+            // Show loader overlay with spinner
+            showLoaderWithSpinner();
+
+            // Call the function to display the modal with country data after a delay
             setTimeout(function () {
                 displayCountryData(selectedCountryCode);
-            }, 1000); // To Adjust the delay
+            }, 1000); // Adjust the delay if needed
         }
     }]
 }).addTo(map);
+
 
 // Function to update map with country borders
 function updateMap(countryCode) {

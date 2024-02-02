@@ -14,6 +14,13 @@ var weatherButton = L.easyButton({
             // To Get the selected country name from the dropdown
             var selectedCountryName = $('#countrySelect option:selected').text();
 
+            // Check if a country is selected
+            if (!selectedCountryName || selectedCountryName === 'Select a Country') {
+                alert('Please select a country from the list.'); // Alert if no country is selected
+                hideLoader(); // Hide loader overlay
+                return;
+            }
+
             try {
                 // Fetch coordinates for the selected country
                 var coordinates = await fetchCoordinates(selectedCountryName);

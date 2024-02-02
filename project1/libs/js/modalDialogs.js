@@ -2,7 +2,7 @@
 
 // Function to display modal dialogs with country data
 async function displayCountryData(countryCode) {
-    if (countryCode) {
+    if (countryCode && countryCode !== 'Select a Country') {
         // Hide both previous and next buttons
         $('#previousDayButton').hide();
         $('#nextDayButton').hide();
@@ -15,6 +15,10 @@ async function displayCountryData(countryCode) {
     }
 }
 
+// Function to display an alert if a country hasn't been selected from the dropdown
+function displayCountrySelectAlert() {
+    alert('Please select a country from the list.');
+}
 
 // Function to fetch flag URL for a given country code
 async function fetchFlagUrl(countryCode) {
@@ -298,3 +302,15 @@ async function setSelectedOptionForCurrentLocation() {
 
 // Add an event listener to call setSelectedOptionForCurrentLocation() when the page is loaded
 window.addEventListener('load', setSelectedOptionForCurrentLocation);
+
+// Add an event listener to display an alert if a country hasn't been selected from the dropdown when the country info button is clicked
+$('#countryInfoButton').on('click', function() {
+    var selectedCountryCode = $('#countrySelect').val();
+    if (!selectedCountryCode || selectedCountryCode === 'Select a Country') {
+        displayCountrySelectAlert();
+        return; // Add this line to prevent further execution
+    }
+
+    // If a country is selected, proceed to display its data
+    displayCountryData(selectedCountryCode);
+});
