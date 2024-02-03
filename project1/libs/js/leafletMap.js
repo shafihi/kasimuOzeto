@@ -1,3 +1,5 @@
+// libs/js/leafletMap.js
+
 // Variable to track if map rendering is complete
 var mapRendered = false;
 
@@ -34,19 +36,19 @@ map = L.map('map', {
     maxBoundsViscosity: 1.0 // Limits movement of the map within the specified bounds
 });
 
-// To Add a tile layer
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+// To Add a tile layer (default: OpenStreetMap)
+var defaultTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
-// Add EasyButton for additional functionality
-var easyButton = L.easyButton({
+// Add EasyButton for additional functionality - Country Info
+var countryInfoBtn = L.easyButton({
     states: [{
         stateName: 'default',
         icon: '<img src="libs/img/info.gif" style="width: 25px; height: 25px;">', // Path to the icon image
         title: 'Show Country Info',
         onClick: function(btn, map) {
-            console.log('EasyButton clicked!');
+            console.log('Country Info button clicked!');
 
             // Get the selected country code from the dropdown
             var selectedCountryCode = document.getElementById('countrySelect').value;
@@ -68,8 +70,39 @@ var easyButton = L.easyButton({
     }]
 }).addTo(map);
 
+// Add EasyButton for toggling map views
+var mapToggleBtn = L.easyButton({
+    states: [{
+        stateName: 'default',
+        icon: '<img src="libs/img/map_view.png" style="width: 25px; height: 25px;">', // Path to the icon image
+        title: 'Toggle Map View',
+        onClick: function(btn, map) {
+            console.log('Toggle Map View button clicked!');
+            toggleMapView();
+        }
+    }]
+}).addTo(map);
 
-// Function to update map with country borders
+// Set position of mapToggleBtn to top right
+mapToggleBtn.setPosition('topright');
+
+// Function to toggle map view between default and satellite
+function toggleMapView() {
+    if (map.hasLayer(defaultTileLayer)) {
+        // Switch to satellite view
+        map.removeLayer(defaultTileLayer);
+        var satelliteTileLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            maxZoom: 20,
+            subdomains:['mt0','mt1','mt2','mt3']
+        }).addTo(map);
+    } else {
+        // Switch back to default view
+        map.removeLayer(satelliteTileLayer);
+        defaultTileLayer.addTo(map);
+    }
+}
+
+// Function to update map with country borders and additional layers
 function updateMap(countryCode) {
     // To Check if countryCode is null, indicating that this is a page load
     var isPageLoad = countryCode === null;
@@ -137,6 +170,33 @@ function updateMap(countryCode) {
         error: function (error) {
             console.error('Error fetching country borders:', error);
 
+        }
+    });
+
+    // Add a GeoJSON layer for airports or other features
+    $.ajax({
+        url: 'libs/php/airports.php',
+        dataType: 'json',
+        success: function (airportData) {
+            // To Create a Leaflet GeoJSON layer for airports
+            var airportsLayer = L.geoJSON(airportData, {
+                pointToLayer: function (feature, latlng) {
+                    return L.circleMarker(latlng, {
+                        radius: 8,
+                        fillColor: "#ff7800",
+                        color: "#000",
+                        weight: 1,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    }).bindPopup(feature.properties.name);
+                }
+            });
+
+            // To Add the GeoJSON layer to the map
+            airportsLayer.addTo(map);
+        },
+        error: function (error) {
+            console.error('Error fetching airport data:', error);
         }
     });
 }
