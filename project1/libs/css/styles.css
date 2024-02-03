@@ -32,7 +32,7 @@ body {
     position: relative; /* Ensures the select dropdown is positioned relative to its parent */
     z-index: 1; /* Sets a higher z-index to ensure it's above the map */
     margin: 10px auto; /* Centers the dropdown vertically */
-    width: 250px; /* Sets the desired width */
+    width: 205px; /* Sets the desired width */
 }
 
 .loader-overlay {
