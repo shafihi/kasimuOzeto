@@ -6,6 +6,9 @@ var mapRendered = false;
 // Declare map as a global variable
 var map;
 
+// Keep track of the current tile layer
+var currentTileLayer;
+
 // Function to show loader for 5 seconds only on page load
 function showLoader() {
     var loaderOverlay = document.getElementById('loaderOverlay');
@@ -40,6 +43,9 @@ map = L.map('map', {
 var defaultTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
+
+// Assign the default tile layer as the current tile layer
+currentTileLayer = defaultTileLayer;
 
 // Add EasyButton for additional functionality - Country Info
 var countryInfoBtn = L.easyButton({
@@ -88,17 +94,19 @@ mapToggleBtn.setPosition('topright');
 
 // Function to toggle map view between default and satellite
 function toggleMapView() {
-    if (map.hasLayer(defaultTileLayer)) {
+    if (currentTileLayer === defaultTileLayer) {
         // Switch to satellite view
         map.removeLayer(defaultTileLayer);
         var satelliteTileLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
             maxZoom: 20,
             subdomains:['mt0','mt1','mt2','mt3']
         }).addTo(map);
+        currentTileLayer = satelliteTileLayer;
     } else {
         // Switch back to default view
-        map.removeLayer(satelliteTileLayer);
+        map.removeLayer(currentTileLayer);
         defaultTileLayer.addTo(map);
+        currentTileLayer = defaultTileLayer;
     }
 }
 
