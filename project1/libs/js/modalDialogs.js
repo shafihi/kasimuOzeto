@@ -83,7 +83,7 @@ async function fetchAdditionalCountryInfo(countryCode) {
         // To Show the modal
         $('#countryInfoModal').modal('show');
 
-        // Hide previous and next buttons when country info modal is shown
+        // Hides previous and next buttons when country info modal is shown
         $('#previousDayButton, #nextDayButton').hide();
     } catch (error) {
         console.error('Error fetching additional country data:', error);
@@ -151,18 +151,18 @@ async function setCurrentLocationForModal() {
             async position => {
                 const { latitude, longitude } = position.coords;
                 try {
-                    // Fetch country information based on coordinates
+                    // Fetches country information based on coordinates
                     const countryData = await $.ajax({
                         url: 'libs/php/countryInfo.php',
                         data: { latitude: latitude, longitude: longitude },
                         dataType: 'json'
                     });
 
-                    // If country data is retrieved, display modal with country information
+                    // If country data is retrieved, displays modal with country information
                     if (countryData && countryData.countryCode) {
                         await displayCountryData(countryData.countryCode);
 
-                        // Set the selected option in the dropdown to the current country
+                        // Sets the selected option in the dropdown to the current country
                         const countrySelect = document.getElementById('countrySelect');
                         countrySelect.value = countryData.countryCode;
                     } else {
@@ -188,14 +188,14 @@ async function setSelectedOptionForCurrentLocation() {
             async position => {
                 const { latitude, longitude } = position.coords;
                 try {
-                    // Fetch country information based on coordinates
+                    // Fetches country information based on coordinates
                     const countryData = await $.ajax({
                         url: 'libs/php/countryInfo.php',
                         data: { latitude: latitude, longitude: longitude },
                         dataType: 'json'
                     });
 
-                    // If country data is retrieved, set the selected option in the dropdown
+                    // If country data is retrieved, sets the selected option in the dropdown
                     if (countryData && countryData.countryCode) {
                         const countrySelect = document.getElementById('countrySelect');
                         countrySelect.value = countryData.countryCode;
@@ -215,17 +215,17 @@ async function setSelectedOptionForCurrentLocation() {
     }
 }
 
-// Add an event listener to call setSelectedOptionForCurrentLocation() when the page is loaded
+// Adds an event listener to call setSelectedOptionForCurrentLocation() when the page is loaded
 window.addEventListener('load', setSelectedOptionForCurrentLocation);
 
-// Add an event listener to display an alert if a country hasn't been selected from the dropdown when the country info button is clicked
+// Adds an event listener to display an alert if a country hasn't been selected from the dropdown when the country info button is clicked
 $('#countryInfoButton').on('click', function() {
     var selectedCountryCode = $('#countrySelect').val();
     if (!selectedCountryCode || selectedCountryCode === 'Select a Country') {
         displayCountrySelectAlert();
-        return; // Add this line to prevent further execution
+        return; // Added this line to prevent further execution
     }
 
-    // If a country is selected, proceed to display its data
+    // If a country is selected, proceeds to display its data
     displayCountryData(selectedCountryCode);
 });

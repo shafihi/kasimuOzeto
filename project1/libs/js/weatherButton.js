@@ -1,6 +1,6 @@
 // libs/js/weatherButton.js
 
-// Add Weather Button for displaying weather information
+// Adds Weather Button for displaying weather information
 var weatherButton = L.easyButton({
     states: [{
         stateName: 'default',
@@ -14,30 +14,30 @@ var weatherButton = L.easyButton({
             // To Get the selected country name from the dropdown
             var selectedCountryName = $('#countrySelect option:selected').text();
 
-            // Check if a country is selected
+            // Checks if a country is selected
             if (!selectedCountryName || selectedCountryName === 'Select a Country') {
-                alert('Please select a country from the list.'); // Alert if no country is selected
-                hideLoader(); // Hide loader overlay
+                alert('Please select a country from the list.'); // Returns alert if no country is selected
+                hideLoader(); // Hides loader overlay
                 return;
             }
 
             try {
-                // Fetch coordinates for the selected country
+                // Fetches coordinates for the selected country
                 var coordinates = await fetchCoordinates(selectedCountryName);
 
                 if (coordinates) {
-                    // Call the function to fetch weather data
+                    // Calls the function to fetch weather data
                     fetchWeatherData(coordinates.latitude, coordinates.longitude);
                 } else {
-                    // Hide loader overlay
+                    // Hides loader overlay
                     hideLoader();
-                    // Display error message
+                    // Displays error message
                     alert('Failed to fetch coordinates for the selected country.');
                 }
             } catch (error) {
-                // Hide loader overlay
+                // Hides loader overlay
                 hideLoader();
-                // Display error message
+                // Displays error message
                 alert('Failed to fetch coordinates: ' + error.message);
             }
         }
@@ -90,15 +90,15 @@ function fetchWeatherData(latitude, longitude) {
             longitude: longitude
         },
         success: function(response) {
-            // Hide loader overlay
+            // Hides loader overlay
             hideLoader();
-            // Display weather information in modal dialog
+            // Displays weather information in modal dialog
             displayWeatherModal(response);
         },
         error: function(xhr, status, error) {
-            // Hide loader overlay
+            // Hides loader overlay
             hideLoader();
-            // Display error message
+            // Displays error message
             alert('Failed to fetch weather forecast information: ' + error);
         }
     });
@@ -107,7 +107,7 @@ function fetchWeatherData(latitude, longitude) {
 // Function to display weather information in a modal dialog
 function displayWeatherModal(weatherData) {
     try {
-        // Check for errors
+        // Checks for errors
         if (weatherData.error) {
             alert(weatherData.error);
             return;
@@ -116,31 +116,31 @@ function displayWeatherModal(weatherData) {
         // To Get the selected country name from the dropdown
         var selectedCountryName = $('#countrySelect option:selected').text();
 
-        // Update the modal title with the selected country name
+        // Updates the modal title with the selected country name
         const modalTitle = document.getElementById('countryInfoModalLabel');
         modalTitle.innerText = selectedCountryName + ' Weather Forecast';
 
-        // Create HTML content for weather information
+        // Creates HTML content for weather information
         var htmlContent = '';
 
-        // Get the current hour
+        // Gets the current hour
         var currentHour = new Date().getHours();
 
-        // Determine whether it's day or night
-        var isDay = currentHour >= 6 && currentHour < 18; // Assume day is from 6:00 to 17:59
+        // To determine whether it's day or night
+        var isDay = currentHour >= 6 && currentHour < 18; // Assuming day is from 6:00 to 17:59
 
-        // Initialize index to keep track of the current forecast day
+        // Initialises index to keep track of the current forecast day
         var currentIndex = 0;
 
         // Function to update the modal content based on the current index
         function updateModalContent() {
             var forecastDay = weatherData.forecast.forecastday[currentIndex];
 
-            // Get the date of the forecast
+            // Gets the date of the forecast
             var date = new Date(forecastDay.date);
             var dateString = date.toDateString();
 
-            // Determine the weather condition to display based on time of day
+            // Determines the weather condition to display based on time of day
             var weatherCondition = isDay ? forecastDay.day.condition.text : forecastDay.day.condition.text;
 
             // Special handling for code 1000 during night
@@ -148,7 +148,7 @@ function displayWeatherModal(weatherData) {
                 weatherCondition = 'Clear';
             }
 
-            // Construct the HTML content for the current forecast day
+            // Construction of the HTML content for the current forecast day
             htmlContent = '<div class="weather-day">' +
                 '<h2>' + dateString + '</h2>' +
                 '<img src="' + getWeatherIconUrl(forecastDay.day.condition.code, isDay) + '" alt="Weather Icon">' +
@@ -160,7 +160,7 @@ function displayWeatherModal(weatherData) {
                 '<p>Total Precipitation: ' + forecastDay.day.totalprecip_mm + ' mm</p><br>' +
                 '</div>';
 
-            // Open modal dialog with updated content
+            // Opens modal dialog with updated content
             $('#countryInfoModalBody').html(htmlContent);
 
             // Show/hide previous and next buttons based on current index
@@ -171,7 +171,7 @@ function displayWeatherModal(weatherData) {
         // Initial update of modal content
         updateModalContent();
 
-        // Add event listeners for previous and next buttons
+        // Adds event listeners for previous and next buttons
         $('#previousDayButton').on('click', function() {
             // Decrement index
             if (currentIndex > 0) {
@@ -188,7 +188,7 @@ function displayWeatherModal(weatherData) {
             }
         });
 
-        // Open modal dialog
+        // Opens modal dialog
         $('#countryInfoModal').modal('show');
     } catch (error) {
         console.error('Error displaying weather data:', error);
@@ -201,10 +201,10 @@ function getWeatherIconUrl(conditionCode, isDay) {
     // Base URL where weather icons are stored in your project
     var baseUrl = 'libs/img/weather/64x64/';
 
-    // Determine the folder based on the time of day (day or night)
+    // To determine the folder based on the time of day (day or night)
     var folder = isDay ? 'day/' : 'night/';
 
-    // Define the icon map based on the provided condition codes and their corresponding icon codes
+    // To define the icon map based on the provided condition codes and their corresponding icon codes
     var iconMap = {
         '1000': '113.png',
         '1003': '116.png',
@@ -256,10 +256,10 @@ function getWeatherIconUrl(conditionCode, isDay) {
         '1282': '395.png'
     };
 
-    // Get the icon filename for the given condition code
+    // Gets the icon filename for the given condition code
     var iconFilename = iconMap[conditionCode];
 
-    // Construct the complete URL
+    // Construction of the complete URL
     var iconUrl = baseUrl + folder + iconFilename;
 
     return iconUrl;

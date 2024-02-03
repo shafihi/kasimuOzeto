@@ -8,7 +8,7 @@ function showLoader() {
     var loaderOverlay = document.getElementById('loaderOverlay');
     loaderOverlay.style.display = 'flex';
 
-    // Hide loader after 5 seconds
+    // Hides loader after 5 seconds
     setTimeout(function () {
         hideLoader();
     }, 5000); // 5000 milliseconds = 5 seconds
@@ -89,7 +89,7 @@ function updateCountrySelect(countryList) {
 // Function to show loader overlay with spinner
 function showLoaderWithSpinner() {
     var loaderOverlay = document.getElementById('loaderOverlay');
-    loaderOverlay.innerHTML = '<div id="loaderSpinner"></div>'; // Add spinner to loader overlay
+    loaderOverlay.innerHTML = '<div id="loaderSpinner"></div>'; // Adds spinner to loader overlay
     loaderOverlay.style.display = 'flex';
 }
 

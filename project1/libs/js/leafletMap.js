@@ -3,18 +3,21 @@
 // Variable to track if map rendering is complete
 var mapRendered = false;
 
-// Declare map as a global variable
+// Declares map as a global variable
 var map;
 
-// Keep track of the current tile layer
+// To keep track of the current tile layer
 var currentTileLayer;
+
+// To keep track of the airports layer
+var airportsLayer;
 
 // Function to show loader for 5 seconds only on page load
 function showLoader() {
     var loaderOverlay = document.getElementById('loaderOverlay');
-    if (!mapRendered) { // Check if map rendering is complete
+    if (!mapRendered) { // Checks if map rendering is complete
         loaderOverlay.style.display = 'flex';
-        // Hide loader after 5 seconds only on page load
+        // Hides loader after 5 seconds only on page load
         setTimeout(function () {
             hideLoader();
         }, 5000); // 5000 milliseconds = 5 seconds
@@ -44,10 +47,10 @@ var defaultTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
-// Assign the default tile layer as the current tile layer
+// Assigns the default tile layer as the current tile layer
 currentTileLayer = defaultTileLayer;
 
-// Add EasyButton for additional functionality - Country Info
+// Adds EasyButton for additional functionality - Country Info
 var countryInfoBtn = L.easyButton({
     states: [{
         stateName: 'default',
@@ -56,27 +59,27 @@ var countryInfoBtn = L.easyButton({
         onClick: function(btn, map) {
             console.log('Country Info button clicked!');
 
-            // Get the selected country code from the dropdown
+            // Gets the selected country code from the dropdown
             var selectedCountryCode = document.getElementById('countrySelect').value;
 
-            // Check if a country is selected
+            // Checks if a country is selected
             if (!selectedCountryCode || selectedCountryCode === 'Select a Country') {
                 displayCountrySelectAlert();
-                return; // Stop execution if no country is selected
+                return; // Stops execution if no country is selected
             }
 
-            // Show loader overlay with spinner
+            // Shows loader overlay with spinner
             showLoaderWithSpinner();
 
-            // Call the function to display the modal with country data after a delay
+            // Calls the function to display the modal with country data after a delay
             setTimeout(function () {
                 displayCountryData(selectedCountryCode);
-            }, 1000); // Adjust the delay if needed
+            }, 1000); // Adjusts the delay if needed
         }
     }]
 }).addTo(map);
 
-// Add EasyButton for toggling map views
+// Adds EasyButton for toggling map views
 var mapToggleBtn = L.easyButton({
     states: [{
         stateName: 'default',
@@ -89,13 +92,29 @@ var mapToggleBtn = L.easyButton({
     }]
 }).addTo(map);
 
-// Set position of mapToggleBtn to top right
+// Sets position of mapToggleBtn to top right
 mapToggleBtn.setPosition('topright');
+
+// Adds EasyButton for toggling airports layer visibility
+var airportsToggleBtn = L.easyButton({
+    states: [{
+        stateName: 'default',
+        icon: '<img src="libs/img/airport.png" style="width: 25px; height: 25px;">', // Path to the icon image
+        title: 'Toggle Airports',
+        onClick: function(btn, map) {
+            console.log('Toggle Airports button clicked!');
+            toggleAirportsLayer();
+        }
+    }]
+}).addTo(map);
+
+// Sets position of airportsToggleBtn to top right
+airportsToggleBtn.setPosition('topright');
 
 // Function to toggle map view between default and satellite
 function toggleMapView() {
     if (currentTileLayer === defaultTileLayer) {
-        // Switch to satellite view
+        // To switch to satellite view
         map.removeLayer(defaultTileLayer);
         var satelliteTileLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
             maxZoom: 20,
@@ -103,10 +122,19 @@ function toggleMapView() {
         }).addTo(map);
         currentTileLayer = satelliteTileLayer;
     } else {
-        // Switch back to default view
+        // To switch back to default view
         map.removeLayer(currentTileLayer);
         defaultTileLayer.addTo(map);
         currentTileLayer = defaultTileLayer;
+    }
+}
+
+// Function to toggle visibility of airports layer
+function toggleAirportsLayer() {
+    if (map.hasLayer(airportsLayer)) {
+        map.removeLayer(airportsLayer);
+    } else {
+        map.addLayer(airportsLayer);
     }
 }
 
@@ -181,32 +209,35 @@ function updateMap(countryCode) {
         }
     });
 
-    // Add a GeoJSON layer for airports or other features
-    $.ajax({
-        url: 'libs/php/airports.php',
-        dataType: 'json',
-        success: function (airportData) {
-            // To Create a Leaflet GeoJSON layer for airports
-            var airportsLayer = L.geoJSON(airportData, {
-                pointToLayer: function (feature, latlng) {
-                    return L.circleMarker(latlng, {
-                        radius: 8,
-                        fillColor: "#ff7800",
-                        color: "#000",
-                        weight: 1,
-                        opacity: 1,
-                        fillOpacity: 0.8
-                    }).bindPopup(feature.properties.name);
-                }
-            });
+   // Adding a GeoJSON layer for airports or other features
+$.ajax({
+    url: 'libs/osm-world-airports@babel.geojson', // Path to the GeoJSON file
+    dataType: 'json',
+    success: function (airportData) {
+        // Creates a Leaflet GeoJSON layer for airports
+        airportsLayer = L.geoJSON(airportData, {
+            pointToLayer: function (feature, latlng) {
+                return L.circleMarker(latlng, {
+                    radius: 8,
+                    fillColor: "#ff7800",
+                    color: "#000",
+                    weight: 1,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).bindPopup(feature.properties.name);
+            }
+        });
 
-            // To Add the GeoJSON layer to the map
-            airportsLayer.addTo(map);
-        },
-        error: function (error) {
-            console.error('Error fetching airport data:', error);
-        }
-    });
+        // Adds the GeoJSON layer to the map
+        // To make the airport markers initially hidden
+        airportsLayer.addTo(map);
+        map.removeLayer(airportsLayer);
+    },
+    error: function (error) {
+        console.error('Error fetching airport data:', error);
+    }
+});
+
 }
 
 // Function to set the user's current location on page load
@@ -216,10 +247,10 @@ function setCurrentLocation() {
             position => {
                 const { latitude, longitude } = position.coords;
 
-                // Add marker for current location
+                // Adds marker for current location
                 var marker = L.marker([latitude, longitude]).addTo(map);
                 
-                // Fetch city name using reverse geocoding
+                // Fetches city name using reverse geocoding
                 $.ajax({
                     url: 'https://nominatim.openstreetmap.org/reverse',
                     data: {
@@ -235,7 +266,7 @@ function setCurrentLocation() {
                     },
                     error: function (error) {
                         console.error('Error fetching city data:', error);
-                        marker.bindPopup("<b>Your current location</b>").openPopup(); // Show default popup if city name not available
+                        marker.bindPopup("<b>Your current location</b>").openPopup(); // Shows default popup if city name not available
                     }
                 });
 

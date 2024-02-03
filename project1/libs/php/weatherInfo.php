@@ -1,5 +1,6 @@
 <?php
 // libs/php/weatherInfo.php
+
 // OpenWeather API key
 $apiKey = '5fc7d66a1cc0c2041e1a08c18dcbd51a';
 
@@ -7,7 +8,7 @@ $apiKey = '5fc7d66a1cc0c2041e1a08c18dcbd51a';
 function fetchWeatherData($latitude, $longitude) {
     global $apiKey;
 
-    // Construct the API URL
+    // Constructs the API URL
     $url = "https://api.openweathermap.org/data/2.5/weather?lat={$latitude}&lon={$longitude}&appid={$apiKey}";
 
     // Initialises cURL session

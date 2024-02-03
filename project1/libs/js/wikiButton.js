@@ -3,7 +3,7 @@
 // Function to fetch Wikipedia link and summary for a given country name
 async function fetchWikipediaInfo(countryName) {
     try {
-        // Replace spaces with underscores in the country name
+        // To replace spaces with underscores in the country name
         const formattedCountryName = countryName.replace(/\s+/g, '_');
 
         const response = await $.ajax({
@@ -28,7 +28,7 @@ async function fetchWikipediaInfo(countryName) {
 async function displayWikipediaSummary() {
     var selectedCountryCode = $('#countrySelect').val();
     if (selectedCountryCode && selectedCountryCode !== 'Select a Country') {
-        // Show loader overlay with spinner only if a country is selected
+        // Shows loader overlay with spinner only if a country is selected
         showLoaderWithSpinner();
 
         try {
@@ -45,19 +45,19 @@ async function displayWikipediaSummary() {
             if (wikipediaInfo) {
                 const { wikipediaLink, summary } = wikipediaInfo;
 
-                // Update modal title
+                // Updates modal title
                 $('#countryInfoModalLabel').text(countryName);
 
-                // Update modal body with Wikipedia summary
+                // Updates modal body with Wikipedia summary
                 $('#countryInfoModalBody').html(summary);
 
-                // Show the modal
+                // Shows the modal
                 $('#countryInfoModal').modal('show');
 
-                // Hide previous and next buttons when Wikipedia summary modal is shown
+                // Hides previous and next buttons when Wikipedia summary modal is shown
                 $('#previousDayButton, #nextDayButton').hide();
 
-                // Hide loader once the Wikipedia summary modal is shown
+                // Hides loader once the Wikipedia summary modal is shown
                 hideLoader();
             } else {
                 throw new Error('Wikipedia data not found.');
@@ -68,13 +68,13 @@ async function displayWikipediaSummary() {
             alert('Error fetching Wikipedia summary. Please try again later.');
         }
     } else {
-        // Alert the user to select a country from the list
+        // Alerts the user to select a country from the list
         alert('Please select a country from the list.');
     }
 }
 
 
-// Add Wikipedia Button for displaying Wikipedia summary modal
+// Adds Wikipedia Button for displaying Wikipedia summary modal
 var wikipediaButton = L.easyButton({
     states: [{
         stateName: 'default',
@@ -82,15 +82,15 @@ var wikipediaButton = L.easyButton({
         title: 'Wikipedia Summary',
         onClick: function(btn, map) {
             console.log('Wikipedia Button clicked!');
-            // Call the function to display Wikipedia summary modal
+            // Calls the function to display Wikipedia summary modal
             displayWikipediaSummary();
         }
     }]
 }).addTo(map);
 
-// Calculate the vertical offset to position the button under existing easy buttons
-var offset = $('.leaflet-bar').height() + 10; // Adjust this value as needed
+// Calculates the vertical offset to position the button under existing easy buttons
+var offset = $('.leaflet-bar').height() + 10;
 
-// Set the position of wikipediaButton to top left with vertical offset
+// Sets the position of wikipediaButton to top left with vertical offset
 wikipediaButton.setPosition('topleft');
 wikipediaButton.options.positionCustom = { y: offset };

@@ -16,12 +16,12 @@ body {
 }
 
 #map-container {
-    position: fixed; /* Ensure the map covers the entire screen */
+    position: fixed; /* Ensures the map covers the entire screen */
     top: 0;
     left: 0;
-    width: 100%; /* Cover the entire width */
-    height: 100vh; /* Cover the entire viewport height */
-    z-index: 0; /* Set a lower z-index to ensure it's below other elements */
+    width: 100%; /* Covers the entire width */
+    height: 100vh; /* Covers the entire viewport height */
+    z-index: 0; /* Sets a lower z-index to ensure it's below other elements */
 }
 
 #map {
@@ -29,10 +29,10 @@ body {
 }
 
 .country-select {
-    position: relative; /* Ensure the select dropdown is positioned relative to its parent */
-    z-index: 1; /* Set a higher z-index to ensure it's above the map */
-    margin: 10px auto; /* Center the dropdown vertically */
-    width: 250px; /* Set the desired width */
+    position: relative; /* Ensures the select dropdown is positioned relative to its parent */
+    z-index: 1; /* Sets a higher z-index to ensure it's above the map */
+    margin: 10px auto; /* Centers the dropdown vertically */
+    width: 250px; /* Sets the desired width */
 }
 
 .loader-overlay {
@@ -70,19 +70,19 @@ body {
 
 /* Adjustments for EasyButton */
 .leaflet-control-easyButton {
-    width: 30px; /* Adjust the width as needed */
-    height: 30px; /* Adjust the height as needed */
+    width: 30px; /* Adjusts the width as needed */
+    height: 30px; /* Adjusts the height as needed */
 }
 
 .leaflet-control-easyButton-button {
-    width: 100%; /* Ensure the button fills the container */
-    height: 100%; /* Ensure the button fills the container */
+    width: 100%; /* Ensures the button fills the container */
+    height: 100%; /* Ensures the button fills the container */
 }
 
 .leaflet-bar a {
-    width: 30px !important; /* Adjust the width to match EasyButton */
-    height: 30px !important; /* Adjust the height to match EasyButton */
-    line-height: 30px !important; /* Adjust the line-height to match EasyButton */
+    width: 30px !important; /* Adjusts the width to match EasyButton */
+    height: 30px !important; /* Adjusts the height to match EasyButton */
+    line-height: 30px !important; /* Adjusts the line-height to match EasyButton */
 }
 
 @media (max-width: 767px) {
@@ -96,7 +96,7 @@ body {
     }
 }
 
-/* Add initial display settings for the buttons */
+/* Adds initial display settings for the buttons */
 #previousDayButton,
 #nextDayButton {
     display: none;

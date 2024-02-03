@@ -73,7 +73,7 @@ function getCountryDetails($countryCode) {
     // Closes cURL session
     curl_close($ch);
 
-    // Decode the JSON response
+    // Decodes the JSON response
     $countryInfo = json_decode($response, true);
 
     // Extracts the required details (capital, population, continentName, currencyCode)

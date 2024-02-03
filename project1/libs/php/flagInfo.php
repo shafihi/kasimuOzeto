@@ -7,10 +7,10 @@ function fetchFlagImageUrl($countryCode) {
     // Converts country code to lowercase
     $countryCode = strtolower($countryCode);
 
-    // Size of the flag (e.g., 64x48)
+    // Size of the flag 
     $size = '64x48';
 
-    // Construct the URL for the flag image
+    // Construction of the URL for the flag image
     $url = "{$baseUrl}{$size}/{$countryCode}.png";
 
     // Initialises cURL session
