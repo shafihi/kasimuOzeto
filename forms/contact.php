@@ -18,7 +18,7 @@
   $contact->ajax = true;
 
   $contact->to = $receiving_email_address;
-  $contact->from_name = 'Your Name'; // Replace 'Your Name' with the desired sender name
+  $contact->from_name = $_POST['name']; // Replace 'Your Name' with the desired sender name
   $contact->from_email = $_POST['email']; // Use the email provided in the form as the sender's email address
   $contact->subject = $_POST['subject'];
 
