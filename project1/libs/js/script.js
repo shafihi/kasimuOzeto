@@ -267,39 +267,34 @@ function updateMap(countryCode) {
 $('#countryInfoModal').on('show.bs.modal', function() {
                    
     $.ajax({
-      url: "https://coding.itcareerswitch.co.uk/leaflet/getCountryInfo.php",
-      type: 'POST',
-      dataType: 'json',
-      data: {
-        iso: $('#countrySelect').val()
-      },
-      success: function (result) {
-              
-        if (result.status.code == 200) {
+        url: "libs/php/getCountryInfo.php",
+        type: 'GET', // Changed to GET method since we're not sending any data
+        dataType: 'json',
+        data: {
+            countryCode: $('#countrySelect').val()
+        },
+        success: function(result) {
+            if (!result.error) {
+                $('#capitalCity').html(result.capital);
+                $('#continent').html(result.continentName);
+                $('#languages').html(result.languages);
+                $('#currency').html(result.currencyCode);
+                $('#isoAlpha2').html(result.isoAlpha2);
+                $('#isoAlpha3').html(result.isoAlpha3);
+                $('#population').html(numeral(result.population).format("0,0"));
+                $('#areaInSqKm').html(numeral(result.area).format("0,0"));
+                $('#postalCodeFormat').html(result.postalCodeFormat == "" ? "n/a" : result.postalCodeFormat);
+    
+                $('#pre-load').addClass("fadeOut");
+            } else {
+                showToast("Error retrieving country data", 4000, false);
+            }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            showToast("Country info - server error", 4000, false);
+        }
+    });
           
-          $('#capitalCity').html(result.data.capital);
-          $('#continent').html(result.data.continentName);
-          $('#languages').html(result.data.languages);
-          $('#currency').html(result.data.currencyCode);
-          $('#isoAlpha2').html(result.data.countryCode);
-          $('#isoAlpha3').html(result.data.isoAlpha3);        
-          $('#population').html(numeral(result.data.population).format("0,0"));
-          $('#areaInSqKm').html(numeral(result.data.areaInSqKm).format("0,0"));
-          $('#postalCodeFormat').html(result.data.postalCodeFormat == "" ? "n/a" : result.data.postalCodeFormat);
-          
-          $('#pre-load').addClass("fadeOut");
-          
-        } else {
-  
-          showToast("Error retrieving country data", 4000, false);
-  
-        } 
-  
-      },
-      error: function (jqXHR, textStatus, errorThrown) {
-        showToast("country info - server error", 4000, false);
-      }
-    });      
                                        
   });
   

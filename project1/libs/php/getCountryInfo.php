@@ -76,15 +76,20 @@ function getCountryDetails($countryCode) {
     // Decodes the JSON response
     $countryInfo = json_decode($response, true);
 
-    // Extracts the required details (capital, population, continentName, currencyCode)
+    // Extracts the required details
     $details = [
         'capital' => $countryInfo['geonames'][0]['capital'] ?? null,
-        'population' => $countryInfo['geonames'][0]['population'] ?? null,
-        'continentName' => $countryInfo['geonames'][0]['continentName'] ?? null,
+        'continent' => $countryInfo['geonames'][0]['continent'] ?? null,
+        'languages' => $countryInfo['geonames'][0]['languages'] ?? null,
         'currencyCode' => $countryInfo['geonames'][0]['currencyCode'] ?? null,
+        'isoAlpha2' => $countryInfo['geonames'][0]['countryCode'] ?? null,
+        'isoAlpha3' => $countryInfo['geonames'][0]['isoAlpha3'] ?? null,
+        'population' => $countryInfo['geonames'][0]['population'] ?? null,
+        'area' => $countryInfo['geonames'][0]['areaInSqKm'] ?? null,
+        'postalCodeFormat' => $countryInfo['geonames'][0]['postalCodeFormat'] ?? null,
     ];
 
-    return array_merge($countryInfo, $details);
+    return $details;
 }
 
 
