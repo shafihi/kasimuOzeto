@@ -23,10 +23,14 @@ L.easyButton("fa-info fa-lg", function (btn, map) {
     $('#countryInfoModal').modal("show");
 }).addTo(map);
 
+L.easyButton("fa-cloud", function (btn, map) {
+    $('#weatherModal').modal("show");
+}).addTo(map);
+
 var airports = L.markerClusterGroup({
     polygonOptions: {
-        fillColor: '#fff',
-        color: '#000',
+        fillColor: '#3386FF',
+        color: '#3386FF',
         weight: 2,
         opacity: 1,
         fillOpacity: 0.5
@@ -35,8 +39,8 @@ var airports = L.markerClusterGroup({
 
 var cities = L.markerClusterGroup({
     polygonOptions: {
-        fillColor: '#fff',
-        color: '#000',
+        fillColor: '#3386FF',
+        color: '#3386FF',
         weight: 2,
         opacity: 1,
         fillOpacity: 0.5
@@ -61,7 +65,7 @@ var airportIcon = L.ExtraMarkers.icon({
 var cityIcon = L.ExtraMarkers.icon({
     prefix: 'fa',
     icon: 'fa-city',
-    markerColor: 'green',
+    markerColor: 'blue',
     shape: 'square'
 });
 
@@ -302,7 +306,86 @@ $('#countryInfoModal').on('show.bs.modal', function() {
   
     $('#pre-load').removeClass("fadeOut");
     
-  });
+});
+
+$('#weatherModal').on('show.bs.modal', function() {
+                   
+    // Get the selected country code
+    var countryCode = $('#countrySelect').val();
+
+    // AJAX request to fetch the capital city coordinates
+    $.ajax({
+        url: 'libs/php/getCapitalCoordinates.php',
+        type: 'GET',
+        data: { countryCode: countryCode },
+        dataType: 'json',
+        success: function(data) {
+            if (!data.error) {
+                // Fetch weather forecast data using the capital city coordinates
+                fetchWeatherForecast(data.latitude, data.longitude);
+            } else {
+                showToast("Error retrieving capital city coordinates", 4000, false);
+            }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            console.error('Error fetching capital city coordinates:', errorThrown);
+        }
+    });
+          
+                                       
+});
+  
+  $('#weatherModal').on('hidden.bs.modal', function (e) {
+  
+    $('#pre-load').removeClass("fadeOut");
+    
+});
+
+// Function to fetch weather forecast data
+function fetchWeatherForecast(latitude, longitude) {
+    $.ajax({
+        url: 'libs/php/getWeatherForecast.php',
+        type: 'GET', // Change the request method to GET
+        data: {
+            latitude: latitude,
+            longitude: longitude
+        },
+        dataType: 'json',
+        success: function(result) {
+            if (result.error) {
+                showToast("Error retrieving weather forecast data", 4000, false);
+            } else {
+                // Handle success, update modal with weather forecast data
+                $('#weatherModalLabel').html(result.location.name + ", " + result.location.country);
+                
+                $('#todayConditions').html(result.current.condition.text);
+                $('#todayIcon').attr("src", result.current.condition.icon);
+                $('#todayMaxTemp').html(result.forecast[0].day.maxtemp_c);
+                $('#todayMinTemp').html(result.forecast[0].day.mintemp_c);
+                
+                $('#day1Date').text(result.forecast[1].date);
+                $('#day1Icon').attr("src", result.forecast[1].day.condition.icon);
+                $('#day1MinTemp').text(result.forecast[1].day.mintemp_c);
+                $('#day1MaxTemp').text(result.forecast[1].day.maxtemp_c);
+                
+                $('#day2Date').text(result.forecast[2].date);
+                $('#day2Icon').attr("src", result.forecast[2].day.condition.icon);
+                $('#day2MinTemp').text(result.forecast[2].day.mintemp_c);
+                $('#day2MaxTemp').text(result.forecast[2].day.maxtemp_c);
+                
+                $('#lastUpdated').text(result.current.last_updated);
+                
+                $('#pre-load').addClass("fadeOut");
+            }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            console.error('Error fetching weather forecast data:', errorThrown);
+            showToast("Error retrieving weather forecast data", 4000, false);
+        }
+    });
+}
+
+
 
 // Function to display toast messages
 function showToast(message, duration, close) {
