@@ -65,7 +65,46 @@ var cityIcon = L.ExtraMarkers.icon({
     shape: 'square'
 });
 
+// Function to get user's current location and update the map
+function getUserLocationAndUpdateMap() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            var latitude = position.coords.latitude;
+            var longitude = position.coords.longitude;
+
+            // AJAX call to get country code from coordinates
+            $.ajax({
+                url: 'libs/php/getCountryInfo.php',
+                type: 'GET',
+                data: {
+                    latitude: latitude,
+                    longitude: longitude
+                },
+                dataType: 'json',
+                success: function(data) {
+                    if (!data.error) {
+                        // Set the value of the dropdown to the country code
+                        $('#countrySelect').val(data.countryCode).trigger('change');
+                    } else {
+                        console.error('Error getting country code:', data.error);
+                    }
+                },
+                error: function(jqXHR, textStatus, errorThrown) {
+                    console.error('Error getting country code:', errorThrown);
+                }
+            });
+        }, function(error) {
+            console.error('Error getting user location:', error);
+        });
+    } else {
+        console.error('Geolocation is not supported by this browser.');
+    }
+}
+
+// Call the function to get user's location and update the map on page load
 $(document).ready(function() {
+    getUserLocationAndUpdateMap();
+
     showToast("Getting airports and city markers", 1500, false);
 
     // Fetch initial data for the default country (GB)
