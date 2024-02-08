@@ -79,7 +79,7 @@ function getCountryDetails($countryCode) {
     // Extracts the required details
     $details = [
         'capital' => $countryInfo['geonames'][0]['capital'] ?? null,
-        'continent' => $countryInfo['geonames'][0]['continent'] ?? null,
+        'continentName' => $countryInfo['geonames'][0]['continentName'] ?? null,
         'languages' => $countryInfo['geonames'][0]['languages'] ?? null,
         'currencyCode' => $countryInfo['geonames'][0]['currencyCode'] ?? null,
         'isoAlpha2' => $countryInfo['geonames'][0]['countryCode'] ?? null,
