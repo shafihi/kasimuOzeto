@@ -107,8 +107,9 @@ $(document).ready(function() {
 
     showToast("Getting airports and city markers", 1500, false);
 
-    // Fetch initial data for the default country (GB)
-    fetchData("GB");
+    // Fetch initial data for the default country (based on user's location)
+    var defaultCountryCode = $('#countrySelect').val(); // Get the selected country code
+    fetchData(defaultCountryCode); // Fetch data for the default country
 
     // Fetch country data via AJAX
     $.ajax({
@@ -135,12 +136,18 @@ $(document).ready(function() {
         if (selectedIso) {
             // Call the updateMap function with the selected ISO code
             updateMap(selectedIso);
+            // Fetch data for the selected country
+            fetchData(selectedIso);
         }
     });
 });
 
 // Function to fetch airport and city data for the selected country
 function fetchData(countryCode) {
+    // Clear previous markers
+    airports.clearLayers();
+    cities.clearLayers();
+
     $.ajax({
         url: "https://coding.itcareerswitch.co.uk/leaflet/getAirports.php",
         type: 'POST',
