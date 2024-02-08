@@ -1,103 +1,87 @@
-/* styles.css */
-
-body {
-    font-family: Arial, sans-serif;
+html, body {
     margin: 0;
     padding: 0;
-    overflow: hidden;
-}
-
-.container-fluid {
+  }
+  
+  #map {
+    width: 100%;
     height: 100vh;
-    display: flex;
-    flex-direction: column;
     margin: 0;
     padding: 0;
-}
-
-#map-container {
-    position: fixed; /* Ensures the map covers the entire screen */
-    top: 0;
-    left: 0;
-    width: 100%; /* Covers the entire width */
-    height: 100vh; /* Covers the entire viewport height */
-    z-index: 0; /* Sets a lower z-index to ensure it's below other elements */
-}
-
-#map {
-    height: 100%;
-}
-
-.country-select {
-    position: relative; /* Ensures the select dropdown is positioned relative to its parent */
-    z-index: 1; /* Sets a higher z-index to ensure it's above the map */
-    margin: 10px auto; /* Centers the dropdown vertically */
-    width: 205px; /* Sets the desired width */
-}
-
-.loader-overlay {
+  }
+  
+  #selectContainer {
     position: fixed;
     top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
     z-index: 1000;
+    width: 100%;
+    padding: 11px 0;
+  }
+  
+  .country-select {
+    position: absolute;
+    z-index: 1000;
+    top: 10px;
+    left: 50%; /* Position the left edge of the dropdown at the center of the page */
+    transform: translateX(-50%); /* Move the dropdown left by half of its width */
+    width: 200px;
 }
+ 
+  #pre-load {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    overflow: hidden;
+    background: #fff;
+  }
+  
+  #pre-load:before {
+      content: "";
+      position: fixed;
+      top: calc(50% - 30px);
+      left: calc(50% - 30px);
+      border: 6px solid #f2f2f2;
+      border-top: 6px solid #2D8E5D ;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      -webkit-animation: animate-preloader 1s linear infinite;
+      animation: animate-preloader 1s linear infinite;
+  }
+  
+  @-webkit-keyframes animate-preloader {
+      0% {
+      -webkit-transform: rotate(0deg);
+      transform: rotate(0deg);
+      }
+      100% {
+      -webkit-transform: rotate(360deg);
+      transform: rotate(360deg);
+      }
+      }
+      @keyframes animate-preloader {
+      0% {
+      -webkit-transform: rotate(0deg);
+      transform: rotate(0deg);
+      }
+      100% {
+      -webkit-transform: rotate(360deg);
+      transform: rotate(360deg);
+      }
+  }
+  
+  .fadeOut {
+    visibility: hidden;
+    opacity: 0;
+    transition: visibility 0s 1s, opacity 1s linear;
+  }
+  
 
-#loaderSpinner {
-    border: 4px solid rgba(0, 0, 0, 0.1);
-    border-left-color: #3498db;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    animation: spin 1s linear infinite;
-}
-
-/* Animation for the spinner */
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-#countryInfoButton:active {
-    background-color: #ffffff;
-    color: #007bff; 
-}
-
-/* Adjustments for EasyButton */
-.leaflet-control-easyButton {
-    width: 30px; /* Adjusts the width as needed */
-    height: 30px; /* Adjusts the height as needed */
-}
-
-.leaflet-control-easyButton-button {
-    width: 100%; /* Ensures the button fills the container */
-    height: 100%; /* Ensures the button fills the container */
-}
-
-.leaflet-bar a {
-    width: 30px !important; /* Adjusts the width to match EasyButton */
-    height: 30px !important; /* Adjusts the height to match EasyButton */
-    line-height: 30px !important; /* Adjusts the line-height to match EasyButton */
-}
-
-@media (max-width: 767px) {
-    .navbar {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .country-select {
-        margin-top: 10px;
-    }
-}
-
-/* Adds initial display settings for the buttons */
-#previousDayButton,
-#nextDayButton {
-    display: none;
-}
+  .leaflet-bar button {
+    /* Adjust the width and height as needed */
+    width: 30px; /* Example width */
+    height: 30px; /* Example height */
+  }

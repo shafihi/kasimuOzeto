@@ -1,112 +1,236 @@
-//libs/js/script.js
-
-// Variable to track if map rendering is complete
-var mapRendered = false;
-
-// Function to show loader for 5 seconds
-function showLoader() {
-    var loaderOverlay = document.getElementById('loaderOverlay');
-    loaderOverlay.style.display = 'flex';
-
-    // Hides loader after 5 seconds
-    setTimeout(function () {
-        hideLoader();
-    }, 5000); // 5000 milliseconds = 5 seconds
-}
-
-// Function to hide loader
-function hideLoader() {
-    var loaderOverlay = document.getElementById('loaderOverlay');
-    loaderOverlay.style.display = 'none';
-}
-
-// Function to fetch country data
-function fetchCountryData(countryCode) {
-    // To show loader while fetching data
-    showLoader();
-
-    // AJAX call to get country information
-    $.ajax({
-        url: 'libs/php/countryInfo.php',
-        data: { countryCode: countryCode },
-        dataType: 'json',
-        success: function (data) {
-            // To update modal dialogs with country data
-            displayCountryData(data);
-        },
-        error: function (error) {
-            console.error('Error fetching country data:', error);
-        }
-    });
-}
-
-// Function to fetch country list
-function fetchCountryList() {
-    // Shows loader while fetching data
-    showLoader();
-
-    // AJAX call to get the list of countries
-    $.ajax({
-        url: 'libs/php/countryBorders.php',
-        dataType: 'json',
-        success: function (countryList) {
-            console.log('Fetched Country List:', countryList); // Logs the fetched country list
-            // Updates the country select dropdown
-            updateCountrySelect(countryList);
-        },
-        error: function (error) {
-            console.error('Error fetching country list:', error);
-        }
-    });
-}
-
-// Function to update country select dropdown
-function updateCountrySelect(countryList) {
-    var selectElement = document.getElementById('countrySelect');
-
-    // Clears existing options
-    selectElement.innerHTML = '';
-
-    // Adds a default option
-    var defaultOption = document.createElement('option');
-    defaultOption.text = 'Select a Country';
-    defaultOption.value = '';
-    selectElement.add(defaultOption);
-
-    // Extracts the features array and sort it by country name
-    var features = countryList.features;
-    features.sort((a, b) => a.properties.name.localeCompare(b.properties.name));
-
-    // To Add each country to the dropdown
-    features.forEach(function (country) {
-        var option = document.createElement('option');
-        option.text = country.properties.name;
-        option.value = country.properties.iso_a2;
-        selectElement.add(option);
-    });
-}
-
-// Function to show loader overlay with spinner
-function showLoaderWithSpinner() {
-    var loaderOverlay = document.getElementById('loaderOverlay');
-    loaderOverlay.innerHTML = '<div id="loaderSpinner"></div>'; // Adds spinner to loader overlay
-    loaderOverlay.style.display = 'flex';
-}
-
-// Function to close the modal
-function closeModal() {
-    $('#countryInfoModal').modal('hide');
-}
-
-// To Call the functions when the DOM content is loaded
-document.addEventListener('DOMContentLoaded', function () {
-    fetchCountryList();
-
-    // To Add click event listener to close button in the modal header
-    var closeModalButton = document.getElementById('countryInfoModal').querySelector('.close');
-    if (closeModalButton) {
-        closeModalButton.addEventListener('click', closeModal);
-    } else {
-        console.error('Close button not found.');
-    }
+var streets = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012'
 });
+
+var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+});
+
+var basemaps = {
+    "Streets": streets,
+    "Satellite": satellite
+};
+
+var map = L.map('map', {
+    layers: [streets],
+    minZoom: 2,    // Sets the minimum zoom level
+    maxZoom: 18,   // Sets the maximum zoom level 
+    worldCopyJump: false, // Prevents duplication of maps on the horizontal plane
+    maxBoundsViscosity: 1.0 // Limits movement of the map within the specified bounds
+}).setView([54.5, -4], 6);
+
+L.easyButton("fa-info fa-lg", function (btn, map) {
+    $('#exampleModal').modal("show");
+}).addTo(map);
+
+var airports = L.markerClusterGroup({
+    polygonOptions: {
+        fillColor: '#fff',
+        color: '#000',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.5
+    }
+}).addTo(map);
+
+var cities = L.markerClusterGroup({
+    polygonOptions: {
+        fillColor: '#fff',
+        color: '#000',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.5
+    }
+}).addTo(map);
+
+var overlays = {
+    "Airports": airports,
+    "Cities": cities
+};
+
+var layerControl = L.control.layers(basemaps, overlays).addTo(map);
+
+var airportIcon = L.ExtraMarkers.icon({
+    prefix: 'fa',
+    icon: 'fa-plane',
+    iconColor: 'black',
+    markerColor: 'white',
+    shape: 'square'
+});
+
+var cityIcon = L.ExtraMarkers.icon({
+    prefix: 'fa',
+    icon: 'fa-city',
+    markerColor: 'green',
+    shape: 'square'
+});
+
+$(document).ready(function() {
+    showToast("Getting airports and city markers", 1500, false);
+
+    // Fetch initial data for the default country (GB)
+    fetchData("GB");
+
+    // Fetch country data via AJAX
+    $.ajax({
+        url: "libs/php/getCountryCodesAndNames.php",
+        dataType: 'json',
+        success: function(data) {
+            // Sort the country data alphabetically by country name
+            data.sort((a, b) => (a.name > b.name) ? 1 : -1);
+
+            // Populate the country select dropdown
+            var select = $('#countrySelect');
+            $.each(data, function(index, country) {
+                select.append('<option value="' + country.iso_a2 + '">' + country.name + '</option>');
+            });
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            console.error("Error fetching country data:", errorThrown);
+        }
+    });
+
+    // Event listener for country select dropdown change
+    $('#countrySelect').change(function() {
+        var selectedIso = $(this).val();
+        if (selectedIso) {
+            // Call the updateMap function with the selected ISO code
+            updateMap(selectedIso);
+        }
+    });
+});
+
+// Function to fetch airport and city data for the selected country
+function fetchData(countryCode) {
+    $.ajax({
+        url: "https://coding.itcareerswitch.co.uk/leaflet/getAirports.php",
+        type: 'POST',
+        dataType: 'json',
+        data: {
+            iso: countryCode
+        },
+        success: function (result) {
+            if (result.status.code == 200) {
+                result.data.forEach(function(item) {
+                    L.marker([item.lat, item.lng], {icon: airportIcon})
+                        .bindTooltip(item.name, {direction: 'top', sticky: true})
+                        .addTo(airports);
+                });
+            } else {
+                showToast("Error retrieving airport data", 4000, false);
+            }
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+            showToast("Airports - server error", 4000, false);
+        }
+    });
+
+    $.ajax({
+        url: "https://coding.itcareerswitch.co.uk/leaflet/getCities.php",
+        type: 'POST',
+        dataType: 'json',
+        data: {
+            iso: countryCode
+        },
+        success: function (result) {
+            if (result.status.code == 200) {
+                result.data.forEach(function(item) {
+                    L.marker([item.lat, item.lng], {icon: cityIcon})
+                        .bindTooltip("<div class='col text-center'><strong>" + item.name + "</strong><br><i>(" + numeral(item.population).format("0,0") + ")</i></div>", {direction: 'top', sticky: true})
+                        .addTo(cities);
+                });
+            } else {
+                showToast("Error retrieving city data", 4000, false);
+            }
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+            showToast("Cities - server error", 4000, false);
+        }
+    });
+}
+
+// Function to update map with country borders and additional layers
+function updateMap(countryCode) {
+    // To Check if countryCode is null, indicating that this is a page load
+    var isPageLoad = countryCode === null;
+
+    // To Show loader only on page load
+    if (isPageLoad) {
+        showLoader();
+    }
+
+    // To Clear previous borders
+    map.eachLayer(layer => {
+        if (layer instanceof L.GeoJSON) {
+            map.removeLayer(layer);
+        }
+    });
+
+    // AJAX call to get specific country borders
+    $.ajax({
+        url: 'libs/php/getCountryFeature.php',
+        type: 'POST',
+        dataType: 'json',
+        data: { iso: countryCode },
+        success: function (feature) {
+            if (feature) {
+                // To Create a Leaflet GeoJSON layer from the received data
+                var bordersLayer = L.geoJSON(feature, {
+                    style: {
+                        color: '#3388ff',  // Border color for highlighted country
+                        weight: 2          // Border weight for highlighted country
+                    }
+                });
+
+                // To Add the GeoJSON layer to the map
+                bordersLayer.addTo(map);
+
+                // Highlight the selected country
+                L.geoJSON(feature, {
+                    style: {
+                        color: '#ff0000',  // Highlights color for selected country
+                        weight: 3          // Highlights weight for selected country
+                    }
+                }).addTo(map);
+
+                // To Calculate bounds based on the selected country feature
+                var bounds = bordersLayer.getBounds();
+
+                // To Zoom and pan the map 
+                map.fitBounds(bounds, { padding: [10, 10], maxZoom: 12 }); 
+
+                // To Set map rendering flag to true only on page load
+                if (isPageLoad) {
+                    mapRendered = true;
+                }
+
+                // To Hide loader only on page load
+                if (isPageLoad) {
+                    hideLoader();
+                }
+            } else {
+                console.error('Error: No feature data received');
+            }
+        },
+        error: function (error) {
+            console.error('Error fetching country feature:', error);
+        }
+    });
+}
+
+// Function to display toast messages
+function showToast(message, duration, close) {
+    Toastify({
+        text: message,
+        duration: duration,
+        newWindow: true,
+        close: close,
+        gravity: "top", // `top` or `bottom`
+        position: "center", // `left`, `center` or `right`
+        stopOnFocus: true, // Prevents dismissing of toast on hover
+        style: {
+            background: "#004687"
+        },
+        onClick: function () {} // Callback after click
+    }).showToast();
+}
