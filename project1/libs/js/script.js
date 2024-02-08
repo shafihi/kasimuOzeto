@@ -20,7 +20,7 @@ var map = L.map('map', {
 }).setView([54.5, -4], 6);
 
 L.easyButton("fa-info fa-lg", function (btn, map) {
-    $('#exampleModal').modal("show");
+    $('#countryInfoModal').modal("show");
 }).addTo(map);
 
 var airports = L.markerClusterGroup({
@@ -263,6 +263,51 @@ function updateMap(countryCode) {
         }
     });
 }
+
+$('#countryInfoModal').on('show.bs.modal', function() {
+                   
+    $.ajax({
+      url: "https://coding.itcareerswitch.co.uk/leaflet/getCountryInfo.php",
+      type: 'POST',
+      dataType: 'json',
+      data: {
+        iso: $('#countrySelect').val()
+      },
+      success: function (result) {
+              
+        if (result.status.code == 200) {
+          
+          $('#capitalCity').html(result.data.capital);
+          $('#continent').html(result.data.continentName);
+          $('#languages').html(result.data.languages);
+          $('#currency').html(result.data.currencyCode);
+          $('#isoAlpha2').html(result.data.countryCode);
+          $('#isoAlpha3').html(result.data.isoAlpha3);        
+          $('#population').html(numeral(result.data.population).format("0,0"));
+          $('#areaInSqKm').html(numeral(result.data.areaInSqKm).format("0,0"));
+          $('#postalCodeFormat').html(result.data.postalCodeFormat == "" ? "n/a" : result.data.postalCodeFormat);
+          
+          $('#pre-load').addClass("fadeOut");
+          
+        } else {
+  
+          showToast("Error retrieving country data", 4000, false);
+  
+        } 
+  
+      },
+      error: function (jqXHR, textStatus, errorThrown) {
+        showToast("country info - server error", 4000, false);
+      }
+    });      
+                                       
+  });
+  
+  $('#countryInfoModal').on('hidden.bs.modal', function (e) {
+  
+    $('#pre-load').removeClass("fadeOut");
+    
+  });
 
 // Function to display toast messages
 function showToast(message, duration, close) {
