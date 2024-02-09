@@ -405,6 +405,9 @@ $('#weatherModal').on('hidden.bs.modal', function (e) {
 
 $('#currencyModal').on('show.bs.modal', function(e) {
 
+    // Show pre-loader
+    $('#currency-pre-load').removeClass("fadeOut");
+
     // Function to retrieve country info based on country code
     function getCountryInfo(countryCode) {
         return $.ajax({
@@ -416,6 +419,7 @@ $('#currencyModal').on('show.bs.modal', function(e) {
             }
         });
     }
+
     // Function to populate currency data in the currency modal
     function populateCurrencyModal(countryCode) {
         // AJAX call to get country info based on country code
@@ -443,7 +447,10 @@ $('#currencyModal').on('show.bs.modal', function(e) {
                                     // Update the toAmount field with the calculated resultant value
                                     $('#toAmount').val(resultantValue.toFixed(2));
 
+                                    // Hide pre-loader
                                     $('#currency-pre-load').addClass("fadeOut");
+                                    // Show modal content
+                                    $('#currency-modal-content').removeClass("d-none");
                                 }
                             } else {
                                 showToast("Error retrieving currency data", 4000, false);
@@ -485,12 +492,19 @@ $('#currencyModal').on('show.bs.modal', function(e) {
 
 // Event listener for when the currency modal is hidden
 $('#currencyModal').on('hidden.bs.modal', function(e) {
-    $('#currency-pre-load').removeClass("fadeOut");
+
     // Clear the input fields when the modal is hidden
     $('#fromAmount').val('1');
     $('#countryCurrency').val('');
     $('#toAmount').val('');
+
+    // Hide pre-loader
+    $('#currency-pre-load').addClass("fadeOut");
+    // Hide modal content
+    $('#currency-modal-content').addClass("d-none");
 });
+
+
 
 
 
