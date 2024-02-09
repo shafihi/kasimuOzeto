@@ -27,6 +27,10 @@ L.easyButton("fa-cloud", function (btn, map) {
     $('#weatherModal').modal("show");
 }).addTo(map);
 
+L.easyButton("fa-solid fa-dollar-sign fa-lg", function (btn, map) {
+    $('#currencyModal').modal("show");
+}).addTo(map);
+
 var airports = L.markerClusterGroup({
     polygonOptions: {
         fillColor: '#3386FF',
