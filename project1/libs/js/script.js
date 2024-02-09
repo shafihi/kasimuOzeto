@@ -434,7 +434,13 @@ function populateCurrencyModal(countryCode) {
                             var currencyData = data[currencyCode];
                             if (currencyData) {
                                 $('#countryCurrency').val(currencyData.currency);
-                                $('#toAmount').val(currencyData.exchangeRateToUSD);
+                                var exchangeRate = currencyData.exchangeRateToUSD;
+                                // Get the value entered in the fromAmount field
+                                var fromAmountValue = parseFloat($('#fromAmount').val());
+                                // Calculate the resultant value based on exchange rate and fromAmount value
+                                var resultantValue = fromAmountValue * exchangeRate;
+                                // Update the toAmount field with the calculated resultant value
+                                $('#toAmount').val(resultantValue.toFixed(2));
                             }
                         } else {
                             showToast("Error retrieving currency data", 4000, false);
@@ -452,6 +458,13 @@ function populateCurrencyModal(countryCode) {
             showToast("Failed to retrieve country info", 4000, false);
         });
 }
+
+// Event listener for changes in the fromAmount input field
+$('#fromAmount').on('input', function() {
+    // Re-populate the currency modal whenever the fromAmount input field changes
+    var selectedCountryCode = $('#countrySelect').val();
+    populateCurrencyModal(selectedCountryCode);
+});
 
 // Call the populateCurrencyModal function when the modal is shown
 $('#currencyModal').on('show.bs.modal', function(e) {
@@ -479,6 +492,7 @@ $('#fromAmount').on('input', function() {
 // Event listener for when the modal is hidden
 $('#currencyModal').on('hidden.bs.modal', function(e) {
     // Clear the input fields when the modal is hidden
+    $('#fromAmount').val('1');
     $('#countryCurrency').val('');
     $('#toAmount').val('');
 });
