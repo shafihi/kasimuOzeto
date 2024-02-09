@@ -344,24 +344,27 @@ function fetchWeatherForecast(latitude, longitude) {
         },
         dataType: 'json',
         success: function(result) {
+
+            const day1Date = Date.parse(result.forecast[1].date);
+            const day2Date = Date.parse(result.forecast[2].date);
+
             $('#weatherModalLabel').html(result.location.name + ", " + result.location.country);
 
             // Handle success, update modal with weather forecast data
             $('#todayConditions').html(result.current.condition.text);
             $('#todayIcon').attr("src", result.current.condition.icon);
-            $('#todayMaxTemp').html(result.forecast[0].day.maxtemp_c);
-            $('#todayMinTemp').html(result.forecast[0].day.mintemp_c);
+            $('#todayMaxTemp').html(Math.round(result.forecast[0].day.maxtemp_c));
+            $('#todayMinTemp').html(Math.round(result.forecast[0].day.mintemp_c));
             
-            $('#day1Date').text(result.forecast[1].date);
+            $('#day1Date').text(day1Date.toString('ddd dS'));
             $('#day1Icon').attr("src", result.forecast[1].day.condition.icon);
-            $('#day1MinTemp').text(result.forecast[1].day.mintemp_c);
-            $('#day1MaxTemp').text(result.forecast[1].day.maxtemp_c);
+            $('#day1MaxTemp').text(Math.round(result.forecast[1].day.maxtemp_c));
+            $('#day1MinTemp').text(Math.round(result.forecast[1].day.mintemp_c));
             
-            $('#day2Date').text(result.forecast[2].date);
+            $('#day2Date').text(day2Date.toString('ddd dS'));
             $('#day2Icon').attr("src", result.forecast[2].day.condition.icon);
-            $('#day2MinTemp').text(result.forecast[2].day.mintemp_c);
-            $('#day2MaxTemp').text(result.forecast[2].day.maxtemp_c);
-            
+            $('#day2MaxTemp').text(Math.round(result.forecast[2].day.maxtemp_c));
+            $('#day2MinTemp').text(Math.round(result.forecast[2].day.mintemp_c));
             $('#lastUpdated').text(result.current.last_updated);
             
             $('#weather-pre-load').addClass("fadeOut");
