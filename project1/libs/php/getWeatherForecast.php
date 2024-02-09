@@ -48,7 +48,8 @@ function fetchWeatherForecast($latitude, $longitude) {
         'condition' => array(
             'text' => $data['current']['condition']['text'],
             'icon' => $data['current']['condition']['icon']
-        )
+        ),
+        'is_day' => $data['current']['is_day']
     );
 
     $forecast = array();

@@ -27,7 +27,7 @@ html, body {
     width: 200px;
 }
  
-  #pre-load {
+  #pre-load, #weather-pre-load {
     position: absolute;
     top: 0;
     left: 0;
@@ -38,13 +38,13 @@ html, body {
     background: #fff;
   }
   
-  #pre-load:before {
+  #pre-load:before, #weather-pre-load:before {
       content: "";
       position: fixed;
       top: calc(50% - 30px);
       left: calc(50% - 30px);
       border: 6px solid #f2f2f2;
-      border-top: 6px solid #2D8E5D ;
+      border-top: 6px solid #0055ff ;
       border-radius: 50%;
       width: 60px;
       height: 60px;

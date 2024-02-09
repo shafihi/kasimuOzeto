@@ -300,15 +300,15 @@ $('#countryInfoModal').on('show.bs.modal', function() {
     });
           
                                        
-  });
-  
-  $('#countryInfoModal').on('hidden.bs.modal', function (e) {
+});
+
+$('#countryInfoModal').on('hidden.bs.modal', function (e) {
   
     $('#pre-load').removeClass("fadeOut");
     
 });
 
-$('#weatherModal').on('show.bs.modal', function() {
+$('#weatherModal').on('show.bs.modal', function(e) {
                    
     // Get the selected country code
     var countryCode = $('#countrySelect').val();
@@ -331,52 +331,40 @@ $('#weatherModal').on('show.bs.modal', function() {
             console.error('Error fetching capital city coordinates:', errorThrown);
         }
     });
-          
-                                       
-});
-  
-  $('#weatherModal').on('hidden.bs.modal', function (e) {
-  
-    $('#pre-load').removeClass("fadeOut");
-    
 });
 
 // Function to fetch weather forecast data
 function fetchWeatherForecast(latitude, longitude) {
     $.ajax({
         url: 'libs/php/getWeatherForecast.php',
-        type: 'GET', // Change the request method to GET
+        type: 'GET',
         data: {
             latitude: latitude,
             longitude: longitude
         },
         dataType: 'json',
         success: function(result) {
-            if (result.error) {
-                showToast("Error retrieving weather forecast data", 4000, false);
-            } else {
-                // Handle success, update modal with weather forecast data
-                $('#weatherModalLabel').html(result.location.name + ", " + result.location.country);
-                
-                $('#todayConditions').html(result.current.condition.text);
-                $('#todayIcon').attr("src", result.current.condition.icon);
-                $('#todayMaxTemp').html(result.forecast[0].day.maxtemp_c);
-                $('#todayMinTemp').html(result.forecast[0].day.mintemp_c);
-                
-                $('#day1Date').text(result.forecast[1].date);
-                $('#day1Icon').attr("src", result.forecast[1].day.condition.icon);
-                $('#day1MinTemp').text(result.forecast[1].day.mintemp_c);
-                $('#day1MaxTemp').text(result.forecast[1].day.maxtemp_c);
-                
-                $('#day2Date').text(result.forecast[2].date);
-                $('#day2Icon').attr("src", result.forecast[2].day.condition.icon);
-                $('#day2MinTemp').text(result.forecast[2].day.mintemp_c);
-                $('#day2MaxTemp').text(result.forecast[2].day.maxtemp_c);
-                
-                $('#lastUpdated').text(result.current.last_updated);
-                
-                $('#pre-load').addClass("fadeOut");
-            }
+            $('#weatherModalLabel').html(result.location.name + ", " + result.location.country);
+
+            // Handle success, update modal with weather forecast data
+            $('#todayConditions').html(result.current.condition.text);
+            $('#todayIcon').attr("src", result.current.condition.icon);
+            $('#todayMaxTemp').html(result.forecast[0].day.maxtemp_c);
+            $('#todayMinTemp').html(result.forecast[0].day.mintemp_c);
+            
+            $('#day1Date').text(result.forecast[1].date);
+            $('#day1Icon').attr("src", result.forecast[1].day.condition.icon);
+            $('#day1MinTemp').text(result.forecast[1].day.mintemp_c);
+            $('#day1MaxTemp').text(result.forecast[1].day.maxtemp_c);
+            
+            $('#day2Date').text(result.forecast[2].date);
+            $('#day2Icon').attr("src", result.forecast[2].day.condition.icon);
+            $('#day2MinTemp').text(result.forecast[2].day.mintemp_c);
+            $('#day2MaxTemp').text(result.forecast[2].day.maxtemp_c);
+            
+            $('#lastUpdated').text(result.current.last_updated);
+            
+            $('#weather-pre-load').addClass("fadeOut");
         },
         error: function(jqXHR, textStatus, errorThrown) {
             console.error('Error fetching weather forecast data:', errorThrown);
@@ -385,7 +373,28 @@ function fetchWeatherForecast(latitude, longitude) {
     });
 }
 
+$('#weatherModal').on('hidden.bs.modal', function (e) {
+  
+    $('#weather-pre-load').removeClass("fadeOut");
 
+    $('#todayConditions').html("");
+    $('#todayIcon').attr("src", "");
+    $('#todayMaxTemp').html("");
+    $('#todayMinTemp').html("");
+          
+    $('#day1Date').text("");
+    $('#day1Icon').attr("src", "");
+    $('#day1MinTemp').text("");
+    $('#day1MaxTemp').text("");
+          
+    $('#day2Date').text("");
+    $('#day2Icon').attr("src", "");
+    $('#day2MinTemp').text("");
+    $('#day2MaxTemp').text("");
+          
+    $('#lastUpdated').text("");
+    
+});
 
 // Function to display toast messages
 function showToast(message, duration, close) {
