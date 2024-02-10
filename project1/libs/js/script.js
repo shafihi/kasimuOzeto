@@ -529,6 +529,21 @@ function getWikiSummary(countryName) {
     });
 }
 
+// Variable to store fetched Wikipedia summary data
+var wikiSummaryData = {};
+
+// Function to fetch Wikipedia summary for the selected country
+function getWikiSummary(countryName) {
+    return $.ajax({
+        url: 'libs/php/getWikiInfo.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            countryName: countryName
+        }
+    });
+}
+
 // Function to populate the Wikipedia summary in the modal
 function populateWikiModal(countryCode) {
     // Show pre-loader
@@ -545,22 +560,35 @@ function populateWikiModal(countryCode) {
             }
         }
 
-        // Fetch Wikipedia summary for the selected country
-        getWikiSummary(selectedCountryName).done(function(data) {
-            if (!data.error) {
-                // Display Wikipedia summary in the modal
-                $('#wiki-modal-body').html('<p>' + data.summary + '</p>');
-            } else {
-                // Display error message if summary not found
-                $('#wiki-modal-body').html('<p>Error: Wikipedia data not found</p>');
-            }
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            // Display error message if request fails
-            $('#wiki-modal-body').html('<p>Error: Failed to fetch Wikipedia data</p>');
-        }).always(function() {
+        // Replace spaces with underscores in the country name
+        var formattedCountryName = selectedCountryName.replace(/\s+/g, '_');
+
+        // Check if summary data is already fetched for this country
+        if (wikiSummaryData[formattedCountryName]) {
+            // Populate the modal with the stored summary data
+            $('#wiki-modal-body').html('<p>' + wikiSummaryData[formattedCountryName] + '</p>');
             // Hide pre-loader
             $('#wiki-pre-load').addClass("fadeOut");
-        });
+        } else {
+            // Fetch Wikipedia summary for the selected country
+            getWikiSummary(formattedCountryName).done(function(data) {
+                if (!data.error) {
+                    // Store the fetched summary data
+                    wikiSummaryData[formattedCountryName] = data.summary;
+                    // Display Wikipedia summary in the modal
+                    $('#wiki-modal-body').html('<p>' + data.summary + '</p>');
+                } else {
+                    // Display error message if summary not found
+                    $('#wiki-modal-body').html('<p>Error: Wikipedia data not found</p>');
+                }
+            }).fail(function(jqXHR, textStatus, errorThrown) {
+                // Display error message if request fails
+                $('#wiki-modal-body').html('<p>Error: Failed to fetch Wikipedia data</p>');
+            }).always(function() {
+                // Hide pre-loader
+                $('#wiki-pre-load').addClass("fadeOut");
+            });
+        }
     });
 }
 
@@ -578,15 +606,9 @@ $('#wikiModal').on('hidden.bs.modal', function(e) {
     $('#wiki-modal-body').html('');
 });
 
-
-
 // Trigger initial population of Wikipedia summary based on the selected country
 var initialCountryCode = $('#countrySelect').val();
 populateWikiModal(initialCountryCode);
-
-
-
-
 
 
 // Function to display toast messages
