@@ -27,7 +27,7 @@ html, body {
     width: 200px;
 }
  
-  #pre-load, #weather-pre-load, #currency-pre-load {
+  #pre-load, #weather-pre-load, #currency-pre-load, #wiki-pre-load {
     position: absolute;
     top: 0;
     left: 0;
@@ -38,7 +38,7 @@ html, body {
     background: #fff;
   }
   
-  #pre-load:before, #weather-pre-load:before, #currency-pre-load:before {
+  #pre-load:before, #weather-pre-load:before, #currency-pre-load:before, #wiki-pre-load:before {
       content: "";
       position: fixed;
       top: calc(50% - 30px);

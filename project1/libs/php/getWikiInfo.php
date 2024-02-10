@@ -1,5 +1,5 @@
 <?php
-// libs/php/getWikipediaInfo.php
+// libs/php/getWikiInfo.php
 
 // Gets the country name from the request
 $countryName = $_GET['countryName'];

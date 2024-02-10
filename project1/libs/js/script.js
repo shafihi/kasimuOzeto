@@ -19,16 +19,24 @@ var map = L.map('map', {
     maxBoundsViscosity: 1.0 // Limits movement of the map within the specified bounds
 }).setView([54.5, -4], 6);
 
+// Country Info Modal button
 L.easyButton("fa-info fa-lg", function (btn, map) {
     $('#countryInfoModal').modal("show");
 }).addTo(map);
 
+// Weather Modal button
 L.easyButton("fa-cloud", function (btn, map) {
     $('#weatherModal').modal("show");
 }).addTo(map);
 
+// Currency Modal button
 L.easyButton("fa-solid fa-dollar-sign fa-lg", function (btn, map) {
     $('#currencyModal').modal("show");
+}).addTo(map);
+
+// Wiki Modal button
+L.easyButton("fa-solid fa-brands fa-wikipedia-w ", function (btn, map) {
+    $('#wikiModal').modal("show");
 }).addTo(map);
 
 var airports = L.markerClusterGroup({
@@ -503,6 +511,79 @@ $('#currencyModal').on('hidden.bs.modal', function(e) {
     // Hide modal content
     $('#currency-modal-content').addClass("d-none");
 });
+
+// Function to fetch country codes and names
+function getCountryCodesAndNames() {
+    return $.getJSON('libs/php/getCountryCodesAndNames.php');
+}
+
+// Function to fetch Wikipedia summary for the selected country
+function getWikiSummary(countryName) {
+    return $.ajax({
+        url: 'libs/php/getWikiInfo.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            countryName: countryName
+        }
+    });
+}
+
+// Function to populate the Wikipedia summary in the modal
+function populateWikiModal(countryCode) {
+    // Show pre-loader
+    $('#wiki-pre-load').removeClass("fadeOut");
+
+    // Fetch country codes and names
+    getCountryCodesAndNames().done(function(countryData) {
+        // Find the selected country name from the country code
+        var selectedCountryName;
+        for (var i = 0; i < countryData.length; i++) {
+            if (countryData[i].iso_a2 === countryCode) {
+                selectedCountryName = countryData[i].name;
+                break;
+            }
+        }
+
+        // Fetch Wikipedia summary for the selected country
+        getWikiSummary(selectedCountryName).done(function(data) {
+            if (!data.error) {
+                // Display Wikipedia summary in the modal
+                $('#wiki-modal-body').html('<p>' + data.summary + '</p>');
+            } else {
+                // Display error message if summary not found
+                $('#wiki-modal-body').html('<p>Error: Wikipedia data not found</p>');
+            }
+        }).fail(function(jqXHR, textStatus, errorThrown) {
+            // Display error message if request fails
+            $('#wiki-modal-body').html('<p>Error: Failed to fetch Wikipedia data</p>');
+        }).always(function() {
+            // Hide pre-loader
+            $('#wiki-pre-load').addClass("fadeOut");
+        });
+    });
+}
+
+// Event listener for changes in the country select dropdown
+$('#countrySelect').on('change', function() {
+    // Get the selected country code from the dropdown
+    var selectedCountryCode = $(this).val();
+    // Populate the Wikipedia summary modal based on the selected country code
+    populateWikiModal(selectedCountryCode);
+});
+
+// Event listener for when the Wiki modal is hidden
+$('#wikiModal').on('hidden.bs.modal', function(e) {
+    // Clear modal content
+    $('#wiki-modal-body').html('');
+});
+
+
+
+// Trigger initial population of Wikipedia summary based on the selected country
+var initialCountryCode = $('#countrySelect').val();
+populateWikiModal(initialCountryCode);
+
 
 
 
