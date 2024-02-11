@@ -11,12 +11,19 @@ var basemaps = {
     "Satellite": satellite
 };
 
+// Define the bounds for the map to restrict panning
+var southWest = L.latLng(-90, -180); // Southwest corner of the map
+var northEast = L.latLng(90, 180);   // Northeast corner of the map
+var bounds = L.latLngBounds(southWest, northEast);
+
+// Initialize the map with maxBounds option
 var map = L.map('map', {
     layers: [streets],
-    minZoom: 2,    // Sets the minimum zoom level
-    maxZoom: 18,   // Sets the maximum zoom level 
-    worldCopyJump: false, // Prevents duplication of maps on the horizontal plane
-    maxBoundsViscosity: 1.0 // Limits movement of the map within the specified bounds
+    minZoom: 2,                     // Sets the minimum zoom level
+    maxZoom: 18,                    // Sets the maximum zoom level 
+    worldCopyJump: true,            // Allows seamless wrapping of the map horizontally
+    maxBounds: bounds,              // Restricts panning beyond the specified bounds
+    maxBoundsViscosity: 1.0         // Limits movement of the map within the specified bounds
 }).setView([54.5, -4], 6);
 
 // Country Info Modal button
