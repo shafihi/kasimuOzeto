@@ -27,7 +27,7 @@ html, body {
   width: 200px;
 }
 
-#pre-load, #weather-pre-load, #currency-pre-load, #wiki-pre-load {
+#pre-load, #weather-pre-load, #currency-pre-load, #wiki-pre-load, #news-pre-load {
   position: absolute;
   top: 0;
   left: 0;
@@ -45,6 +45,20 @@ html, body {
   left: calc(50% - 30px);
   border: 6px solid #f2f2f2;
   border-top: 6px solid #0055ff ;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  -webkit-animation: animate-preloader 1s linear infinite;
+  animation: animate-preloader 1s linear infinite;
+}
+
+#news-pre-load:before {
+  content: "";
+  position: fixed;
+  top: calc(50% - 30px);
+  left: calc(50% - 30px);
+  border: 6px solid #f2f2f2;
+  border-top: 6px solid #ff0000 ;
   border-radius: 50%;
   width: 60px;
   height: 60px;

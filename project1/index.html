@@ -395,6 +395,67 @@
       
     </div>
 
+    <div id="newsModal" class="modal fade" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="false" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  
+        
+        
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+             
+          <div class="modal-content shadow"> 
+            
+            <div class="modal-header bg-danger bg-gradient text-white">
+              <h5 class="modal-title">BREAKING NEWS</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+      
+            <div class="modal-body">
+
+                <div id="news-pre-load"></div>
+              
+                <!-- first item -->          
+              
+              <table class="table table-borderless">
+                     
+                <tr>
+      
+                  <td rowspan="2" width="50%">
+                    <img class="img-fluid rounded" src="should be taken from the newspage" alt="" title="">
+                  </td>
+                  
+                  <td>
+                    <a href="" class="fw-bold fs-6 text-black" target="_blank">Link should be the text of the headline</a>
+                  </td>
+                  
+                </tr>
+                
+                <tr>
+                             
+                  <td class="align-bottom pb-0">
+                    
+                    <p class="fw-light fs-6 mb-1">News Source</p>
+                    
+                  </td>            
+                  
+                </tr>
+                
+              </table>
+              
+              <hr>
+              
+              <!-- next items -->
+                
+            </div>
+      
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+       
+          </div>
+          
+        </div>
+        
+    </div>
+
     <script src="../node_modules/jquery/dist/jquery.min.js"></script>
     <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../node_modules/leaflet/dist/leaflet.js"></script>

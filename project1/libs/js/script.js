@@ -44,6 +44,11 @@ L.easyButton("fa-solid fa-brands fa-wikipedia-w ", function (btn, map) {
     $('#wikiModal').modal("show");
 }).addTo(map);
 
+// News Modal button
+L.easyButton("fa-solid fa-newspaper fa-lg", function (btn, map) {
+    $('#newsModal').modal("show");
+}).addTo(map);
+
 var airports = L.markerClusterGroup({
     polygonOptions: {
         fillColor: '#3386FF',
@@ -593,6 +598,72 @@ $('#wikiModal').on('show.bs.modal', function() {
 $('#wikiModal').on('hidden.bs.modal', function(e) {
     // Clear modal content
     $('#wiki-modal-body').html('');
+});
+
+// Function to fetch news for the selected country
+function fetchNews(countryCode) {
+    return $.ajax({
+        url: 'libs/php/getNews.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            countryCode: countryCode
+        }
+    });
+}
+
+// Function to populate the news modal with fetched news data
+function populateNewsModal(countryCode) {
+    // Show pre-loader while fetching news
+    $('#news-pre-load').removeClass("fadeOut");
+
+    // Fetch news for the selected country
+    fetchNews(countryCode).done(function(data) {
+        if (!data.error) {
+            // Clear previous news items
+            $('#news-modal-body').empty();
+
+            // Iterate through the articles and populate the modal
+            data.articles.forEach(function(article) {
+                var newsItemHtml = `
+                    <table class="table table-borderless">
+                        <tr>
+                            <td rowspan="2" width="50%">
+                                <img class="img-fluid rounded" src="${article.urlToImage}" alt="">
+                            </td>
+                            <td>
+                                <a href="${article.url}" class="fw-bold fs-6 text-black" target="_blank">${article.title}</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="align-bottom pb-0">
+                                <p class="fw-light fs-6 mb-1">${article.source.name}</p>
+                            </td>
+                        </tr>
+                    </table>
+                    <hr>
+                `;
+                $('#news-modal-body').append(newsItemHtml);
+            });
+        } else {
+            // Display error message if news not found
+            $('#news-modal-body').html('<p>Error: News data not found</p>');
+        }
+    }).fail(function(jqXHR, textStatus, errorThrown) {
+        // Display error message if request fails
+        $('#news-modal-body').html('<p>Error: Failed to fetch news data</p>');
+    }).always(function() {
+        // Hide pre-loader after fetching news
+        $('#news-pre-load').addClass("fadeOut");
+    });
+}
+
+// Event listener for when the news modal is shown
+$('#newsModal').on('show.bs.modal', function() {
+    // Get the selected country code from the dropdown
+    var selectedCountryCode = $('#countrySelect').val();
+    // Populate the news modal based on the selected country code
+    populateNewsModal(selectedCountryCode);
 });
 
 
