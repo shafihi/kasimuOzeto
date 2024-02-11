@@ -620,31 +620,13 @@ function populateNewsModal(countryCode) {
     // Fetch news for the selected country
     fetchNews(countryCode).done(function(data) {
         if (!data.error) {
-            // Clear previous news items
-            $('#news-modal-body').empty();
-
-            // Iterate through the articles and populate the modal
-            data.articles.forEach(function(article) {
-                var newsItemHtml = `
-                    <table class="table table-borderless">
-                        <tr>
-                            <td rowspan="2" width="50%">
-                                <img class="img-fluid rounded" src="${article.urlToImage}" alt="">
-                            </td>
-                            <td>
-                                <a href="${article.url}" class="fw-bold fs-6 text-black" target="_blank">${article.title}</a>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="align-bottom pb-0">
-                                <p class="fw-light fs-6 mb-1">${article.source.name}</p>
-                            </td>
-                        </tr>
-                    </table>
-                    <hr>
-                `;
-                $('#news-modal-body').append(newsItemHtml);
-            });
+            // Update the news items in the modal
+            for (var i = 0; i < Math.min(5, data.articles.length); i++) {
+                var article = data.articles[i];
+                $('#articleImage' + (i + 1)).attr('src', article.urlToImage);
+                $('#articleHeadline' + (i + 1)).attr('href', article.url).text(article.title);
+                $('#articleSource' + (i + 1)).text(article.source.name);
+            }
         } else {
             // Display error message if news not found
             $('#news-modal-body').html('<p>Error: News data not found</p>');
@@ -664,7 +646,7 @@ $('#newsModal').on('show.bs.modal', function() {
     var selectedCountryCode = $('#countrySelect').val();
     // Populate the news modal based on the selected country code
     populateNewsModal(selectedCountryCode);
-});
+}); 
 
 
 // Function to display toast messages

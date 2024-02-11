@@ -35,13 +35,28 @@ function fetchNews($countryCode) {
     if ($response === false) {
         return json_encode(['error' => 'Failed to fetch news']);
     } else {
-        return $response;
+        // Decode the response to an associative array
+        $newsData = json_decode($response, true);
+
+        // Check if the 'articles' key exists in the response
+        if (isset($newsData['articles'])) {
+            // Iterate through articles and add the 'urlToImage' property
+            foreach ($newsData['articles'] as &$article) {
+                // Check if 'urlToImage' exists before adding it
+                if (!isset($article['urlToImage'])) {
+                    $article['urlToImage'] = ''; // Set a default value if 'urlToImage' is missing
+                }
+            }
+        }
+
+        // Outputs the modified news data as JSON
+        header('Content-Type: application/json');
+        return json_encode($newsData);
     }
 
     // Closes cURL session
     curl_close($curl);
 }
-
 
 // Checks if country code is provided
 if (isset($_GET['countryCode'])) {
@@ -51,10 +66,10 @@ if (isset($_GET['countryCode'])) {
     $newsData = fetchNews($countryCode);
 
     // Outputs the news data as JSON
-    header('Content-Type: application/json');
     echo $newsData;
 } else {
     // If Country code parameter is missing
     echo json_encode(['error' => 'Country code is required.']);
 }
+
 ?>
