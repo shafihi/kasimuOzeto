@@ -111,6 +111,8 @@ function getUserLocationAndUpdateMap() {
                     if (!data.error) {
                         // Set the value of the dropdown to the country code
                         $('#countrySelect').val(data.countryCode).trigger('change');
+                        // Hide the main pre-loader
+                        $('#main-pre-load').addClass('fadeOut');
                     } else {
                         console.error('Error getting country code:', data.error);
                     }
@@ -129,6 +131,9 @@ function getUserLocationAndUpdateMap() {
 
 // Call the function to get user's location and update the map on page load
 $(document).ready(function() {
+    // Show the main pre-loader on page load
+    $('#main-pre-load').removeClass('fadeOut');
+
     getUserLocationAndUpdateMap();
 
     showToast("Getting airports and city markers", 1500, false);
@@ -155,6 +160,8 @@ $(document).ready(function() {
             console.error("Error fetching country data:", errorThrown);
         }
     });
+
+
 
     // Event listener for country select dropdown change
     $('#countrySelect').change(function() {
@@ -600,7 +607,7 @@ $('#wikiModal').on('hidden.bs.modal', function(e) {
     $('#wiki-modal-body').html('');
 });
 
-/* Commented Out as this API doesnt contain news images.
+/* Commented out as this API (newsapi) does not contain news thumbnail images.
 // Function to fetch news for the selected country
 function fetchNews(countryCode) {
     return $.ajax({
