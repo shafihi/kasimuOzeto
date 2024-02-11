@@ -600,6 +600,7 @@ $('#wikiModal').on('hidden.bs.modal', function(e) {
     $('#wiki-modal-body').html('');
 });
 
+/* Commented Out as this API doesnt contain news images.
 // Function to fetch news for the selected country
 function fetchNews(countryCode) {
     return $.ajax({
@@ -646,7 +647,70 @@ $('#newsModal').on('show.bs.modal', function() {
     var selectedCountryCode = $('#countrySelect').val();
     // Populate the news modal based on the selected country code
     populateNewsModal(selectedCountryCode);
-}); 
+}); */
+
+// Function to preload images
+function preloadImages(articles) {
+    var images = [];
+    for (var i = 0; i < articles.length; i++) {
+        if (articles[i].image_url) {
+            images[i] = new Image();
+            images[i].src = articles[i].image_url;
+        }
+    }
+}
+
+// Function to fetch news for the selected country
+function fetchNews(countryCode) {
+    return $.ajax({
+        url: 'libs/php/getNewsData.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            country: countryCode
+        }
+    });
+}
+
+// Function to populate the news modal with fetched news data
+function populateNewsModal(countryCode) {
+    // Show pre-loader while fetching news
+    $('#news-pre-load').removeClass("fadeOut");
+
+    // Fetch news for the selected country
+    fetchNews(countryCode).done(function(data) {
+        if (!data.error) {
+            // Preload images
+            preloadImages(data.results);
+
+            // Update the news items in the modal
+            for (var i = 0; i < Math.min(5, data.results.length); i++) {
+                var article = data.results[i];
+                $('#articleImage' + (i + 1)).attr('src', article.image_url);
+                $('#articleHeadline' + (i + 1)).attr('href', article.link).text(article.title);
+                $('#articleSource' + (i + 1)).text(article.source_id);
+            }
+        } else {
+            // Display error message if news not found
+            $('#news-modal-body').html('<p>Error: News data not found</p>');
+        }
+    }).fail(function(jqXHR, textStatus, errorThrown) {
+        // Display error message if request fails
+        $('#news-modal-body').html('<p>Error: Failed to fetch news data</p>');
+    }).always(function() {
+        // Hide pre-loader after fetching news
+        $('#news-pre-load').addClass("fadeOut");
+    });
+}
+
+// Event listener for when the news modal is shown
+$('#newsModal').on('show.bs.modal', function() {
+    // Get the selected country code from the dropdown
+    var selectedCountryCode = $('#countrySelect').val();
+    // Populate the news modal based on the selected country code
+    populateNewsModal(selectedCountryCode);
+});
+
 
 
 // Function to display toast messages
