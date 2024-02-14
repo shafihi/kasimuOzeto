@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Directory</title>
+    <link rel="icon" type="image/png" href="libs/img/favicon.png">
+    <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../node_modules/@fortawesome/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="libs/css/styles.css">
+</head>
+
+<body>
+    <section>
+        <!-- Header -->
+        <div class="appHeader">
+          <!-- Search input and buttons -->
+          <div class="row">
+            <!-- Search input -->
+            <div class="col">
+              <input id="searchInp" class="form-control mb-3" placeholder="search">
+            </div>
+            <!-- Buttons -->
+            <div class="col-6 text-end me-2">
+              <!-- Button group -->
+              <div class="btn-group" role="group" aria-label="buttons">
+                <button id="refreshBtn" type="button" class="btn btn-primary">
+                  <i class="fa-solid fa-refresh fa-fw"></i>
+                </button>
+                <button id="filterBtn" type="button" class="btn btn-primary">
+                  <i class="fa-solid fa-filter fa-fw"></i>
+                </button>
+                <button id="addBtn" type="button" class="btn btn-primary">
+                  <i class="fa-solid fa-plus fa-fw"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- Tabs -->
+          <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="personnelBtn" data-bs-toggle="tab" data-bs-target="#personnel-tab-pane" type="button" role="tab" aria-controls="home-tab-pane" aria-selected="true">
+                <i class="fa-solid fa-person fa-lg fa-fw"></i><span class="d-none d-sm-block">Personnel</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="departmentsBtn" data-bs-toggle="tab" data-bs-target="#departments-tab-pane" type="button" role="tab" aria-controls="profile-tab-pane" aria-selected="false">
+                <i class="fa-solid fa-building fa-lg fa-fw"></i><span class="d-none d-sm-block">Departments</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="locationsBtn" data-bs-toggle="tab" data-bs-target="#locations-tab-pane" type="button" role="tab" aria-controls="contact-tab-pane" aria-selected="false">
+                <i class="fa-solid fa-map-location-dot fa-lg fa-fw"></i><span class="d-none d-sm-block">Locations</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      
+        <!-- Tab content -->
+        <div class="tab-content bg-white">
+          <!-- Personnel tab -->
+          <div class="tab-pane show active" id="personnel-tab-pane" role="tabpanel" aria-labelledby="home-tab" tabindex="0">
+            <!-- Personnel table -->
+            <table class="table table-hover">
+              <!-- Table content generated dynamically -->
+              <!-- Example row -->
+              <tr>
+                <!-- Table data -->
+                <td class="align-middle text-nowrap">
+                  Ace, Tamarra
+                </td>
+                <td class="align-middle text-nowrap d-none d-md-table-cell">
+                  Support
+                </td>
+                <!-- More table data -->
+                <td class="text-end text-nowrap">
+                  <!-- Buttons for editing and deleting -->
+                  <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-id="23">
+                    <i class="fa-solid fa-pencil fa-fw"></i>
+                  </button>
+                  <button type="button" class="btn btn-primary btn-sm deletePersonnelBtn" data-id="23">
+                    <i class="fa-solid fa-trash fa-fw"></i>
+                  </button>
+                </td>
+              </tr>
+              <!-- More table rows -->
+            </table>
+          </div>
+          <!-- More tab content for departments and locations -->
+        </div>
+      
+        <!-- Footer -->
+        <footer class="border-top text-center fw-bold">
+          <p class="fw-light my-3">Company Directory version 1.0</p>
+        </footer>
+    </section>
+      
+    <!-- Edit Personnel Modal -->
+    <div id="editPersonnelModal" class="modal fade" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="false" aria-labelledby="exampleModalLabel" aria-hidden="true">
+     <!-- Modal content -->
+    </div>
+      
+            
+    <script src="../node_modules/jquery/dist/jquery.min.js"></script>
+    <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="libs/js/script.js"></script>
+</body>
+
+</html>
