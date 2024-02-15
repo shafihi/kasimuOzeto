@@ -1,122 +1,108 @@
 $("#searchInp").on("keyup", function () {
-  
-    // your code
-    
-  });
-  
-  $("#refreshBtn").click(function () {
-    
-    if ($("#personnelBtn").hasClass("active")) {
-      
-      // Refresh personnel table
-      
-    } else {
-      
-      if ($("#departmentsBtn").hasClass("active")) {
-        
-        // Refresh department table
-        
-      } else {
-        
-        // Refresh location table
-        
-      }
-      
+    var searchText = $(this).val().toLowerCase(); // Get the value of the search input and convert it to lowercase
+    // Perform filtering or searching logic here based on the searchText value
+    // For example, you can filter the table rows based on the search text and hide/show them accordingly
+});
+
+$(document).ready(function () {
+    // Function to refresh personnel table
+    function refreshPersonnelTable() {
+        $.ajax({
+            url: "libs/php/getAll.php",
+            type: "GET",
+            dataType: "json",
+            success: function (result) {
+                populatePersonnelTable(result.data);
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.error("Error refreshing personnel table:", textStatus, errorThrown);
+            }
+        });
     }
-    
-  });
-  
-  $("#filterBtn").click(function () {
-    
-    // Open a modal of your own design that allows the user to apply a filter to the personnel table on either department or location
-    
-  });
-  
-  $("#addBtn").click(function () {
-    
-    // Replicate the logic of the refresh button click to open the add modal for the table that is currently on display
-    
-  });
-  
-  $("#personnelBtn").click(function () {
-    
-    // Call function to refresh personnel table
-    
-  });
-  
-  $("#departmentsBtn").click(function () {
-    
-    // Call function to refresh department table
-    
-  });
-  
-  $("#locationsBtn").click(function () {
-    
-    // Call function to refresh location table
-    
-  });
-  
-  $("#editPersonnelModal").on("show.bs.modal", function (e) {
-    
-    $.ajax({
-      url:
-        "https://coding.itcareerswitch.co.uk/companydirectory/libs/php/getPersonnelByID.php",
-      type: "POST",
-      dataType: "json",
-      data: {
-        id: $(e.relatedTarget).attr("data-id") // Retrieves the data-id attribute from the calling button
-      },
-      success: function (result) {
-        var resultCode = result.status.code;
-  
-        if (resultCode == 200) {
-          // Update the hidden input with the employee id so that
-          // it can be referenced when the form is submitted
-  
-          $("#editPersonnelEmployeeID").val(result.data.personnel[0].id);
-  
-          $("#editPersonnelFirstName").val(result.data.personnel[0].firstName);
-          $("#editPersonnelLastName").val(result.data.personnel[0].lastName);
-          $("#editPersonnelJobTitle").val(result.data.personnel[0].jobTitle);
-          $("#editPersonnelEmailAddress").val(result.data.personnel[0].email);
-  
-          $("#editPersonnelDepartment").html("");
-  
-          $.each(result.data.department, function () {
-            $("#editPersonnelDepartment").append(
-              $("<option>", {
-                value: this.id,
-                text: this.name
-              })
-            );
-          });
-  
-          $("#editPersonnelDepartment").val(result.data.personnel[0].departmentID);
-          
+
+    // Function to populate personnel table
+    function populatePersonnelTable(data) {
+        var table = $("#personnelTableBody");
+        table.empty();
+        if (data.length > 0) {
+            data.forEach(function (person) {
+                var row = $("<tr>");
+                row.append($("<td>").text(person.lastName + ", " + person.firstName));
+                row.append($("<td>").text(person.jobTitle));
+                row.append($("<td>").html('<button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-id="' + person.id + '"><i class="fa-solid fa-pencil fa-fw"></i></button> <button type="button" class="btn btn-primary btn-sm deletePersonnelBtn" data-id="' + person.id + '"><i class="fa-solid fa-trash fa-fw"></i></button>'));
+                table.append(row);
+            });
         } else {
-          $("#editPersonnelModal .modal-title").replaceWith(
-            "Error retrieving data"
-          );
+            table.append('<tr><td colspan="3">No personnel data available</td></tr>');
         }
-      },
-      error: function (jqXHR, textStatus, errorThrown) {
-        $("#editPersonnelModal .modal-title").replaceWith(
-          "Error retrieving data"
-        );
-      }
+    }
+
+    // Refresh personnel table on page load
+    refreshPersonnelTable();
+
+    // Event listener for refresh button
+    $("#refreshBtn").click(function () {
+        refreshPersonnelTable();
     });
-  });
-  
-  // Executes when the form button with type="submit" is clicked
-  
-  $("#editPersonnelForm").on("submit", function (e) {
-    
-    // Executes when the form button with type="submit" is clicked
-    // stop the default browser behviour
-  
-    e.preventDefault();
-  
-    // AJAX call to save form data
-    
-  });
-  
+
+    // Event listener for filter button
+    $("#filterBtn").click(function () {
+        // Open filter modal
+    });
+
+    // Event listener for add button
+    $("#addBtn").click(function () {
+        // Open add modal
+    });
+
+    // Event listeners for tab buttons
+    $("#personnelBtn").click(function () {
+        refreshPersonnelTable();
+    });
+
+    $("#departmentsBtn, #locationsBtn").click(function () {
+        // Refresh department or location table
+    });
+
+    // Event listener for showing edit personnel modal
+    $("#editPersonnelModal").on("show.bs.modal", function (e) {
+        var id = $(e.relatedTarget).attr("data-id");
+        $.ajax({
+            url: "libs/php/getPersonnelByID.php",
+            type: "POST",
+            dataType: "json",
+            data: { id: id },
+            success: function (result) {
+                if (result.status.code === 200) {
+                    var personnel = result.data.personnel[0];
+                    if (personnel) {
+                        $("#editPersonnelEmployeeID").val(personnel.id);
+                        $("#editPersonnelFirstName").val(personnel.firstName);
+                        $("#editPersonnelLastName").val(personnel.lastName);
+                        $("#editPersonnelJobTitle").val(personnel.jobTitle);
+                        $("#editPersonnelEmailAddress").val(personnel.email);
+                        $("#editPersonnelDepartment").html("");
+                        $.each(result.data.department, function () {
+                            $("#editPersonnelDepartment").append($("<option>", { value: this.id, text: this.name }));
+                        });
+                        $("#editPersonnelDepartment").val(personnel.departmentID);
+                    } else {
+                        $("#editPersonnelModal .modal-title").text("Error: Personnel data not found");
+                    }
+                } else {
+                    $("#editPersonnelModal .modal-title").text("Error retrieving data");
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.error("Error retrieving personnel data:", textStatus, errorThrown);
+                $("#editPersonnelModal .modal-title").text("Error retrieving data");
+            }
+        });
+    });
+
+    // Event listener for form submission
+    $("#editPersonnelForm").on("submit", function (e) {
+        e.preventDefault();
+        // AJAX call to save form data
+    });
+});

@@ -1,4 +1,5 @@
 <?php
+	// libs/php/getPersonnelByID.php
 
 	// example use from browser
 	// http://localhost/companydirectory/libs/php/getPersonnelByID.php?id=<id>

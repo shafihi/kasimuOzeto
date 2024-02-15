@@ -1,4 +1,5 @@
 <?php
+	// libs/php/getAll.php
 
 	// example use from browser
 	// http://localhost/companydirectory/libs/php/getAll.php
