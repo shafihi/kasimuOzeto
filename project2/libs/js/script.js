@@ -28,7 +28,8 @@ $(document).ready(function () {
             data.forEach(function (person) {
                 var row = $("<tr>");
                 row.append($("<td>").text(person.lastName + ", " + person.firstName));
-                row.append($("<td>").text(person.jobTitle));
+                row.append($("<td>").text(person.department));
+                row.append($("<td>").text(person.email));
                 row.append($("<td class='text-end'>").html('<button type="button" class="btn btn-primary btn-sm text-end" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-id="' + person.id + '"><i class="fa-solid fa-pencil fa-fw"></i></button> <button type="button" class="btn btn-primary btn-sm deletePersonnelBtn text-end" data-id="' + person.id + '"><i class="fa-solid fa-trash fa-fw"></i></button>'));
                 table.append(row);
             });
