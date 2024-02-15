@@ -1,5 +1,5 @@
 $("#searchInp").on("keyup", function () {
-    var searchText = $(this).val().toLowerCase(); // Get the value of the search input and convert it to lowercase
+    var searchText = $(this).val().toLowerCase();
     // Perform filtering or searching logic here based on the searchText value
     // For example, you can filter the table rows based on the search text and hide/show them accordingly
 });
@@ -29,9 +29,9 @@ $(document).ready(function () {
                 var row = $("<tr>");
                 row.append($("<td>").text(person.lastName + ", " + person.firstName));
                 row.append($("<td>").text(person.department));
-                row.append($("<td>").text(person.location));
+                row.append($("<td>").text(person.location)); 
                 row.append($("<td>").text(person.email));
-                row.append($("<td class='text-end'>").html('<button type="button" class="btn btn-primary btn-sm text-end" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-id="' + person.id + '"><i class="fa-solid fa-pencil fa-fw"></i></button> <button type="button" class="btn btn-primary btn-sm deletePersonnelBtn text-end" data-id="' + person.id + '"><i class="fa-solid fa-trash fa-fw"></i></button>'));
+                row.append($("<td class='text-end'>").html('<button type="button" class="btn btn-primary btn-sm text-end" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-firstname="' + person.firstName + '" data-lastname="' + person.lastName + '" data-email="' + person.email + '"><i class="fa-solid fa-pencil fa-fw"></i></button> <button type="button" class="btn btn-primary btn-sm deletePersonnelBtn text-end" data-id="' + person.id + '"><i class="fa-solid fa-trash fa-fw"></i></button>'));
                 table.append(row);
             });
         } else {
@@ -68,38 +68,51 @@ $(document).ready(function () {
 
     // Event listener for showing edit personnel modal
     $("#editPersonnelModal").on("show.bs.modal", function (e) {
-        var id = $(e.relatedTarget).attr("data-id");
-        $.ajax({
-            url: "libs/php/getPersonnelByID.php",
-            type: "POST",
-            dataType: "json",
-            data: { id: id },
-            success: function (result) {
-                if (result.status.code === 200) {
-                    var personnel = result.data.personnel[0];
-                    if (personnel) {
-                        $("#editPersonnelEmployeeID").val(personnel.id);
-                        $("#editPersonnelFirstName").val(personnel.firstName);
-                        $("#editPersonnelLastName").val(personnel.lastName);
-                        $("#editPersonnelJobTitle").val(personnel.jobTitle);
-                        $("#editPersonnelEmailAddress").val(personnel.email);
-                        $("#editPersonnelDepartment").html("");
-                        $.each(result.data.department, function () {
-                            $("#editPersonnelDepartment").append($("<option>", { value: this.id, text: this.name }));
-                        });
-                        $("#editPersonnelDepartment").val(personnel.departmentID);
-                    } else {
-                        $("#editPersonnelModal .modal-title").text("Error: Personnel data not found");
+        var firstName = $(e.relatedTarget).data("firstname");
+        var lastName = $(e.relatedTarget).data("lastname");
+        var email = $(e.relatedTarget).data("email");
+
+        // Retrieve the employee's ID using the email, first name, and last name
+        getIDByEmail(firstName, lastName, email)
+            .then(function(result) {
+                var id = result.id; // Retrieve the ID from the response
+                console.log("Employee ID:", id); // Log the retrieved ID to the console
+
+                // Use the retrieved ID to fetch personnel details
+                $.ajax({
+                    url: "libs/php/getPersonnelByID.php",
+                    type: "GET",
+                    dataType: "json",
+                    data: { id: id },
+                    success: function (result) {
+                        var personnel = result.data.personnel[0];
+                        if (personnel) {
+                            // Populate the modal fields with the retrieved employee data
+                            $("#editPersonnelEmployeeID").val(personnel.id);
+                            $("#editPersonnelFirstName").val(personnel.firstName);
+                            $("#editPersonnelLastName").val(personnel.lastName);
+                            $("#editPersonnelJobTitle").val(personnel.jobTitle);
+                            $("#editPersonnelEmailAddress").val(personnel.email);
+                            // Populate the department dropdown
+                            $("#editPersonnelDepartment").empty();
+                            $.each(result.data.department, function () {
+                                $("#editPersonnelDepartment").append($("<option>", { value: this.id, text: this.name }));
+                            });
+                            $("#editPersonnelDepartment").val(personnel.departmentID);
+                        } else {
+                            $("#editPersonnelModal .modal-title").text("Error: Personnel data not found");
+                        }
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        console.error("Error retrieving personnel data:", textStatus, errorThrown);
+                        $("#editPersonnelModal .modal-title").text("Error retrieving data");
                     }
-                } else {
-                    $("#editPersonnelModal .modal-title").text("Error retrieving data");
-                }
-            },
-            error: function (jqXHR, textStatus, errorThrown) {
-                console.error("Error retrieving personnel data:", textStatus, errorThrown);
+                });
+            })
+            .catch(function(error) {
+                console.error("Error retrieving employee ID:", error);
                 $("#editPersonnelModal .modal-title").text("Error retrieving data");
-            }
-        });
+            });
     });
 
     // Event listener for form submission
@@ -108,3 +121,13 @@ $(document).ready(function () {
         // AJAX call to save form data
     });
 });
+
+// Function to get ID by email, first name, and last name
+function getIDByEmail(firstName, lastName, email) {
+    return $.ajax({
+        url: "libs/php/getIDByEmail.php",
+        type: "GET",
+        dataType: "json",
+        data: { firstName: firstName, lastName: lastName, email: email }
+    });
+}

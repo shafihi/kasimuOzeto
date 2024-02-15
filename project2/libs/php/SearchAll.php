@@ -1,5 +1,6 @@
 <?php
-
+	// libs/php/SearchAll.php
+	
 	// example use from browser
 	// http://localhost/companydirectory/libs/php/searchAll.php?txt=<txt>
 

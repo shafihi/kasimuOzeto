@@ -1,5 +1,6 @@
 <?php
-
+	// libs/php/deleteDepartmentByID.php
+	
 	// example use from browser
 	// use insertDepartment.php first to create new dummy record and then specify it's id in the command below
 	// http://localhost/companydirectory/libs/php/deleteDepartmentByID.php?id=<id>

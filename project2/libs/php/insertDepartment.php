@@ -1,5 +1,6 @@
 <?php
-
+	// libs/php/insertDepartment.php
+	
 	// example use from browser
 	// http://localhost/companydirectory/libs/php/insertDepartment.php?name=New%20Department&locationID=<id>
 
