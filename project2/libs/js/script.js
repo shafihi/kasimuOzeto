@@ -118,8 +118,44 @@ $(document).ready(function () {
     // Event listener for form submission
     $("#editPersonnelForm").on("submit", function (e) {
         e.preventDefault();
-        // AJAX call to save form data
+        
+        // Gather the updated information
+        var id = $("#editPersonnelEmployeeID").val();
+        var firstName = $("#editPersonnelFirstName").val();
+        var lastName = $("#editPersonnelLastName").val();
+        var jobTitle = $("#editPersonnelJobTitle").val();
+        var email = $("#editPersonnelEmailAddress").val();
+        var departmentID = $("#editPersonnelDepartment").val();
+        
+        // Send the updated information to the updatePersonnel.php file
+        $.ajax({
+            url: "libs/php/updatePersonnel.php",
+            type: "POST",
+            dataType: "json",
+            data: {
+                id: id,
+                firstName: firstName,
+                lastName: lastName,
+                jobTitle: jobTitle,
+                email: email,
+                departmentID: departmentID
+            },
+            success: function (result) {
+                if (result.status.code === 200) {
+                    // Personnel record updated successfully
+                    // Optionally, you can close the modal or perform any other action
+                    console.log("Personnel record updated successfully");
+                } else {
+                    // Error updating personnel record
+                    console.error("Error updating personnel record:", result.status.message);
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                console.error("Error updating personnel record:", textStatus, errorThrown);
+            }
+        });
     });
+
 });
 
 // Function to get ID by email, first name, and last name
