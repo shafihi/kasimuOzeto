@@ -5,6 +5,9 @@
     include_once("config.php");
 
     try {
+        // Create a PDO object for database connection
+        $pdo = new PDO("mysql:host=$cd_host;port=$cd_port;dbname=$cd_dbname", $cd_user, $cd_password);
+
         // Log the received data
         file_put_contents("update_log.txt", json_encode($_POST));
 

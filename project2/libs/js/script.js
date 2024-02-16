@@ -143,8 +143,10 @@ $(document).ready(function () {
             success: function (result) {
                 if (result.status.code === 200) {
                     // Personnel record updated successfully
-                    // Optionally, you can close the modal or perform any other action
                     console.log("Personnel record updated successfully");
+
+                    // Fetch the updated data and refresh the table
+                    refreshPersonnelTable();
                 } else {
                     // Error updating personnel record
                     console.error("Error updating personnel record:", result.status.message);
@@ -155,6 +157,7 @@ $(document).ready(function () {
             }
         });
     });
+
 
 });
 
