@@ -111,8 +111,8 @@ $(document).ready(function () {
     });
 
     // Event listener for filter modal options
-    $("#filterModal").on("click", ".filter-option", function () {
-        var option = $(this).text().toLowerCase();
+    $("input[name='filterOption']").change(function () {
+        var option = $(this).val(); // Get the value of the selected radio option
 
         if (option === "personnel") {
             // Filter by personnel
@@ -123,19 +123,33 @@ $(document).ready(function () {
         }
     });
 
-    // Function to filter the personnel table based on search query
+
+  // Function to filter the personnel table based on search query
     function filterPersonnelTable(query) {
         query = query.toLowerCase();
+        var filterOption = $("input[name='filterOption']:checked").val(); // Get the value of the selected radio option
+
         $("#personnelTableBody tr").each(function () {
             var row = $(this);
             var matchFound = false;
-            row.find("td").each(function () {
-                var cellContent = $(this).text().toLowerCase();
-                if (cellContent.includes(query)) {
+
+            // Check the appropriate columns based on the selected filter option
+            if (filterOption === "personnel") {
+                // Filter by name only
+                var name = row.find("td:nth-child(1)").text().toLowerCase(); // Assuming name is in the first column
+
+                if (name.includes(query)) {
                     matchFound = true;
-                    return false; // Exit the inner loop
                 }
-            });
+            } else if (filterOption === "departments") {
+                // Filter by department only
+                var department = row.find("td:nth-child(2)").text().toLowerCase(); // Assuming department is in the second column
+
+                if (department.includes(query)) {
+                    matchFound = true;
+                }
+            }
+
             if (matchFound) {
                 row.show();
             } else {
@@ -143,6 +157,8 @@ $(document).ready(function () {
             }
         });
     }
+
+
 
     // Event listener for add button
     $("#addBtn").click(function () {
