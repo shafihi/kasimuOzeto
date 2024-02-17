@@ -11,6 +11,8 @@ function refreshPersonnelTable() {
         type: "GET",
         dataType: "json",
         success: function (result) {
+            // Sort data by last name
+            result.data.sort((a, b) => (a.lastName > b.lastName) ? 1 : ((b.lastName > a.lastName) ? -1 : 0));
             populatePersonnelTable(result.data);
         },
         error: function (jqXHR, textStatus, errorThrown) {
@@ -23,6 +25,7 @@ function refreshPersonnelTable() {
 function populatePersonnelTable(data) {
     var table = $("#personnelTableBody");
     table.empty();
+
     if (data.length > 0) {
         data.forEach(function (person) {
             // Fetch ID for the current person
@@ -75,6 +78,8 @@ function populatePersonnelTable(data) {
         table.append('<tr><td colspan="3">No personnel data available</td></tr>');
     }
 }
+
+
 
 $(document).ready(function () {
     // Function to populate personnel table
