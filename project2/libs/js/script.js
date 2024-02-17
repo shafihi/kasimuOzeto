@@ -199,6 +199,17 @@ $(document).ready(function () {
         });
     });
 
+    // Event listener for modal close event
+    $("#addPersonnelModal").on("hidden.bs.modal", function () {
+        // Empty the form fields
+        $("#addPersonnelFirstName").val("");
+        $("#addPersonnelLastName").val("");
+        $("#addPersonnelJobTitle").val("");
+        $("#addPersonnelEmailAddress").val("");
+        $("#addPersonnelDepartment").val(""); // Assuming departmentID is selected from a dropdown
+    });
+
+
 
     // Event listeners for tab buttons
     $("#personnelBtn").click(function () {
