@@ -238,6 +238,18 @@ $(document).ready(function () {
                                 $("#editPersonnelDepartment").append($("<option>", { value: this.id, text: this.name }));
                             });
                             $("#editPersonnelDepartment").val(personnel.departmentID);
+                            
+                            // Set original values for comparison
+                            $("#editPersonnelFirstName").data("original", personnel.firstName);
+                            $("#editPersonnelLastName").data("original", personnel.lastName);
+                            $("#editPersonnelJobTitle").data("original", personnel.jobTitle);
+                            $("#editPersonnelEmailAddress").data("original", personnel.email);
+                            $("#editPersonnelDepartment").data("original", personnel.departmentID);
+                            
+                            // Listen for changes to input fields
+                            $("#editPersonnelFirstName, #editPersonnelLastName, #editPersonnelJobTitle, #editPersonnelEmailAddress, #editPersonnelDepartment").on("input", function() {
+                                $(this).data("changed", true);
+                            });
                         } else {
                             $("#editPersonnelModal .modal-title").text("Error: Personnel data not found");
                         }
@@ -266,50 +278,71 @@ $(document).ready(function () {
         var email = $("#editPersonnelEmailAddress").val();
         var departmentID = $("#editPersonnelDepartment").val();
         
-        // Send the updated information to the updatePersonnel.php file
-        $.ajax({
-            url: "libs/php/updatePersonnel.php",
-            type: "POST",
-            dataType: "json",
-            data: {
-                id: id,
-                firstName: firstName,
-                lastName: lastName,
-                jobTitle: jobTitle,
-                email: email,
-                departmentID: departmentID
-            },
-            success: function (result) {
-                if (result.status.code === 200) {
-                    // Personnel record updated successfully
-                    console.log("Personnel record updated successfully");
-            
-                    // Close the edit personnel modal
-                    $("#editPersonnelModal").modal("hide");
-            
-                    // Show toast notification
-                    Toastify({
-                        text: "Account updated",
-                        duration: 3000, // 3 seconds
-                        gravity: "top", // Displayed at the top
-                        position: "center", // Positioned to the right
-                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-                    }).showToast();
-            
-                    // Fetch the updated data and refresh the table
-                    refreshPersonnelTable();
-                } else {
-                    // Error updating personnel record
-                    console.error("Error updating personnel record:", result.status.message);
-                }
-            },
-            
-            error: function (jqXHR, textStatus, errorThrown) {
-                console.error("Error updating personnel record:", textStatus, errorThrown);
-            }
-        });
-    });
+        // Check if any changes were made
+        var changesMade = $("#editPersonnelFirstName").data("changed") || 
+                        $("#editPersonnelLastName").data("changed") || 
+                        $("#editPersonnelJobTitle").data("changed") || 
+                        $("#editPersonnelEmailAddress").data("changed") || 
+                        $("#editPersonnelDepartment").data("changed");
+        
+        if (!changesMade) {
+            // Show toast notification for no changes made
+            Toastify({
+                text: "No changes made",
+                duration: 3000, // 3 seconds
+                gravity: "top", // Displayed at the top
+                position: "center", // Positioned to the right
+                backgroundColor: "linear-gradient(to right, #007bff, #00bfff)",
+            }).showToast();
+        } else {
+            // Send the updated information to the updatePersonnel.php file
+            $.ajax({
+                url: "libs/php/updatePersonnel.php",
+                type: "POST",
+                dataType: "json",
+                data: {
+                    id: id,
+                    firstName: firstName,
+                    lastName: lastName,
+                    jobTitle: jobTitle,
+                    email: email,
+                    departmentID: departmentID
+                },
+                success: function (result) {
+                    if (result.status.code === 200) {
+                        // Personnel record updated successfully
+                        console.log("Personnel record updated successfully");
 
+                        // Close the edit personnel modal
+                        $("#editPersonnelModal").modal("hide");
+
+                        // Show toast notification for account updated
+                        Toastify({
+                            text: "Account updated",
+                            duration: 3000, // 3 seconds
+                            gravity: "top", // Displayed at the top
+                            position: "center", // Positioned to the right
+                            backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+                        }).showToast();
+
+                        // Fetch the updated data and refresh the table
+                        refreshPersonnelTable();
+                    } else {
+                        // Error updating personnel record
+                        console.error("Error updating personnel record:", result.status.message);
+                    }
+                },
+
+                error: function (jqXHR, textStatus, errorThrown) {
+                    console.error("Error updating personnel record:", textStatus, errorThrown);
+                }
+            });
+        }
+        // Reset changes made flag
+        $("#editPersonnelFirstName, #editPersonnelLastName, #editPersonnelJobTitle, #editPersonnelEmailAddress, #editPersonnelDepartment").data("changed", false);
+        // Prevent form submission
+        return false;
+    });
 
     // Event listener for form submission
     $("#addPersonnelForm").submit(function (event) {
@@ -371,13 +404,13 @@ function getIDByEmail(firstName, lastName, email) {
     });
 }
 
-  // Function to handle delete operation
-  function handleDelete(id, firstName, lastName, email) {
-    // Show confirmation modal
-    $('#confirmationModal').modal('show');
+// Function to handle delete operation
+function handleDelete(id, firstName, lastName, email) {
+// Show confirmation modal
+$('#confirmationModal').modal('show');
 
-    // Event listener for delete button click
-    $('#confirmDeleteBtn').click(function() {
+// Event listener for delete button click
+$('#confirmDeleteBtn').click(function() {
       // Call deletePersonnel function if user confirms
       deletePersonnel(id, firstName, lastName, email);
 
@@ -387,7 +420,7 @@ function getIDByEmail(firstName, lastName, email) {
       // Remove event listener to prevent memory leaks
       $('#confirmDeleteBtn').off('click');
     });
-  }
+}
 
 // Function to delete personnel
 function deletePersonnel(id, firstName, lastName, email) {
