@@ -6,6 +6,9 @@ $("#searchInp").on("keyup", function () {
 
 // Function to refresh personnel table
 function refreshPersonnelTable() {
+    // Show preloader animation
+    $('#main-pre-load').removeClass('fadeOut');
+
     $.ajax({
         url: "libs/php/getAll.php",
         type: "GET",
@@ -14,12 +17,19 @@ function refreshPersonnelTable() {
             // Sort data by last name
             result.data.sort((a, b) => (a.lastName > b.lastName) ? 1 : ((b.lastName > a.lastName) ? -1 : 0));
             populatePersonnelTable(result.data);
+
+            // Hide preloader animation
+            $('#main-pre-load').addClass('fadeOut');
+
         },
         error: function (jqXHR, textStatus, errorThrown) {
             console.error("Error refreshing personnel table:", textStatus, errorThrown);
+            // Hide preloader animation in case of error
+            $('#main-pre-load').addClass('fadeOut');
         }
     });
 }
+
 
 // Function to populate personnel table
 function populatePersonnelTable(data) {
@@ -78,8 +88,6 @@ function populatePersonnelTable(data) {
         table.append('<tr><td colspan="3">No personnel data available</td></tr>');
     }
 }
-
-
 
 $(document).ready(function () {
     $('#main-pre-load').removeClass('fadeOut');
@@ -363,12 +371,23 @@ function getIDByEmail(firstName, lastName, email) {
     });
 }
 
-// Function to handle delete operation
-function handleDelete(id, firstName, lastName, email) {
-    if (confirm("Are you sure you want to delete this personnel record?")) {
-        deletePersonnel(id, firstName, lastName, email);
-    }
-}
+  // Function to handle delete operation
+  function handleDelete(id, firstName, lastName, email) {
+    // Show confirmation modal
+    $('#confirmationModal').modal('show');
+
+    // Event listener for delete button click
+    $('#confirmDeleteBtn').click(function() {
+      // Call deletePersonnel function if user confirms
+      deletePersonnel(id, firstName, lastName, email);
+
+      // Hide modal after delete
+      $('#confirmationModal').modal('hide');
+
+      // Remove event listener to prevent memory leaks
+      $('#confirmDeleteBtn').off('click');
+    });
+  }
 
 // Function to delete personnel
 function deletePersonnel(id, firstName, lastName, email) {
