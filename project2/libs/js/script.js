@@ -275,7 +275,19 @@ $(document).ready(function () {
                 if (result.status.code === 200) {
                     // Personnel record updated successfully
                     console.log("Personnel record updated successfully");
-
+            
+                    // Close the edit personnel modal
+                    $("#editPersonnelModal").modal("hide");
+            
+                    // Show toast notification
+                    Toastify({
+                        text: "Account updated",
+                        duration: 3000, // 3 seconds
+                        gravity: "top", // Displayed at the top
+                        position: "center", // Positioned to the right
+                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+                    }).showToast();
+            
                     // Fetch the updated data and refresh the table
                     refreshPersonnelTable();
                 } else {
@@ -283,11 +295,13 @@ $(document).ready(function () {
                     console.error("Error updating personnel record:", result.status.message);
                 }
             },
+            
             error: function (jqXHR, textStatus, errorThrown) {
                 console.error("Error updating personnel record:", textStatus, errorThrown);
             }
         });
     });
+
 
     // Event listener for form submission
     $("#addPersonnelForm").submit(function (event) {
