@@ -82,6 +82,7 @@ function populatePersonnelTable(data) {
 
 
 $(document).ready(function () {
+    $('#main-pre-load').removeClass('fadeOut');
     // Function to populate personnel table
     function populatePersonnelTable(data) {
         var table = $("#personnelTableBody");
@@ -313,10 +314,10 @@ $(document).ready(function () {
                 if (response.status === "success") {
                     // Personnel added successfully
                     alert(response.message);
+                    refreshPersonnelTable();
                     
-                    // Optionally, you can close the modal or reload the personnel list
-                    // $("#addPersonnelModal").modal("hide");
-                    // reloadPersonnelList();
+                    $("#addPersonnelModal").modal("hide");
+        
                 } else {
                     // Error adding personnel
                     alert(response.message);
@@ -330,6 +331,12 @@ $(document).ready(function () {
         });
     });
 
+});
+
+
+$(window).on('load', function() {
+    // Hide the preloader
+    $('#main-pre-load').addClass('fadeOut');
 });
 
 // Function to get ID by email, first name, and last name
