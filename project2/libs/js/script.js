@@ -1,10 +1,3 @@
-
-
-
-
-
-
-
 $(document).ready(function () {
     
     $(window).on('load', function() {
@@ -12,10 +5,10 @@ $(document).ready(function () {
         $('#main-pre-load').addClass('fadeOut');
     });
 
-    $("#searchInp").on("keyup", function () {
-        var searchText = $(this).val().toLowerCase();
-        // Perform filtering or searching logic here based on the searchText value
-        // For example, you can filter the table rows based on the search text and hide/show them accordingly
+    // Event listener for search input changes
+    $("#searchInp").on("input", function () {
+        var searchQuery = $(this).val().toLowerCase();
+        filterPersonnelTable(searchQuery);
     });
 
     // Function to refresh personnel table
@@ -114,7 +107,42 @@ $(document).ready(function () {
     // Event listener for filter button
     $("#filterBtn").click(function () {
         // Open filter modal
+        $('#filterModal').modal('show');
     });
+
+    // Event listener for filter modal options
+    $("#filterModal").on("click", ".filter-option", function () {
+        var option = $(this).text().toLowerCase();
+
+        if (option === "personnel") {
+            // Filter by personnel
+            $("#searchInp").attr("placeholder", "Search by name or department");
+        } else if (option === "departments") {
+            // Filter by departments
+            $("#searchInp").attr("placeholder", "Search by department");
+        }
+    });
+
+    // Function to filter the personnel table based on search query
+    function filterPersonnelTable(query) {
+        query = query.toLowerCase();
+        $("#personnelTableBody tr").each(function () {
+            var row = $(this);
+            var matchFound = false;
+            row.find("td").each(function () {
+                var cellContent = $(this).text().toLowerCase();
+                if (cellContent.includes(query)) {
+                    matchFound = true;
+                    return false; // Exit the inner loop
+                }
+            });
+            if (matchFound) {
+                row.show();
+            } else {
+                row.hide();
+            }
+        });
+    }
 
     // Event listener for add button
     $("#addBtn").click(function () {
