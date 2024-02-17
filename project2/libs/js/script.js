@@ -155,6 +155,36 @@ $(document).ready(function () {
     // Event listener for add button
     $("#addBtn").click(function () {
         // Open add modal
+        $("#addPersonnelModal").modal("show");
+        
+        // Fetch department options via AJAX
+        $.ajax({
+            url: "libs/php/getPersonnelByID.php",
+            type: "GET",
+            dataType: "json",
+            success: function (response) {
+                if (response.status.code === "200") {
+                    // Clear existing options
+                    $("#addPersonnelDepartment").empty();
+                    
+                    // Populate department options
+                    $.each(response.data.department, function (index, department) {
+                        $("#addPersonnelDepartment").append($('<option>', {
+                            value: department.id,
+                            text: department.name
+                        }));
+                    });
+                } else {
+                    // Error handling
+                    console.error("Failed to fetch department options");
+                }
+            },
+            error: function (xhr, status, error) {
+                // Error handling for AJAX request
+                console.error(xhr.responseText);
+                alert("Error: Failed to fetch department options");
+            }
+        });
     });
 
     // Event listeners for tab buttons
@@ -258,6 +288,47 @@ $(document).ready(function () {
         });
     });
 
+    // Event listener for form submission
+    $("#addPersonnelForm").submit(function (event) {
+        // Prevent the default form submission
+        event.preventDefault();
+        
+        // Collect form data
+        var formData = {
+            firstName: $("#addPersonnelFirstName").val(),
+            lastName: $("#addPersonnelLastName").val(),
+            jobTitle: $("#addPersonnelJobTitle").val(),
+            email: $("#addPersonnelEmailAddress").val(),
+            departmentID: $("#addPersonnelDepartment").val() // Assuming departmentID is selected from a dropdown
+        };
+
+        // Send AJAX request to addPersonnel.php
+        $.ajax({
+            type: "POST",
+            url: "libs/php/addPersonnel.php",
+            data: formData,
+            dataType: "json",
+            success: function (response) {
+                // Check the status of the response
+                if (response.status === "success") {
+                    // Personnel added successfully
+                    alert(response.message);
+                    
+                    // Optionally, you can close the modal or reload the personnel list
+                    // $("#addPersonnelModal").modal("hide");
+                    // reloadPersonnelList();
+                } else {
+                    // Error adding personnel
+                    alert(response.message);
+                }
+            },
+            error: function (xhr, status, error) {
+                // Error handling for AJAX request
+                console.error(xhr.responseText);
+                alert("Error: " + xhr.responseText);
+            }
+        });
+    });
 
 });
 
