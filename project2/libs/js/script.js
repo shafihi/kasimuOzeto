@@ -151,6 +151,55 @@ $(document).ready(function () {
         });
     });
 
+    // Event listener for form submission
+    $("#addPersonnelForm").on("submit", function (e) {
+        // Prevent the default form submission
+        e.preventDefault();
+        
+        // Collect form data
+        var formData = {
+            firstName: $("#addPersonnelFirstName").val(),
+            lastName: $("#addPersonnelLastName").val(),
+            jobTitle: $("#addPersonnelJobTitle").val(),
+            email: $("#addPersonnelEmailAddress").val(),
+            departmentID: $("#addPersonnelDepartment").val() // Assuming departmentID is selected from a dropdown
+        };
+
+        // Send AJAX request to addPersonnel.php
+        $.ajax({
+            type: "POST",
+            url: "libs/php/addPersonnel.php",
+            data: formData,
+            dataType: "json",
+            success: function (response) {
+                // Check the status of the response
+                if (response.status === "success") {
+                    // Personnel added successfully
+                    Toastify({
+                        text: "Personnel added successfully",
+                        duration: 3000, // 3 seconds
+                        gravity: "top", // Displayed at the top
+                        position: "center", // Positioned to the center
+                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)", // Green background
+                    }).showToast();
+                    refreshPersonnelTable();
+                    
+                    $("#addPersonnelModal").modal("hide");
+        
+                } else {
+                    // Error adding personnel
+                    alert(response.message);
+                }
+            },
+            error: function (xhr, status, error) {
+                // Error handling for AJAX request
+                console.error(xhr.responseText);
+                alert("Error: " + xhr.responseText);
+            }
+        });
+    });
+
+
     // Event listeners for tab buttons
     $("#personnelBtn").click(function () {
         refreshPersonnelTable();
@@ -299,107 +348,59 @@ $(document).ready(function () {
         return false;
     });
 
-    // Event listener for form submission
-    $("#addPersonnelForm").submit(function (event) {
-        // Prevent the default form submission
-        event.preventDefault();
-        
-        // Collect form data
-        var formData = {
-            firstName: $("#addPersonnelFirstName").val(),
-            lastName: $("#addPersonnelLastName").val(),
-            jobTitle: $("#addPersonnelJobTitle").val(),
-            email: $("#addPersonnelEmailAddress").val(),
-            departmentID: $("#addPersonnelDepartment").val() // Assuming departmentID is selected from a dropdown
-        };
-
-        // Send AJAX request to addPersonnel.php
-        $.ajax({
-            type: "POST",
-            url: "libs/php/addPersonnel.php",
-            data: formData,
+    // Function to get ID by email, first name, and last name
+    function getIDByEmail(firstName, lastName, email) {
+        return $.ajax({
+            url: "libs/php/getIDByEmail.php",
+            type: "GET",
             dataType: "json",
-            success: function (response) {
-                // Check the status of the response
-                if (response.status === "success") {
-                    // Personnel added successfully
-                    alert(response.message);
-                    refreshPersonnelTable();
-                    
-                    $("#addPersonnelModal").modal("hide");
-        
-                } else {
-                    // Error adding personnel
-                    alert(response.message);
-                }
+            data: { firstName: firstName, lastName: lastName, email: email }
+        });
+    }
+
+    // Function to handle delete operation
+    function handleDelete(id, firstName, lastName, email) {
+        // Show confirmation modal
+        $('#confirmationModal').modal('show');
+
+        // Event listener for delete button click
+        $('#confirmDeleteBtn').click(function() {
+            // Call deletePersonnel function if user confirms
+            deletePersonnel(id, firstName, lastName, email);
+
+            // Hide modal after delete
+            $('#confirmationModal').modal('hide');
+
+            // Remove event listener to prevent memory leaks
+            $('#confirmDeleteBtn').off('click');
+        });
+    }
+
+    // Function to delete personnel
+    function deletePersonnel(id, firstName, lastName, email) {
+        $.ajax({
+            url: "libs/php/deletePersonnel.php",
+            type: "GET",
+            dataType: "json",
+            data: { id: id },
+            success: function(response) {
+                // Refresh personnel table after successful deletion
+                refreshPersonnelTable();
+
+                // Show toast notification for account deletion
+                Toastify({
+                    text: "Account Deleted!",
+                    duration: 3000, // 3 seconds
+                    gravity: "top", // Displayed at the top
+                    position: "center", // Positioned to the right
+                    backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
+                }).showToast();
             },
-            error: function (xhr, status, error) {
-                // Error handling for AJAX request
-                console.error(xhr.responseText);
-                alert("Error: " + xhr.responseText);
+            error: function(xhr, status, error) {
+                console.error("Error deleting personnel:", error);
+                // Handle error
             }
         });
-    });
-
-    // Function to get ID by email, first name, and last name
-function getIDByEmail(firstName, lastName, email) {
-    return $.ajax({
-        url: "libs/php/getIDByEmail.php",
-        type: "GET",
-        dataType: "json",
-        data: { firstName: firstName, lastName: lastName, email: email }
-    });
-}
-
-// Function to handle delete operation
-function handleDelete(id, firstName, lastName, email) {
-    // Show confirmation modal
-    $('#confirmationModal').modal('show');
-
-    // Event listener for delete button click
-    $('#confirmDeleteBtn').click(function() {
-        // Call deletePersonnel function if user confirms
-        deletePersonnel(id, firstName, lastName, email);
-
-        // Hide modal after delete
-        $('#confirmationModal').modal('hide');
-
-        // Remove event listener to prevent memory leaks
-        $('#confirmDeleteBtn').off('click');
-    });
-}
-
-// Function to delete personnel
-function deletePersonnel(id, firstName, lastName, email) {
-    $.ajax({
-        url: "libs/php/deletePersonnel.php",
-        type: "GET",
-        dataType: "json",
-        data: { id: id },
-        success: function(response) {
-            // Refresh personnel table after successful deletion
-            refreshPersonnelTable();
-
-            // Show toast notification for account deletion
-            Toastify({
-                text: "Account Deleted!",
-                duration: 3000, // 3 seconds
-                gravity: "top", // Displayed at the top
-                position: "center", // Positioned to the right
-                backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
-            }).showToast();
-        },
-        error: function(xhr, status, error) {
-            console.error("Error deleting personnel:", error);
-            // Handle error
-        }
-    });
-}
+    }
 
 });
-
-
-
-
-
-

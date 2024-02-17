@@ -31,17 +31,21 @@
             // Check if insertion was successful
             if ($stmt->rowCount() > 0) {
                 // Insertion successful
-                echo "Personnel added successfully";
+                $response = array("status" => "success", "message" => "Personnel added successfully");
             } else {
                 // Insertion failed
-                echo "Error adding personnel";
+                $response = array("status" => "error", "message" => "Error adding personnel");
             }
         } catch(PDOException $e) {
             // Database connection error
-            echo "Connection failed: " . $e->getMessage();
+            $response = array("status" => "error", "message" => "Connection failed: " . $e->getMessage());
         }
 
         // Close the connection
         $db = null;
+
+        // Return JSON response
+        header('Content-Type: application/json');
+        echo json_encode($response);
     }
 ?>
