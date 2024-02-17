@@ -406,19 +406,19 @@ function getIDByEmail(firstName, lastName, email) {
 
 // Function to handle delete operation
 function handleDelete(id, firstName, lastName, email) {
-// Show confirmation modal
-$('#confirmationModal').modal('show');
+    // Show confirmation modal
+    $('#confirmationModal').modal('show');
 
-// Event listener for delete button click
-$('#confirmDeleteBtn').click(function() {
-      // Call deletePersonnel function if user confirms
-      deletePersonnel(id, firstName, lastName, email);
+    // Event listener for delete button click
+    $('#confirmDeleteBtn').click(function() {
+        // Call deletePersonnel function if user confirms
+        deletePersonnel(id, firstName, lastName, email);
 
-      // Hide modal after delete
-      $('#confirmationModal').modal('hide');
+        // Hide modal after delete
+        $('#confirmationModal').modal('hide');
 
-      // Remove event listener to prevent memory leaks
-      $('#confirmDeleteBtn').off('click');
+        // Remove event listener to prevent memory leaks
+        $('#confirmDeleteBtn').off('click');
     });
 }
 
@@ -432,6 +432,15 @@ function deletePersonnel(id, firstName, lastName, email) {
         success: function(response) {
             // Refresh personnel table after successful deletion
             refreshPersonnelTable();
+
+            // Show toast notification for account deletion
+            Toastify({
+                text: "Account Deleted!",
+                duration: 3000, // 3 seconds
+                gravity: "top", // Displayed at the top
+                position: "center", // Positioned to the right
+                backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
+            }).showToast();
         },
         error: function(xhr, status, error) {
             console.error("Error deleting personnel:", error);
@@ -439,3 +448,4 @@ function deletePersonnel(id, firstName, lastName, email) {
         }
     });
 }
+
