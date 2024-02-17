@@ -4,22 +4,79 @@ $("#searchInp").on("keyup", function () {
     // For example, you can filter the table rows based on the search text and hide/show them accordingly
 });
 
-$(document).ready(function () {
-    // Function to refresh personnel table
-    function refreshPersonnelTable() {
-        $.ajax({
-            url: "libs/php/getAll.php",
-            type: "GET",
-            dataType: "json",
-            success: function (result) {
-                populatePersonnelTable(result.data);
-            },
-            error: function (jqXHR, textStatus, errorThrown) {
-                console.error("Error refreshing personnel table:", textStatus, errorThrown);
-            }
-        });
-    }
+// Function to refresh personnel table
+function refreshPersonnelTable() {
+    $.ajax({
+        url: "libs/php/getAll.php",
+        type: "GET",
+        dataType: "json",
+        success: function (result) {
+            populatePersonnelTable(result.data);
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+            console.error("Error refreshing personnel table:", textStatus, errorThrown);
+        }
+    });
+}
 
+// Function to populate personnel table
+function populatePersonnelTable(data) {
+    var table = $("#personnelTableBody");
+    table.empty();
+    if (data.length > 0) {
+        data.forEach(function (person) {
+            // Fetch ID for the current person
+            getIDByEmail(person.firstName, person.lastName, person.email)
+                .then(function(result) {
+                    var id = result.id; // Retrieve the ID from the response
+
+                    // Create table row
+                    var row = $("<tr>");
+                    row.append($("<td>").text(person.lastName + ", " + person.firstName));
+                    row.append($("<td>").text(person.department));
+                    row.append($("<td>").text(person.location)); 
+                    row.append($("<td>").text(person.email));
+                    
+                    var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end")
+                        .attr({
+                            "type": "button",
+                            "data-bs-toggle": "modal",
+                            "data-bs-target": "#editPersonnelModal",
+                            "data-firstname": person.firstName,
+                            "data-lastname": person.lastName,
+                            "data-email": person.email
+                        })
+                        .html('<i class="fa-solid fa-pencil fa-fw"></i>');
+                    
+                    var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deletePersonnelBtn text-end")
+                        .html('<i class="fa-solid fa-trash fa-fw"></i>');
+                    
+                    // Fetch ID for the current person
+                    getIDByEmail(person.firstName, person.lastName, person.email)
+                        .then(function(result) {
+                            var id = result.id; // Retrieve the ID from the response
+                            deleteButton.attr("data-id", id); // Set the data-id attribute for the delete button
+                            deleteButton.on("click", function() {
+                                handleDelete(id, person.firstName, person.lastName, person.email);
+                            });
+                        })
+                        .catch(function(error) {
+                            console.error("Error fetching ID for personnel:", error);
+                        });
+
+                    row.append($("<td>").addClass('text-end').append(editButton, deleteButton));
+                    table.append(row);
+                })
+                .catch(function(error) {
+                    console.error("Error fetching ID for personnel:", error);
+                });
+        });
+    } else {
+        table.append('<tr><td colspan="3">No personnel data available</td></tr>');
+    }
+}
+
+$(document).ready(function () {
     // Function to populate personnel table
     function populatePersonnelTable(data) {
         var table = $("#personnelTableBody");

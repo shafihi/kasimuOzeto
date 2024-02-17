@@ -1,4 +1,5 @@
 <?php
+    // libs/php/deletePersonnel.php
 
     // Include the database connection file
     include_once("config.php");
@@ -6,11 +7,10 @@
     try {
         // Check if ID is provided
         if (isset($_GET['id'])) {
-            // Ensure $pdo is properly initialized from config.php
-            if (!isset($pdo)) {
-                // If $pdo is not set, include config.php to initialize it
-                include_once("config.php");
-            }
+            // Establish a connection to the database using PDO
+            $pdo = new PDO("mysql:host=$cd_host;port=$cd_port;dbname=$cd_dbname", $cd_user, $cd_password);
+            // Set the PDO error mode to exception
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
             // Prepare SQL statement to delete the personnel record
             $sql = "DELETE FROM personnel WHERE id = ?";
