@@ -143,6 +143,67 @@
       </div>
     
     </div>
+
+    <div id="addPersonnelModal" class="modal fade" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="false" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    
+      <!--   the last two classes centre the modal and, if the content is too long, ensures  -->
+      <!--   that the header and footer are always on display by making the body scroll -->
+    
+      <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable">
+          
+        <div class="modal-content shadow"> 
+          
+          <div class="modal-header bg-primary bg-gradient text-white">
+            <h5 class="modal-title">Add employee</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <div class="modal-body">
+              
+            <form id="addPersonnelForm">
+
+              <input type="hidden" id="addPersonnelEmployeeID">
+
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="addPersonnelFirstName" placeholder="First name" required>
+                <label for="addPersonnelFirstName">First name</label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="addPersonnelLastName" placeholder="Last name" required>
+                <label for="addPersonnelLastName">Last name</label>
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="addPersonnelJobTitle" placeholder="Job title" required>
+                <label for="addPersonnelJobTitle">Job Title</label>
+              </div>          
+
+              <div class="form-floating mb-3">
+                <input type="email" class="form-control" id="addPersonnelEmailAddress" placeholder="Email address" required>
+                <label for="addPersonnelEmailAddress">Email Address</label>
+              </div>    
+
+              <div class="form-floating">
+                <select class="form-select" id="addPersonnelDepartment" placeholder="Department">
+                </select>
+                <label for="addPersonnelDepartment">Department</label>
+              </div>  
+ 
+            </form>
+
+          </div>
+
+          <div class="modal-footer">
+            <button type="submit" form="addPersonnelForm" class="btn btn-outline-primary btn-sm myBtn">ADD</button>
+            <button type="button" class="btn btn-outline-primary btn-sm myBtn" data-bs-dismiss="modal">CANCEL</button>
+          </div>
+    
+        </div>
+        
+      </div>
+    
+    </div>
         
               
     <script src="../node_modules/jquery/dist/jquery.min.js"></script>
