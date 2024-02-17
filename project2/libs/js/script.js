@@ -26,13 +26,51 @@ $(document).ready(function () {
         table.empty();
         if (data.length > 0) {
             data.forEach(function (person) {
-                var row = $("<tr>");
-                row.append($("<td>").text(person.lastName + ", " + person.firstName));
-                row.append($("<td>").text(person.department));
-                row.append($("<td>").text(person.location)); 
-                row.append($("<td>").text(person.email));
-                row.append($("<td class='text-end'>").html('<button type="button" class="btn btn-primary btn-sm text-end" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-firstname="' + person.firstName + '" data-lastname="' + person.lastName + '" data-email="' + person.email + '"><i class="fa-solid fa-pencil fa-fw"></i></button> <button type="button" class="btn btn-primary btn-sm deletePersonnelBtn text-end" data-id="' + person.id + '"><i class="fa-solid fa-trash fa-fw"></i></button>'));
-                table.append(row);
+                // Fetch ID for the current person
+                getIDByEmail(person.firstName, person.lastName, person.email)
+                    .then(function(result) {
+                        var id = result.id; // Retrieve the ID from the response
+
+                        // Create table row
+                        var row = $("<tr>");
+                        row.append($("<td>").text(person.lastName + ", " + person.firstName));
+                        row.append($("<td>").text(person.department));
+                        row.append($("<td>").text(person.location)); 
+                        row.append($("<td>").text(person.email));
+                        
+                        var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end")
+                            .attr({
+                                "type": "button",
+                                "data-bs-toggle": "modal",
+                                "data-bs-target": "#editPersonnelModal",
+                                "data-firstname": person.firstName,
+                                "data-lastname": person.lastName,
+                                "data-email": person.email
+                            })
+                            .html('<i class="fa-solid fa-pencil fa-fw"></i>');
+                        
+                        var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deletePersonnelBtn text-end")
+                            .html('<i class="fa-solid fa-trash fa-fw"></i>');
+                        
+                        // Fetch ID for the current person
+                        getIDByEmail(person.firstName, person.lastName, person.email)
+                            .then(function(result) {
+                                var id = result.id; // Retrieve the ID from the response
+                                deleteButton.attr("data-id", id); // Set the data-id attribute for the delete button
+                                deleteButton.on("click", function() {
+                                    handleDelete(id, person.firstName, person.lastName, person.email);
+                                });
+                            })
+                            .catch(function(error) {
+                                console.error("Error fetching ID for personnel:", error);
+                            });
+
+                        row.append($("<td>").addClass('text-end').append(editButton, deleteButton));
+                        table.append(row);
+                    })
+                    .catch(function(error) {
+                        console.error("Error fetching ID for personnel:", error);
+                    });
             });
         } else {
             table.append('<tr><td colspan="3">No personnel data available</td></tr>');
@@ -168,5 +206,30 @@ function getIDByEmail(firstName, lastName, email) {
         type: "GET",
         dataType: "json",
         data: { firstName: firstName, lastName: lastName, email: email }
+    });
+}
+
+// Function to handle delete operation
+function handleDelete(id, firstName, lastName, email) {
+    if (confirm("Are you sure you want to delete this personnel record?")) {
+        deletePersonnel(id, firstName, lastName, email);
+    }
+}
+
+// Function to delete personnel
+function deletePersonnel(id, firstName, lastName, email) {
+    $.ajax({
+        url: "libs/php/deletePersonnel.php",
+        type: "GET",
+        dataType: "json",
+        data: { id: id },
+        success: function(response) {
+            // Refresh personnel table after successful deletion
+            refreshPersonnelTable();
+        },
+        error: function(xhr, status, error) {
+            console.error("Error deleting personnel:", error);
+            // Handle error
+        }
     });
 }
