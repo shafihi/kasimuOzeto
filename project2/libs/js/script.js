@@ -113,15 +113,19 @@ $(document).ready(function () {
     // Event listener for filter modal options
     $("input[name='filterOption']").change(function () {
         var option = $(this).val(); // Get the value of the selected radio option
+        var searchQuery = $("#searchInp").val(); // Get the current search query
 
         if (option === "personnel") {
             // Filter by personnel
-            $("#searchInp").attr("placeholder", "Search by name or department");
+            $("#searchInp").attr("placeholder", "Search by name");
+            filterPersonnelTable(searchQuery);
         } else if (option === "departments") {
             // Filter by departments
             $("#searchInp").attr("placeholder", "Search by department");
+            filterPersonnelTable(searchQuery);
         }
     });
+
 
 
   // Function to filter the personnel table based on search query
