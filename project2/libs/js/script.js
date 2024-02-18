@@ -507,7 +507,10 @@ $(document).ready(function () {
 
 
 
-
+    // Call the function to populate departments table when the departments button is clicked
+    $("#departmentsBtn").click(function() {
+        populateDepartmentsTable();
+    });
 
 
     function populateDepartmentsTable() {
@@ -614,11 +617,98 @@ $(document).ready(function () {
             }
         });
     }
-    
-    // Call the function to populate departments table when the departments button is clicked
-    $("#departmentsBtn").click(function() {
-        populateDepartmentsTable();
+
+
+    // Function to handle click event for "Edit Department" button
+    $(document).on("click", ".editDepartmentButton", function() {
+        // Get the department name and location ID from the corresponding table row
+        var departmentName = $(this).closest("tr").find("td:first").text();
+        var locationName = $(this).closest("tr").find("td:eq(1)").text();
+
+        // Set the department name and location in the modal form
+        $("#editDepartmentName").val(departmentName);
+
+        // Assuming you have a function to populate location options dynamically
+        populateLocationOptions("#editDepartmentLocation", locationName);
+
+        // Show the modal
+        $("#editDepartmentsModal").modal("show");
     });
+
+    // Function to populate location options dynamically
+    function populateLocationOptions(selectElement, selectedLocation) {
+        // Assuming you have an AJAX call to fetch location options
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === 200) {
+                    var locations = response.data;
+                    $(selectElement).empty(); // Clear existing options
+                    locations.forEach(function(location) {
+                        var option = $("<option>").val(location.name).text(location.name);
+                        if (location.name === selectedLocation) {
+                            option.attr("selected", "selected");
+                        }
+                        $(selectElement).append(option);
+                    });
+                } else {
+                    console.error("Failed to fetch locations:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching locations:", error);
+            }
+        });
+    }
+
+    // Function to handle form submission inside the modal
+    $(document).on("submit", "#editDepartmentForm", function(event) {
+        event.preventDefault(); // Prevent default form submission behavior
+
+        // Extract the department ID from the hidden input field
+        var departmentID = $("#editDepartmentID").val();
+
+        // Extract updated department name and location from the form
+        var updatedDepartmentName = $("#editDepartmentName").val();
+        var updatedLocation = $("#editDepartmentLocation").val();
+
+        // Assuming you have an AJAX call to update the department details
+        // You can handle the update operation in a separate function
+        updateDepartmentDetails(departmentID, updatedDepartmentName, updatedLocation);
+
+        // Close the modal
+        $("#editDepartmentsModal").modal("hide");
+    });
+
+    // Function to update department details via AJAX
+    function updateDepartmentDetails(departmentID, departmentName, location) {
+        // Assuming you have an AJAX call to update the department details
+        // Here you can send the updated data to the server to perform the update operation
+        // Example AJAX call:
+        /*
+        $.ajax({
+            url: "updateDepartment.php",
+            type: "POST",
+            data: {
+                departmentID: departmentID,
+                departmentName: departmentName,
+                location: location
+            },
+            dataType: "json",
+            success: function(response) {
+                // Handle success response
+            },
+            error: function(xhr, status, error) {
+                // Handle error
+            }
+        });
+        */
+    }
+
+    
+    
 
 
 
