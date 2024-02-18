@@ -264,7 +264,62 @@ $(document).ready(function () {
         refreshPersonnelTable();
     });
 
-    $("#departmentsBtn, #locationsBtn").click(function () {
+    // Function to fetch all departments and populate the departments table
+    function populateDepartmentsTable() {
+        $.ajax({
+            url: "libs/php/getAllDepartments.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === "200") {
+                    // Clear existing table rows
+                    $("#departmentsTableBody").empty();
+
+                    // Iterate over the departments data and populate the table
+                    response.data.forEach(function(department) {
+                        // Create table row
+                        var row = $("<tr>");
+                        // Add department name
+                        row.append($("<td>").text(department.name));
+                        // Add location
+                        row.append($("<td>").text(getLocationName(department.locationID))); // Assuming getLocationName function is defined
+                        // Add personnel count with icon
+                        var personnelCount = getPersonnelCount(department.id); // Assuming getPersonnelCount function is defined
+                        var countCell = $("<td>").text(personnelCount);
+                        countCell.prepend('<i class="fa-solid fa-user-friends fa-lg fa-fw"></i>'); // Assuming you have FontAwesome included
+                        row.append(countCell);
+
+                        // Append row to table body
+                        $("#departmentsTableBody").append(row);
+                    });
+                } else {
+                    console.error("Failed to fetch departments:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching departments:", error);
+            }
+        });
+    }
+
+    // Function to get the name of a location based on its ID (Assuming you have a function to get location name)
+    function getLocationName(locationID) {
+        // You need to implement this function based on your data structure
+        // It should return the location name based on the provided locationID
+    }
+
+    // Function to get the count of personnel in a department (Assuming you have a function to get personnel count)
+    function getPersonnelCount(departmentID) {
+        // You need to implement this function based on your data structure
+        // It should return the count of personnel in the department based on the provided departmentID
+    }
+
+    // Call the function to populate departments table when the departments button is clicked
+    $("#departmentsBtn").click(function() {
+        populateDepartmentsTable();
+    });
+
+    $("#locationsBtn").click(function () {
         // Refresh department or location table
     });
 
