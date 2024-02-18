@@ -264,7 +264,7 @@ $(document).ready(function () {
         refreshPersonnelTable();
     });
 
-    // Function to fetch all departments and populate the departments table
+    // Function to fetch all departments and populate the table
     function populateDepartmentsTable() {
         $.ajax({
             url: "libs/php/getAllDepartments.php",
@@ -272,24 +272,18 @@ $(document).ready(function () {
             dataType: "json",
             success: function(response) {
                 if (response.status.code === "200") {
-                    // Clear existing table rows
-                    $("#departmentsTableBody").empty();
-
-                    // Iterate over the departments data and populate the table
-                    response.data.forEach(function(department) {
-                        // Create table row
+                    var departments = response.data;
+                    departments.forEach(function(department) {
+                        var departmentID = department.id;
+                        var departmentName = department.name;
+                        var locationID = department.locationID;
+                        var locationName = getLocationName(locationID); // Function to get location name from locationID
+                        var personnelCount = getPersonnelCount(departmentID); // Function to get personnel count for the department
+                        var iconHTML = '<i class="fa-solid fa-user-group"></i>'; // Font Awesome icon for personnel count
                         var row = $("<tr>");
-                        // Add department name
-                        row.append($("<td>").text(department.name));
-                        // Add location
-                        row.append($("<td>").text(getLocationName(department.locationID))); // Assuming getLocationName function is defined
-                        // Add personnel count with icon
-                        var personnelCount = getPersonnelCount(department.id); // Assuming getPersonnelCount function is defined
-                        var countCell = $("<td>").text(personnelCount);
-                        countCell.prepend('<i class="fa-solid fa-user-friends fa-lg fa-fw"></i>'); // Assuming you have FontAwesome included
-                        row.append(countCell);
-
-                        // Append row to table body
+                        row.append($("<td>").text(departmentName));
+                        row.append($("<td>").text(locationName));
+                        row.append($("<td>").html(personnelCount + iconHTML));
                         $("#departmentsTableBody").append(row);
                     });
                 } else {
@@ -302,17 +296,21 @@ $(document).ready(function () {
         });
     }
 
-    // Function to get the name of a location based on its ID (Assuming you have a function to get location name)
+    // Function to get location name from locationID
     function getLocationName(locationID) {
-        // You need to implement this function based on your data structure
-        // It should return the location name based on the provided locationID
+        // Implement logic to fetch location name based on locationID
     }
 
-    // Function to get the count of personnel in a department (Assuming you have a function to get personnel count)
+    // Function to get personnel count for the department
     function getPersonnelCount(departmentID) {
-        // You need to implement this function based on your data structure
-        // It should return the count of personnel in the department based on the provided departmentID
+        var count = 0;
+        // Make an AJAX call to SearchAll.php to get the count of personnel in the department
+        // Use departmentID as a parameter to filter the search
+        // Parse the response and extract the count
+        // Update 'count' variable with the extracted count
+        return count;
     }
+
 
     // Call the function to populate departments table when the departments button is clicked
     $("#departmentsBtn").click(function() {
