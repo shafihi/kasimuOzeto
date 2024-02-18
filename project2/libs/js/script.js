@@ -102,6 +102,7 @@ $(document).ready(function () {
     // Event listener for refresh button
     $("#refreshBtn").click(function () {
         refreshPersonnelTable();
+        populateDepartmentsTable();
     });
 
     // Event listener for filter button
@@ -125,8 +126,6 @@ $(document).ready(function () {
             filterPersonnelTable(searchQuery);
         }
     });
-
-
 
   // Function to filter the personnel table based on search query
     function filterPersonnelTable(query) {
@@ -161,8 +160,6 @@ $(document).ready(function () {
             }
         });
     }
-
-
 
     // Event listener for add button
     $("#addBtn").click(function () {
@@ -257,38 +254,41 @@ $(document).ready(function () {
         $("#addPersonnelDepartment").val(""); // Assuming departmentID is selected from a dropdown
     });
 
-
-
     // Event listeners for tab buttons
     $("#personnelBtn").click(function () {
         refreshPersonnelTable();
     });
 
-    // Function to fetch all departments and populate the table
+    // Function to populate departments table
     function populateDepartmentsTable() {
+        // Show preloader animation
+        $('#main-pre-load').removeClass('fadeOut');
+
         $.ajax({
             url: "libs/php/getAllDepartments.php",
             type: "GET",
             dataType: "json",
             success: function(response) {
                 if (response.status.code === "200") {
-                    var departments = response.data;
+                    // Clear existing table rows
+                    $("#departmentsTableBody").empty();
+                    
+                    // Sort departments alphabetically by name
+                    var departments = response.data.sort((a, b) => a.name.localeCompare(b.name));
+
                     departments.forEach(function(department) {
                         var departmentID = department.id;
                         var departmentName = department.name;
                         var locationID = department.locationID;
-                        var locationName = getLocationName(locationID); // Function to get location name from locationID
-                        var personnelCount = getPersonnelCount(departmentID); // Function to get personnel count for the department
-                        var iconHTML = '<i class="fa-solid fa-user-group"></i>'; // Font Awesome icon for personnel count
-                        var row = $("<tr>");
-                        row.append($("<td>").text(departmentName));
-                        row.append($("<td>").text(locationName));
-                        row.append($("<td>").html(personnelCount + iconHTML));
-                        $("#departmentsTableBody").append(row);
+                        var iconHTML = '<i class="fa-solid fa-user-group" style="color: #056dbd;"></i>'; // Font Awesome icon for personnel count
+                        getLocationName(locationID, departmentName, iconHTML);
                     });
+                    
                 } else {
                     console.error("Failed to fetch departments:", response.status.description);
                 }
+                // Hide preloader animation
+                $('#main-pre-load').addClass('fadeOut');
             },
             error: function(xhr, status, error) {
                 console.error("Error fetching departments:", error);
@@ -297,20 +297,50 @@ $(document).ready(function () {
     }
 
     // Function to get location name from locationID
-    function getLocationName(locationID) {
-        // Implement logic to fetch location name based on locationID
+    function getLocationName(locationID, departmentName, iconHTML) {
+        $.ajax({
+            url: "libs/php/SearchAll.php",
+            type: "GET",
+            data: { txt: departmentName },
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === "200") {
+                    var locationName = response.data.found[0].locationName;
+                    getPersonnelCount(locationID, departmentName, locationName, iconHTML);
+                } else {
+                    console.error("Failed to fetch location name:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching location name:", error);
+            }
+        });
     }
 
     // Function to get personnel count for the department
-    function getPersonnelCount(departmentID) {
-        var count = 0;
-        // Make an AJAX call to SearchAll.php to get the count of personnel in the department
-        // Use departmentID as a parameter to filter the search
-        // Parse the response and extract the count
-        // Update 'count' variable with the extracted count
-        return count;
+    function getPersonnelCount(departmentID, departmentName, locationName, iconHTML) {
+        $.ajax({
+            url: "libs/php/SearchAll.php",
+            type: "GET",
+            data: { txt: departmentName },
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === "200") {
+                    var personnelCount = response.data.found.length;
+                    var row = $("<tr>");
+                    row.append($("<td>").text(departmentName));
+                    row.append($("<td>").text(locationName));
+                    row.append($("<td>").html(personnelCount + iconHTML));
+                    $("#departmentsTableBody").append(row);
+                } else {
+                    console.error("Failed to fetch personnel count:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching personnel count:", error);
+            }
+        });
     }
-
 
     // Call the function to populate departments table when the departments button is clicked
     $("#departmentsBtn").click(function() {
