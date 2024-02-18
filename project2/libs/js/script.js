@@ -510,30 +510,74 @@ $(document).ready(function () {
 
 
 
-    // Function to populate departments table
     function populateDepartmentsTable() {
         // Show preloader animation
         $('#main-pre-load').removeClass('fadeOut');
-
+    
         $.ajax({
             url: "libs/php/getAllDepartments.php",
             type: "GET",
             dataType: "json",
             success: function(response) {
+                console.log("Departments:", response.data); // Log departments
                 if (response.status.code === "200") {
                     // Clear existing table rows
                     $("#departmentsTableBody").empty();
                     
                     // Sort departments alphabetically by name
                     var departments = response.data.sort((a, b) => a.name.localeCompare(b.name));
-
-                    departments.forEach(function(department) {
-                        var departmentID = department.id;
-                        var departmentName = department.name;
-                        var locationID = department.locationID;
-                        var iconHTML = '<i class="fa-solid fa-user-group" style="color: #056dbd;"></i>'; // Font Awesome icon for personnel count
-                        getLocationName(locationID, departmentName, iconHTML);
+    
+                    // Fetch all locations
+                    $.ajax({
+                        url: "libs/php/getAllLocations.php",
+                        type: "GET",
+                        dataType: "json",
+                        success: function(locationsResponse) {
+                            console.log("Locations:", locationsResponse.data); // Log locations
+                            if (locationsResponse.status.code === 200) {
+                                var locationsMap = {};
+                                locationsResponse.data.forEach(function(location) {
+                                    locationsMap[location.id] = location.name;
+                                });
+                                console.log("Locations Map:", locationsMap); // Log locations map
+    
+                                departments.forEach(function(department) {
+                                    var departmentID = department.id;
+                                    var departmentName = department.name;
+                                    var locationName = locationsMap[department.locationID];
+                                    var iconHTML = '<i class="fa-solid fa-user-group" style="color: #056dbd;"></i>'; // Font Awesome icon for personnel count
+                                
+                                    // Creating edit and delete buttons
+                                    var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end editDepartmentButton")
+                                                        .html('<i class="fa-solid fa-pencil fa-fw"></i>');
+                                
+                                    var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deleteDepartmentBtn text-end")
+                                                        .html('<i class="fa-solid fa-trash fa-fw"></i>');
+                                
+                                    // Creating a row for the department
+                                    var row = $("<tr>");
+                                    row.append($("<td>").text(departmentName));
+                                    row.append($("<td>").text(locationName));
+                                    row.append($("<td>").html(iconHTML));
+                                
+                                    // Appending buttons to the row
+                                    row.append($("<td>").append(editButton).append(deleteButton));
+                                
+                                    // Appending the row to the departments table
+                                    $("#departmentsTableBody").append(row);
+                                
+                                    // Call the function to get personnel count
+                                    getPersonnelCount(departmentID, departmentName, locationName, iconHTML);
+                                });
+                            } else {
+                                console.error("Failed to fetch locations:", locationsResponse.status.description);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error fetching locations:", error);
+                        }
                     });
+                    
                     
                 } else {
                     console.error("Failed to fetch departments:", response.status.description);
@@ -545,8 +589,7 @@ $(document).ready(function () {
                 console.error("Error fetching departments:", error);
             }
         });
-    }
-
+    } 
     
 
     function getPersonnelCount(departmentID, departmentName, locationName, iconHTML) {
@@ -558,30 +601,10 @@ $(document).ready(function () {
             success: function(response) {
                 if (response.status.code === "200") {
                     var personnelCount = response.data.found.length;
-                    var row = $("<tr>");
-                    row.append($("<td>").text(departmentName));
-                    row.append($("<td>").text(locationName));
-                    row.append($("<td>").html(personnelCount + iconHTML));
-                    
-                    // Add info, edit, and delete buttons
-                    var infoButton = $("<button>").addClass("btn btn-primary btn-sm deletePersonnelBtn text-end").attr("data-department-id", departmentID).html('<i class="fa-solid fa-info"></i>');
-                    var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end editDepartmentBtn")
-                        .attr({
-                            "type": "button",
-                            "data-bs-toggle": "modal",
-                            "data-bs-target": "#editDepartmentsModal",
-                            "data-department-id": departmentID,
-                            "data-department-name": departmentName // Add department name as data attribute
-                        })
-                        .html('<i class="fa-solid fa-pencil fa-fw"></i>');
-                    var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deletePersonnelBtn text-end").attr("data-department-id", departmentID).html('<i class="fa-solid fa-trash fa-fw"></i>');
-                    
-                    var buttonColumn = $("<td>");
-                    buttonColumn.append(infoButton, editButton, deleteButton);
-                    
-                    row.append(buttonColumn);
-                    
-                    $("#departmentsTableBody").append(row);
+                    var departmentRow = $("#departmentsTableBody").find('td:contains("' + departmentName + '")').closest('tr');
+                    if (departmentRow.length > 0) {
+                        departmentRow.find('td:eq(2)').html(personnelCount + iconHTML);
+                    }
                 } else {
                     console.error("Failed to fetch personnel count:", response.status.description);
                 }
@@ -590,48 +613,8 @@ $(document).ready(function () {
                 console.error("Error fetching personnel count:", error);
             }
         });
-    
-        // Modal handling for edit button
-$(document).on("click", ".editDepartmentBtn", function() {
-    var departmentID = $(this).attr("data-department-id");
-    var departmentName = $(this).data("department-name"); // Retrieve department name from data attribute
-    $("#editDepartmentID").val(departmentID); // Set department ID in modal input
-    $("#editDepartmentName").val(departmentName); // Set department name in modal input
-
-    // Fetch all locations and populate the select dropdown
-    $.ajax({
-        url: "libs/php/getAllDepartments.php",
-        type: "GET",
-        dataType: "json",
-        success: function(response) {
-            if (response.status.code === "200") {
-                var locations = response.data;
-                var locationSelect = $("#editDepartmentLocation");
-                locationSelect.empty(); // Clear existing options
-
-                // Populate dropdown with locations
-                locations.forEach(function(location) {
-                    var option = $("<option>").text(location.name).attr("value", location.locationID);
-                    locationSelect.append(option);
-                });
-
-                // Set initial value to the current department location
-                var currentLocationID = $(this).data("department-location");
-                locationSelect.val(currentLocationID);
-            } else {
-                console.error("Failed to fetch locations:", response.status.description);
-            }
-        },
-        error: function(xhr, status, error) {
-            console.error("Error fetching locations:", error);
-        }
-    });
-});
-
     }
     
-    
-
     // Call the function to populate departments table when the departments button is clicked
     $("#departmentsBtn").click(function() {
         populateDepartmentsTable();
@@ -653,26 +636,7 @@ $(document).on("click", ".editDepartmentBtn", function() {
         // Refresh department or location table
     });
 
-    // Function to get location name from locationID
-    function getLocationName(locationID, departmentName, iconHTML) {
-        $.ajax({
-            url: "libs/php/SearchAll.php",
-            type: "GET",
-            data: { txt: departmentName },
-            dataType: "json",
-            success: function(response) {
-                if (response.status.code === "200") {
-                    var locationName = response.data.found[0].locationName;
-                    getPersonnelCount(locationID, departmentName, locationName, iconHTML);
-                } else {
-                    console.error("Failed to fetch location name:", response.status.description);
-                }
-            },
-            error: function(xhr, status, error) {
-                console.error("Error fetching location name:", error);
-            }
-        });
-    }
+    
 
     
 });
