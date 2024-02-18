@@ -548,7 +548,7 @@ $(document).ready(function () {
                                     var iconHTML = '<i class="fa-solid fa-user-group" style="color: #056dbd;"></i>'; // Font Awesome icon for personnel count
                                 
                                     // Creating edit and delete buttons
-                                    var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end editDepartmentButton")
+                                    var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end editDepartmentButton text-end")
                                                         .html('<i class="fa-solid fa-pencil fa-fw"></i>');
                                 
                                     var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deleteDepartmentBtn text-end")
@@ -561,7 +561,7 @@ $(document).ready(function () {
                                     row.append($("<td>").html(iconHTML));
                                 
                                     // Appending buttons to the row
-                                    row.append($("<td>").append(editButton).append(deleteButton));
+                                    row.append($("<td>").addClass("text-end").append(editButton).append(deleteButton));
                                 
                                     // Appending the row to the departments table
                                     $("#departmentsTableBody").append(row);
