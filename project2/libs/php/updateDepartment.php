@@ -7,11 +7,13 @@ include_once("config.php");
 // Check if the request method is POST
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Check if all required parameters are present
-    if (isset($_POST["id"]) && isset($_POST["name"]) && isset($_POST["locationID"])) {
+    if (isset($_POST["originalID"]) && isset($_POST["originalName"]) && isset($_POST["originalLocationID"]) && isset($_POST["updatedName"]) && isset($_POST["updatedLocationID"])) {
         // Extract the parameters from the POST request
-        $id = $_POST["id"];
-        $name = $_POST["name"];
-        $locationID = $_POST["locationID"];
+        $originalID = $_POST["originalID"];
+        $originalName = $_POST["originalName"];
+        $originalLocationID = $_POST["originalLocationID"];
+        $updatedName = $_POST["updatedName"];
+        $updatedLocationID = $_POST["updatedLocationID"];
 
         try {
             // Create a new PDO instance
@@ -20,12 +22,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
             // Prepare the SQL statement to update the department
-            $sql = "UPDATE department SET name = :name, locationID = :locationID WHERE id = :id";
+            $sql = "UPDATE department SET name = :updatedName, locationID = :updatedLocationID WHERE id = :originalID AND name = :originalName AND locationID = :originalLocationID";
             $stmt = $pdo->prepare($sql);
             // Bind parameters to the statement
-            $stmt->bindParam(":id", $id);
-            $stmt->bindParam(":name", $name);
-            $stmt->bindParam(":locationID", $locationID);
+            $stmt->bindParam(":originalID", $originalID);
+            $stmt->bindParam(":originalName", $originalName);
+            $stmt->bindParam(":originalLocationID", $originalLocationID);
+            $stmt->bindParam(":updatedName", $updatedName);
+            $stmt->bindParam(":updatedLocationID", $updatedLocationID);
 
             // Execute the statement
             $stmt->execute();

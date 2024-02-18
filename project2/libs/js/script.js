@@ -673,42 +673,105 @@ $(document).on("submit", "#editDepartmentForm", function(event) {
     // Extract the original department name and location name from hidden inputs
     var originalDepartmentName = $("#originalDepartmentName").val();
     var originalLocationName = $("#originalLocationName").val();
+    var updatedDepartmentName = $("#editDepartmentName").val(); // Extract the updated department name
+    var updatedLocationName = $("#editDepartmentLocation").val(); // Extract the updated location name
 
-    // Extract the updated location name from the form
-    var updatedLocationName = $("#editDepartmentLocation").val();
-
-    // Fetch department ID based on original department name
+    // Fetch the original location ID based on its name
     $.ajax({
-        url: "libs/php/getAllDepartments.php",
+        url: "libs/php/getAllLocations.php",
         type: "GET",
         dataType: "json",
         success: function(response) {
-            if (response.status.code === "200") {
-                var departments = response.data;
-                var departmentID;
+            if (response.status.code === 200) {
+                var locations = response.data;
+                var originalLocationID;
 
-                // Find the ID of the selected department
-                departments.forEach(function(department) {
-                    if (department.name === originalDepartmentName) {
-                        departmentID = department.id;
+                // Find the ID of the original location
+                locations.forEach(function(location) {
+                    if (location.name === originalLocationName) {
+                        originalLocationID = location.id;
                     }
                 });
 
-                if (departmentID) {
-                    // Log the data being sent to updateDepartmentDetails
-                    console.log("Sending update request with data:", { id: departmentID, name: originalDepartmentName, locationName: updatedLocationName });
+                if (originalLocationID) {
+                    // Fetch the updated location ID based on its name
+                    $.ajax({
+                        url: "libs/php/getAllLocations.php",
+                        type: "GET",
+                        dataType: "json",
+                        success: function(response) {
+                            if (response.status.code === 200) {
+                                var locations = response.data;
+                                var updatedLocationID;
 
-                    // Department ID found, now update department details
-                    updateDepartmentDetails(departmentID, originalDepartmentName, updatedLocationName);
+                                // Find the ID of the updated location
+                                locations.forEach(function(location) {
+                                    if (location.name === updatedLocationName) {
+                                        updatedLocationID = location.id;
+                                    }
+                                });
+
+                                if (updatedLocationID) {
+                                    // Fetch department ID based on original department name
+                                    $.ajax({
+                                        url: "libs/php/getAllDepartments.php",
+                                        type: "GET",
+                                        dataType: "json",
+                                        success: function(response) {
+                                            if (response.status.code === "200") {
+                                                var departments = response.data;
+                                                var originalDepartmentID;
+
+                                                // Find the ID of the original department
+                                                departments.forEach(function(department) {
+                                                    if (department.name === originalDepartmentName) {
+                                                        originalDepartmentID = department.id;
+                                                    }
+                                                });
+
+                                                if (originalDepartmentID) {
+                                                    // Log the data being sent to updateDepartmentDetails
+                                                    console.log("Original Department ID:", originalDepartmentID);
+                                                    console.log("Original Department Name:", originalDepartmentName);
+                                                    console.log("Original Location Name:", originalLocationName);
+                                                    console.log("Original Location ID:", originalLocationID);
+                                                    console.log("Updated Department Name:", updatedDepartmentName);
+                                                    console.log("Updated Location Name:", updatedLocationName);
+                                                    console.log("Updated Location ID:", updatedLocationID);
+
+                                                    // Department ID found, now update department details
+                                                    updateDepartmentDetails(originalDepartmentID, originalDepartmentName, originalLocationID, updatedDepartmentName, updatedLocationID);
+                                                } else {
+                                                    console.error("Department ID not found for department:", originalDepartmentName);
+                                                }
+                                            } else {
+                                                console.error("Failed to fetch departments:", response.status.description);
+                                            }
+                                        },
+                                        error: function(xhr, status, error) {
+                                            console.error("Error fetching departments:", error);
+                                        }
+                                    });
+                                } else {
+                                    console.error("Updated location ID not found for location:", updatedLocationName);
+                                }
+                            } else {
+                                console.error("Failed to fetch locations:", response.status.description);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error fetching locations:", error);
+                        }
+                    });
                 } else {
-                    console.error("Department ID not found for department:", originalDepartmentName);
+                    console.error("Original location ID not found for location:", originalLocationName);
                 }
             } else {
-                console.error("Failed to fetch departments:", response.status.description);
+                console.error("Failed to fetch locations:", response.status.description);
             }
         },
         error: function(xhr, status, error) {
-            console.error("Error fetching departments:", error);
+            console.error("Error fetching locations:", error);
         }
     });
 
@@ -719,10 +782,20 @@ $(document).on("submit", "#editDepartmentForm", function(event) {
 
 
 
-    // Function to update department details via AJAX
-    function updateDepartmentDetails(departmentID, departmentName, location) {
+
+
+
+
+
+    function updateDepartmentDetails(originalDepartmentID, originalDepartmentName, originalLocationID, updatedDepartmentName, updatedLocationID) {
         // Log the data being sent in the AJAX request for debugging
-        console.log("Sending update request with data:", { id: departmentID, name: departmentName, locationID: location });
+        console.log("Sending update request with data:", { 
+            originalDepartmentID: originalDepartmentID, 
+            originalDepartmentName: originalDepartmentName, 
+            originalLocationID: originalLocationID,
+            updatedDepartmentName: updatedDepartmentName,
+            updatedLocationID: updatedLocationID 
+        });
 
         // Assuming you have an AJAX call to update the department details
         // Here you can send the updated data to the server to perform the update operation
@@ -730,9 +803,11 @@ $(document).on("submit", "#editDepartmentForm", function(event) {
             url: "libs/php/updateDepartment.php",
             type: "POST",
             data: {
-                id: departmentID,
-                name: departmentName,
-                locationID: location
+                originalID: originalDepartmentID,
+                originalName: originalDepartmentName,
+                originalLocationID: originalLocationID,
+                updatedName: updatedDepartmentName,
+                updatedLocationID: updatedLocationID
             },
             dataType: "json",
             success: function(response) {
@@ -763,6 +838,7 @@ $(document).on("submit", "#editDepartmentForm", function(event) {
             }
         });
     };
+
 
 
 
