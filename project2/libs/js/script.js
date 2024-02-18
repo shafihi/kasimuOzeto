@@ -627,6 +627,8 @@ $(document).ready(function () {
 
         // Set the department name and location in the modal form
         $("#editDepartmentName").val(departmentName);
+        $("#originalDepartmentName").val(departmentName); // Store the original department name
+        $("#originalLocationName").val(locationName); // Store the original location name
 
         // Assuming you have a function to populate location options dynamically
         populateLocationOptions("#editDepartmentLocation", locationName);
@@ -634,6 +636,7 @@ $(document).ready(function () {
         // Show the modal
         $("#editDepartmentsModal").modal("show");
     });
+
 
     // Function to populate location options dynamically
     function populateLocationOptions(selectElement, selectedLocation) {
@@ -661,51 +664,107 @@ $(document).ready(function () {
                 console.error("Error fetching locations:", error);
             }
         });
-    }
+    };
 
     // Function to handle form submission inside the modal
-    $(document).on("submit", "#editDepartmentForm", function(event) {
-        event.preventDefault(); // Prevent default form submission behavior
+$(document).on("submit", "#editDepartmentForm", function(event) {
+    event.preventDefault(); // Prevent default form submission behavior
 
-        // Extract the department ID from the hidden input field
-        var departmentID = $("#editDepartmentID").val();
+    // Extract the original department name and location name from hidden inputs
+    var originalDepartmentName = $("#originalDepartmentName").val();
+    var originalLocationName = $("#originalLocationName").val();
 
-        // Extract updated department name and location from the form
-        var updatedDepartmentName = $("#editDepartmentName").val();
-        var updatedLocation = $("#editDepartmentLocation").val();
+    // Extract the updated location name from the form
+    var updatedLocationName = $("#editDepartmentLocation").val();
 
-        // Assuming you have an AJAX call to update the department details
-        // You can handle the update operation in a separate function
-        updateDepartmentDetails(departmentID, updatedDepartmentName, updatedLocation);
+    // Fetch department ID based on original department name
+    $.ajax({
+        url: "libs/php/getAllDepartments.php",
+        type: "GET",
+        dataType: "json",
+        success: function(response) {
+            if (response.status.code === "200") {
+                var departments = response.data;
+                var departmentID;
 
-        // Close the modal
-        $("#editDepartmentsModal").modal("hide");
+                // Find the ID of the selected department
+                departments.forEach(function(department) {
+                    if (department.name === originalDepartmentName) {
+                        departmentID = department.id;
+                    }
+                });
+
+                if (departmentID) {
+                    // Log the data being sent to updateDepartmentDetails
+                    console.log("Sending update request with data:", { id: departmentID, name: originalDepartmentName, locationName: updatedLocationName });
+
+                    // Department ID found, now update department details
+                    updateDepartmentDetails(departmentID, originalDepartmentName, updatedLocationName);
+                } else {
+                    console.error("Department ID not found for department:", originalDepartmentName);
+                }
+            } else {
+                console.error("Failed to fetch departments:", response.status.description);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error("Error fetching departments:", error);
+        }
     });
+
+    // Close the modal
+    $("#editDepartmentsModal").modal("hide");
+});
+
+
+
 
     // Function to update department details via AJAX
     function updateDepartmentDetails(departmentID, departmentName, location) {
+        // Log the data being sent in the AJAX request for debugging
+        console.log("Sending update request with data:", { id: departmentID, name: departmentName, locationID: location });
+
         // Assuming you have an AJAX call to update the department details
         // Here you can send the updated data to the server to perform the update operation
-        // Example AJAX call:
-        /*
         $.ajax({
-            url: "updateDepartment.php",
+            url: "libs/php/updateDepartment.php",
             type: "POST",
             data: {
-                departmentID: departmentID,
-                departmentName: departmentName,
-                location: location
+                id: departmentID,
+                name: departmentName,
+                locationID: location
             },
             dataType: "json",
             success: function(response) {
                 // Handle success response
+                if (response.status === "success") {
+                    // Update UI or perform any other action upon successful update
+                    console.log("Department details updated successfully!");
+
+                    // Personnel added successfully
+                    Toastify({
+                        text: "Department details updated!",
+                        duration: 3000, // 3 seconds
+                        gravity: "top", // Displayed at the top
+                        position: "center", // Positioned to the center
+                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)", // Green background
+                    }).showToast();
+                    // Reload personnel and departments tables
+                    refreshPersonnelTable();
+                    populateDepartmentsTable();
+                } else {
+                    // Handle error
+                    console.error("Error updating department details:", response.message);
+                }
             },
             error: function(xhr, status, error) {
                 // Handle error
+                console.error("Error updating department details:", error);
             }
         });
-        */
-    }
+    };
+
+
 
     
     
