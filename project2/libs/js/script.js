@@ -535,7 +535,7 @@ $(document).ready(function () {
         $("#addPersonnelLastName").val("");
         $("#addPersonnelJobTitle").val("");
         $("#addPersonnelEmailAddress").val("");
-        $("#addPersonnelDepartment").val(""); // Assuming departmentID is selected from a dropdown
+        $("#addPersonnelDepartment").val(""); 
     });
 
     // Event listener for form submission in the "Add Department" modal
@@ -597,6 +597,12 @@ $(document).ready(function () {
                 alert('Error: ' + error);
             }
         });
+    });
+
+    // Event listener for modal close event
+    $("#addDepartmentsModal").on("hidden.bs.modal", function () {
+        // Empty the form fields
+        $("#addDepartmentName").val("");
     });
 
 
