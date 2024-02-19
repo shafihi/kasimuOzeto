@@ -6,18 +6,6 @@ $(document).ready(function () {
     });
 
 
-    // SEARCH INPUT
-
-
-
-
-    // Event listener for search input changes
-    $("#searchInp").on("input", function () {
-        var searchQuery = $(this).val().toLowerCase();
-        filterPersonnelTable(searchQuery);
-    });
-
-
 
 
 
@@ -60,6 +48,7 @@ $(document).ready(function () {
     };
 
     $('#main-pre-load').removeClass('fadeOut');
+
     // Function to populate personnel table
     function populatePersonnelTable(data) {
         var table = $("#personnelTableBody");
@@ -336,8 +325,34 @@ $(document).ready(function () {
 
 
 
-    // FILTER BUTTON
+    // SEARCH & FILTER BUTTON
 
+
+
+    $("#searchInp").on("input", function () {
+        if ($("#departmentsBtn").hasClass("active")) {
+            // Handle logic for the "Departments" tab (to be implemented in the future)
+        } else if ($("#locationsBtn").hasClass("active")) {
+            // Handle logic for the "Locations" tab (to be implemented in the future)
+        } else {
+            var query = $(this).val().toLowerCase(); // Get the search query and convert to lowercase
+    
+            $("#personnelTableBody tr").each(function () {
+                var row = $(this);
+                var fullName = row.find("td:first-child").text().toLowerCase(); // Get the full name from the first column and convert to lowercase
+    
+                // Check if the full name contains the search query
+                if (fullName.includes(query)) {
+                    row.show(); // Show the row if the full name matches the search query
+                } else {
+                    row.hide(); // Hide the row if the full name does not match the search query
+                }
+            });
+        }
+    });
+    
+    
+    
 
 
 
@@ -359,55 +374,102 @@ $(document).ready(function () {
         
     });
 
-    // Event listener for filter modal options
-    $("input[name='filterOption']").change(function () {
-        var option = $(this).val(); // Get the value of the selected radio option
-        var searchQuery = $("#searchInp").val(); // Get the current search query
+    // Function to populate departments dropdown
+    function populateDepartmentsDropdown() {
+        // Clear existing options
+        $("#departmentFilterSelect").empty();
 
-        if (option === "personnel") {
-            // Filter by personnel
-            $("#searchInp").attr("placeholder", "Search by name");
-            filterPersonnelTable(searchQuery);
-        } else if (option === "departments") {
-            // Filter by departments
-            $("#searchInp").attr("placeholder", "Search by department");
-            filterPersonnelTable(searchQuery);
-        }
-    });
+        // Add initial option for all departments
+        $("#departmentFilterSelect").append($('<option>', {
+            value: "all",
+            text: "All Departments"
+        }));
 
-    // Function to filter the personnel table based on search query
-    function filterPersonnelTable(query) {
+        // Fetch departments data
+        $.ajax({
+            url: "libs/php/getAllDepartments.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === "200") {
+                    // Populate dropdown with department options
+                    response.data.forEach(function(department) {
+                        $("#departmentFilterSelect").append($('<option>', {
+                            value: department.name,
+                            text: department.name
+                        }));
+                    });
+                } else {
+                    console.error("Failed to fetch departments:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching departments:", error);
+            }
+        });
+    }
+
+    // Call the function to populate departments dropdown
+    populateDepartmentsDropdown();
+
+    // Function to populate locations dropdown
+    function populateLocationsDropdown() {
+    
+        // Fetch locations data
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(locationsResponse) {
+                console.log("Locations:", locationsResponse.data); // Log locations
+                if (locationsResponse.status.code === 200) {
+                    // Populate the dropdown with locations
+                    $("#locationFilterSelect").empty(); // Clear existing options
+                    $("#locationFilterSelect").append($('<option>', {
+                        value: 'All Locations', // Initial dropdown option
+                        text: 'All Locations'
+                    }));
+                    // Loop through locations and add them to the dropdown
+                    locationsResponse.data.forEach(function(location) {
+                        $("#locationFilterSelect").append($('<option>', {
+                            value: location.id,
+                            text: location.name
+                        }));
+                    });
+                } else {
+                    console.error("Failed to fetch locations:", locationsResponse.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching locations:", error);
+            }
+        });
+    }
+
+    // Call the function to populate locations dropdown
+    populateLocationsDropdown();
+
+    function filterPersonnelTable(query, departmentFilter, locationFilter) {
         query = query.toLowerCase();
-        var filterOption = $("input[name='filterOption']:checked").val(); // Get the value of the selected radio option
-
+    
         $("#personnelTableBody tr").each(function () {
             var row = $(this);
-            var matchFound = false;
-
-            // Check the appropriate columns based on the selected filter option
-            if (filterOption === "personnel") {
-                // Filter by name only
-                var name = row.find("td:nth-child(1)").text().toLowerCase(); // Assuming name is in the first column
-
-                if (name.includes(query)) {
-                    matchFound = true;
-                }
-            } else if (filterOption === "departments") {
-                // Filter by department only
-                var department = row.find("td:nth-child(2)").text().toLowerCase(); // Assuming department is in the second column
-
-                if (department.includes(query)) {
-                    matchFound = true;
-                }
-            }
-
-            if (matchFound) {
+            var name = row.find("td:nth-child(1)").text().toLowerCase(); // Assuming name is in the first column
+            var department = row.find("td:nth-child(2)").text().toLowerCase(); // Assuming department is in the second column
+            var location = row.find("td:nth-child(3)").text().toLowerCase(); // Assuming location is in the third column
+    
+            var nameMatch = name.includes(query);
+            var departmentMatch = departmentFilter === 'All Departments' || department.includes(departmentFilter);
+            var locationMatch = locationFilter === 'All Locations' || location.includes(locationFilter);
+    
+            if (nameMatch && departmentMatch && locationMatch) {
                 row.show();
             } else {
                 row.hide();
             }
         });
-    };
+    }
+    
 
 
 
@@ -626,80 +688,7 @@ $(document).ready(function () {
 
     // DEPARTMENTS
 
-    // Function to populate departments dropdown
-    function populateDepartmentsDropdown() {
-        // Clear existing options
-        $("#departmentFilterSelect").empty();
-
-        // Add initial option for all departments
-        $("#departmentFilterSelect").append($('<option>', {
-            value: "all",
-            text: "All Departments"
-        }));
-
-        // Fetch departments data
-        $.ajax({
-            url: "libs/php/getAllDepartments.php",
-            type: "GET",
-            dataType: "json",
-            success: function(response) {
-                if (response.status.code === "200") {
-                    // Populate dropdown with department options
-                    response.data.forEach(function(department) {
-                        $("#departmentFilterSelect").append($('<option>', {
-                            value: department.name,
-                            text: department.name
-                        }));
-                    });
-                } else {
-                    console.error("Failed to fetch departments:", response.status.description);
-                }
-            },
-            error: function(xhr, status, error) {
-                console.error("Error fetching departments:", error);
-            }
-        });
-    }
-
-    // Call the function to populate departments dropdown
-    populateDepartmentsDropdown();
-
-    // Function to populate locations dropdown
-    function populateLocationsDropdown() {
     
-        // Fetch locations data
-        $.ajax({
-            url: "libs/php/getAllLocations.php",
-            type: "GET",
-            dataType: "json",
-            success: function(locationsResponse) {
-                console.log("Locations:", locationsResponse.data); // Log locations
-                if (locationsResponse.status.code === 200) {
-                    // Populate the dropdown with locations
-                    $("#locationFilterSelect").empty(); // Clear existing options
-                    $("#locationFilterSelect").append($('<option>', {
-                        value: 'All Locations', // Initial dropdown option
-                        text: 'All Locations'
-                    }));
-                    // Loop through locations and add them to the dropdown
-                    locationsResponse.data.forEach(function(location) {
-                        $("#locationFilterSelect").append($('<option>', {
-                            value: location.id,
-                            text: location.name
-                        }));
-                    });
-                } else {
-                    console.error("Failed to fetch locations:", locationsResponse.status.description);
-                }
-            },
-            error: function(xhr, status, error) {
-                console.error("Error fetching locations:", error);
-            }
-        });
-    }
-
-    // Call the function to populate locations dropdown
-    populateLocationsDropdown();
 
 
 
@@ -979,58 +968,58 @@ $(document).ready(function () {
     });
 
     // Event listener for delete buttons with class .deleteDepartmentBtn
-$(document).on("click", ".deleteDepartmentBtn", function() {
-    // Retrieve the department ID associated with the row
-    var departmentID = $(this).closest("tr").attr("data-department-id");
-    console.log('DepartmentID: ' + departmentID);
+    $(document).on("click", ".deleteDepartmentBtn", function() {
+        // Retrieve the department ID associated with the row
+        var departmentID = $(this).closest("tr").attr("data-department-id");
+        console.log('DepartmentID: ' + departmentID);
 
-    // Show the confirmation modal
-    $('#departmentsConfirmationModal').modal('show');
+        // Show the confirmation modal
+        $('#departmentsConfirmationModal').modal('show');
 
-    // Store the department ID in a data attribute of the delete button within the modal
-    $('#DepartmentsConfirmDeleteBtn').data('department-id', departmentID);
-});
-
-// Event listener for the "Delete" button within the confirmation modal
-$(document).on("click", "#DepartmentsConfirmDeleteBtn", function() {
-    // Retrieve the department ID stored in the data attribute
-    var departmentID = $(this).data('department-id');
-
-    // Send an AJAX request to deleteDepartmentByID.php
-    $.ajax({
-        url: "libs/php/deleteDepartmentByID.php",
-        type: "GET",
-        data: {
-            id: departmentID
-        },
-        dataType: "json",
-        success: function(response) {
-            // Check if deletion was successful
-            if (response.status.code === "200") {
-                // Department added successfully
-                Toastify({
-                    text: "Department Deleted!",
-                    duration: 3000,
-                    gravity: "top",
-                    position: "center",
-                    backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
-                }).showToast();
-                // Reload the table after successful deletion
-                populateDepartmentsTable();
-            } else {
-                // Handle errors if deletion failed
-                console.error("Failed to delete department: " + response.status.description);
-            }
-        },
-        error: function(xhr, status, error) {
-            // Handle AJAX errors
-            console.error("AJAX request failed:", status, error);
-        }
+        // Store the department ID in a data attribute of the delete button within the modal
+        $('#DepartmentsConfirmDeleteBtn').data('department-id', departmentID);
     });
 
-    // Hide the confirmation modal after processing the deletion
-    $('#departmentsConfirmationModal').modal('hide');
-});
+    // Event listener for the "Delete" button within the confirmation modal
+    $(document).on("click", "#DepartmentsConfirmDeleteBtn", function() {
+        // Retrieve the department ID stored in the data attribute
+        var departmentID = $(this).data('department-id');
+
+        // Send an AJAX request to deleteDepartmentByID.php
+        $.ajax({
+            url: "libs/php/deleteDepartmentByID.php",
+            type: "GET",
+            data: {
+                id: departmentID
+            },
+            dataType: "json",
+            success: function(response) {
+                // Check if deletion was successful
+                if (response.status.code === "200") {
+                    // Department added successfully
+                    Toastify({
+                        text: "Department Deleted!",
+                        duration: 3000,
+                        gravity: "top",
+                        position: "center",
+                        backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
+                    }).showToast();
+                    // Reload the table after successful deletion
+                    populateDepartmentsTable();
+                } else {
+                    // Handle errors if deletion failed
+                    console.error("Failed to delete department: " + response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                // Handle AJAX errors
+                console.error("AJAX request failed:", status, error);
+            }
+        });
+
+        // Hide the confirmation modal after processing the deletion
+        $('#departmentsConfirmationModal').modal('hide');
+    });
 
 
     function updateDepartmentDetails(originalDepartmentID, originalDepartmentName, originalLocationID, updatedDepartmentName, updatedLocationID) {
