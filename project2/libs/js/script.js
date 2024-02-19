@@ -535,6 +535,69 @@ $(document).ready(function () {
         $("#addPersonnelDepartment").val(""); // Assuming departmentID is selected from a dropdown
     });
 
+    // Event listener for form submission in the "Add Department" modal
+    $('#addDepartmentForm').submit(function(e) {
+        e.preventDefault();
+
+        // Get department name from the input field
+        var departmentName = $('#addDepartmentName').val();
+
+        // Get location ID from the select field
+        var locationID = $('#addDepartmentLocation').val();
+
+        console.log('Location ID:', locationID);
+        console.log('Department Name:', departmentName);
+
+        // Check if department name and location ID are valid
+        if (departmentName.trim() === '' || isNaN(locationID)) {
+            alert('Please fill in all fields.');
+            return;
+        }
+
+        // Set the location ID to the hidden input field
+        $('#addDepartmentLocationID').val(locationID);
+
+        // AJAX POST request to add department
+        $.ajax({
+            url: 'libs/php/addDepartment.php',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                departmentName: departmentName,
+                locationID: locationID
+            },
+            success: function(response) {
+                // Handle success response
+                if (response.status === 'success') {
+                    // Department added successfully
+                    Toastify({
+                        text: "Department created successfully",
+                        duration: 3000,
+                        gravity: "top",
+                        position: "center",
+                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+                    }).showToast();
+
+                    // Reload or refresh departments table
+                    populateDepartmentsTable();
+
+                    // Close the modal
+                    $('#addDepartmentsModal').modal('hide');
+                } else {
+                    // Handle error response
+                    alert('Failed to add department. Please try again.');
+                }
+            },
+            error: function(xhr, status, error) {
+                // Handle AJAX error
+                console.error(xhr.responseText);
+                alert('Error: ' + error);
+            }
+        });
+    });
+
+
+
 
 
 
