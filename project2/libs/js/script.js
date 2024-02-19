@@ -334,6 +334,8 @@ $(document).ready(function () {
 
 
 
+
+
     // FILTER BUTTON
 
 
@@ -395,6 +397,7 @@ $(document).ready(function () {
             }
         });
     };
+
 
 
 
@@ -608,6 +611,10 @@ $(document).ready(function () {
 
 
 
+
+
+
+
     // Call the function to populate departments table when the departments button is clicked
     $("#departmentsBtn").click(function() {
         populateDepartmentsTable();
@@ -659,7 +666,7 @@ $(document).ready(function () {
                                                         .html('<i class="fa-solid fa-trash fa-fw"></i>');
                                 
                                     // Creating a row for the department
-                                    var row = $("<tr>");
+                                    var row = $("<tr>").attr("data-department-id", departmentID);
                                     row.append($("<td>").text(departmentName));
                                     row.append($("<td>").text(locationName));
                                     row.append($("<td>").html(iconHTML));
@@ -876,6 +883,46 @@ $(document).ready(function () {
         // Close the modal
         $("#editDepartmentsModal").modal("hide");
     });
+
+    // Event listener for delete buttons with class .deleteDepartmentBtn
+    $(document).on("click", ".deleteDepartmentBtn", function() {
+        // Retrieve the department ID associated with the row
+        var departmentID = $(this).closest("tr").attr("data-department-id");
+        console.log('DepartmentID: ' + departmentID);
+
+        // Send an AJAX request to deleteDepartmentByID.php
+        $.ajax({
+            url: "libs/php/deleteDepartmentByID.php",
+            type: "GET",
+            data: {
+                id: departmentID
+            },
+            dataType: "json",
+            success: function(response) {
+                // Check if deletion was successful
+                if (response.status.code === "200") {
+                    // Department added successfully
+                    Toastify({
+                        text: "Department Deleted!",
+                        duration: 3000,
+                        gravity: "top",
+                        position: "center",
+                        backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
+                    }).showToast();
+                    // Reload the table after successful deletion
+                    populateDepartmentsTable();
+                } else {
+                    // Handle errors if deletion failed
+                    console.error("Failed to delete department: " + response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                // Handle AJAX errors
+                console.error("AJAX request failed:", status, error);
+            }
+        });
+    });
+
 
     function updateDepartmentDetails(originalDepartmentID, originalDepartmentName, originalLocationID, updatedDepartmentName, updatedLocationID) {
         // Log the data being sent in the AJAX request for debugging
