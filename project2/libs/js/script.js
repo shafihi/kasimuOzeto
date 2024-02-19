@@ -341,15 +341,26 @@ $(document).ready(function () {
                 var row = $(this);
                 var fullName = row.find("td:first-child").text().toLowerCase(); // Get the full name from the first column and convert to lowercase
     
-                // Check if the full name contains the search query
-                if (fullName.includes(query)) {
-                    row.show(); // Show the row if the full name matches the search query
+                // Modify the full name to match "FirstName LastName" format
+                var lastName = fullName.split(',')[0].trim();
+                var firstName = fullName.split(',')[1].trim();
+                var formattedFullName = firstName + " " + lastName;
+    
+                // Check if the formatted full name contains the search query
+                if (formattedFullName.includes(query)) {
+                    row.show(); // Show the row if the formatted full name matches the search query
                 } else {
-                    row.hide(); // Hide the row if the full name does not match the search query
+                    row.hide(); // Hide the row if the formatted full name does not match the search query
                 }
             });
         }
     });
+    
+    
+    
+    
+    
+    
     
     
     
