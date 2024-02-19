@@ -57,7 +57,7 @@ $(document).ready(function () {
                 $('#main-pre-load').addClass('fadeOut');
             }
         });
-    }
+    };
 
     $('#main-pre-load').removeClass('fadeOut');
     // Function to populate personnel table
@@ -116,7 +116,7 @@ $(document).ready(function () {
         } else {
             table.append('<tr><td colspan="3">No personnel data available</td></tr>');
         }
-    }
+    };
 
     // Refresh personnel table on page load
     refreshPersonnelTable();
@@ -269,7 +269,7 @@ $(document).ready(function () {
             dataType: "json",
             data: { firstName: firstName, lastName: lastName, email: email }
         });
-    }
+    };
 
     // Function to handle delete operation
     function handleDelete(id, firstName, lastName, email) {
@@ -287,7 +287,7 @@ $(document).ready(function () {
             // Remove event listener to prevent memory leaks
             $('#confirmDeleteBtn').off('click');
         });
-    }
+    };
 
     // Function to delete personnel
     function deletePersonnel(id, firstName, lastName, email) {
@@ -314,7 +314,7 @@ $(document).ready(function () {
                 // Handle error
             }
         });
-    }
+    };
 
 
 
@@ -394,7 +394,7 @@ $(document).ready(function () {
                 row.hide();
             }
         });
-    }
+    };
 
 
 
@@ -406,38 +406,76 @@ $(document).ready(function () {
 
     // Event listener for add button
     $("#addBtn").click(function () {
-        // Open add modal
-        $("#addPersonnelModal").modal("show");
-        
-        // Fetch department options via AJAX
-        $.ajax({
-            url: "libs/php/getPersonnelByID.php",
-            type: "GET",
-            dataType: "json",
-            success: function (response) {
-                if (response.status.code === "200") {
-                    // Clear existing options
-                    $("#addPersonnelDepartment").empty();
-                    
-                    // Populate department options
-                    $.each(response.data.department, function (index, department) {
-                        $("#addPersonnelDepartment").append($('<option>', {
-                            value: department.id,
-                            text: department.name
-                        }));
-                    });
-                } else {
-                    // Error handling
-                    console.error("Failed to fetch department options");
+        // Check which tab is currently active
+        if ($("#departmentsBtn").hasClass("active")) {
+            // Open add department modal
+            $("#addDepartmentsModal").modal("show");
+
+            // Fetch location options via AJAX
+            $.ajax({
+                url: "libs/php/getAllLocations.php",
+                type: "GET",
+                dataType: "json",
+                success: function (response) {
+                    if (response.status.code === 200) {
+                        // Clear existing options
+                        $("#addDepartmentLocation").empty();
+
+                        // Populate location options
+                        response.data.forEach(function (location) {
+                            $("#addDepartmentLocation").append($('<option>', {
+                                value: location.id,
+                                text: location.name
+                            }));
+                        });
+                    } else {
+                        // Error handling
+                        console.error("Failed to fetch location options");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    // Error handling for AJAX request
+                    console.error("Error fetching locations:", error);
+                    alert("Error: Failed to fetch location options");
                 }
-            },
-            error: function (xhr, status, error) {
-                // Error handling for AJAX request
-                console.error(xhr.responseText);
-                alert("Error: Failed to fetch department options");
-            }
-        });
+            });
+        } else if ($("#locationsBtn").hasClass("active")) {
+            // Handle logic for the "Locations" tab (to be implemented in the future)
+        } else {
+            // Open add personnel modal
+            $("#addPersonnelModal").modal("show");
+
+            // Fetch department options via AJAX
+            $.ajax({
+                url: "libs/php/getPersonnelByID.php",
+                type: "GET",
+                dataType: "json",
+                success: function (response) {
+                    if (response.status.code === "200") {
+                        // Clear existing options
+                        $("#addPersonnelDepartment").empty();
+
+                        // Populate department options
+                        $.each(response.data.department, function (index, department) {
+                            $("#addPersonnelDepartment").append($('<option>', {
+                                value: department.id,
+                                text: department.name
+                            }));
+                        });
+                    } else {
+                        // Error handling
+                        console.error("Failed to fetch department options");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    // Error handling for AJAX request
+                    console.error(xhr.responseText);
+                    alert("Error: Failed to fetch department options");
+                }
+            });
+        }
     });
+
 
     // Event listener for form submission
     $("#addPersonnelForm").on("submit", function (e) {
@@ -592,9 +630,8 @@ $(document).ready(function () {
                 console.error("Error fetching departments:", error);
             }
         });
-    } 
+    };
     
-
     function getPersonnelCount(departmentID, departmentName, locationName, iconHTML) {
         $.ajax({
             url: "libs/php/SearchAll.php",
@@ -616,8 +653,7 @@ $(document).ready(function () {
                 console.error("Error fetching personnel count:", error);
             }
         });
-    }
-
+    };
 
     // Function to handle click event for "Edit Department" button
     $(document).on("click", ".editDepartmentButton", function() {
@@ -777,7 +813,6 @@ $(document).ready(function () {
         // Close the modal
         $("#editDepartmentsModal").modal("hide");
     });
-
 
     function updateDepartmentDetails(originalDepartmentID, originalDepartmentName, originalLocationID, updatedDepartmentName, updatedLocationID) {
         // Log the data being sent in the AJAX request for debugging
