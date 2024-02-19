@@ -340,7 +340,7 @@
       </div>
     </div>
 
-    <!--Filter Modal-->
+    <!--Filter Personnel Modal-->
     <div class="modal fade" id="filterModal" tabindex="-1" role="dialog" aria-labelledby="filterModalLabel" aria-hidden="true">
       <div class="modal-dialog" role="document">
           <div class="modal-content">
@@ -349,16 +349,45 @@
                   <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
               <div class="modal-body">
+                  <div class="mb-3">
+                      <label for="departmentFilterSelect" class="form-label">Filter by Department</label>
+                      <select class="form-select" id="departmentFilterSelect">
+                          <option selected disabled>Filter by department</option>
+                          <!-- Departments will be dynamically populated here -->
+                      </select>
+                  </div>
+                  <div class="mb-3">
+                      <label for="locationFilterSelect" class="form-label">Filter by Location</label>
+                      <select class="form-select" id="locationFilterSelect">
+                          <option selected disabled>Filter by location</option>
+                          <!-- Locations will be dynamically populated here -->
+                      </select>
+                  </div>
+              </div>
+          </div>
+      </div>
+    </div>
+
+
+    <!--Filter Departments Modal-->
+    <div class="modal fade" id="filterDepartmentsModal" tabindex="-1" role="dialog" aria-labelledby="filterModalLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+          <div class="modal-content">
+              <div class="modal-header bg-primary bg-gradient text-white">
+                  <h5 class="modal-title" id="filterDepartmentsModalLabel">Filter Options</h5>
+                  <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
                   <div class="form-check">
-                      <input class="form-check-input" type="radio" name="filterOption" id="personnelOption" value="personnel" checked>
-                      <label class="form-check-label" for="personnelOption">
-                          Personnel
+                      <input class="form-check-input" type="radio" name="filterOption" id="departmentOption" value="departments" checked>
+                      <label class="form-check-label" for="departmentOption">
+                          Departments
                       </label>
                   </div>
                   <div class="form-check">
-                      <input class="form-check-input" type="radio" name="filterOption" id="departmentsOption" value="departments">
-                      <label class="form-check-label" for="departmentsOption">
-                          Departments
+                      <input class="form-check-input" type="radio" name="filterOption" id="departmentLocationOption" value="locations">
+                      <label class="form-check-label" for="departmentLocationOption">
+                          Locations
                       </label>
                   </div>
               </div>

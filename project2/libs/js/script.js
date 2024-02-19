@@ -344,8 +344,19 @@ $(document).ready(function () {
 
     // Event listener for filter button
     $("#filterBtn").click(function () {
-        // Open filter modal
-        $('#filterModal').modal('show');
+        // Check which tab is currently active
+        if ($("#departmentsBtn").hasClass("active")){
+            // Open filter modal
+            $('#filterDepartmentsModal').modal('show');
+
+        } else if ($("#locationsBtn").hasClass("active")) {
+            // Handle logic for the "Locations" tab (to be implemented in the future)
+        } else {
+            // Open filter modal
+            $('#filterModal').modal('show');
+        }
+        
+        
     });
 
     // Event listener for filter modal options
@@ -364,7 +375,7 @@ $(document).ready(function () {
         }
     });
 
-  // Function to filter the personnel table based on search query
+    // Function to filter the personnel table based on search query
     function filterPersonnelTable(query) {
         query = query.toLowerCase();
         var filterOption = $("input[name='filterOption']:checked").val(); // Get the value of the selected radio option
@@ -614,6 +625,83 @@ $(document).ready(function () {
 
 
     // DEPARTMENTS
+
+    // Function to populate departments dropdown
+    function populateDepartmentsDropdown() {
+        // Clear existing options
+        $("#departmentFilterSelect").empty();
+
+        // Add initial option for all departments
+        $("#departmentFilterSelect").append($('<option>', {
+            value: "all",
+            text: "All Departments"
+        }));
+
+        // Fetch departments data
+        $.ajax({
+            url: "libs/php/getAllDepartments.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === "200") {
+                    // Populate dropdown with department options
+                    response.data.forEach(function(department) {
+                        $("#departmentFilterSelect").append($('<option>', {
+                            value: department.name,
+                            text: department.name
+                        }));
+                    });
+                } else {
+                    console.error("Failed to fetch departments:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching departments:", error);
+            }
+        });
+    }
+
+    // Call the function to populate departments dropdown
+    populateDepartmentsDropdown();
+
+    // Function to populate locations dropdown
+    function populateLocationsDropdown() {
+    
+        // Fetch locations data
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(locationsResponse) {
+                console.log("Locations:", locationsResponse.data); // Log locations
+                if (locationsResponse.status.code === 200) {
+                    // Populate the dropdown with locations
+                    $("#locationFilterSelect").empty(); // Clear existing options
+                    $("#locationFilterSelect").append($('<option>', {
+                        value: 'All Locations', // Initial dropdown option
+                        text: 'All Locations'
+                    }));
+                    // Loop through locations and add them to the dropdown
+                    locationsResponse.data.forEach(function(location) {
+                        $("#locationFilterSelect").append($('<option>', {
+                            value: location.id,
+                            text: location.name
+                        }));
+                    });
+                } else {
+                    console.error("Failed to fetch locations:", locationsResponse.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching locations:", error);
+            }
+        });
+    }
+
+    // Call the function to populate locations dropdown
+    populateLocationsDropdown();
+
+
 
 
 
