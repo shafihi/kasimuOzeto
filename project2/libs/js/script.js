@@ -875,6 +875,7 @@ $(document).ready(function () {
     });
 
 
+
     function populateDepartmentsTable() {
         // Show preloader animation
         $('#main-pre-load').removeClass('fadeOut');
@@ -1029,6 +1030,24 @@ $(document).ready(function () {
 
         // Show the modal
         $("#editDepartmentsModal").modal("show");
+    });
+
+    // Function to handle click event for "Edit Location" button
+    $(document).on("click", ".editLocationButton", function() {
+        // Get the original location name and ID from the data attributes of the button
+        var ogLocationName = $(this).closest("tr").find("td:first").text();
+        var ogLocationId = $(this).closest("tr").data("location-id");
+        console.log('ogLocationName: ' + ogLocationName + ' ogLocationId: ' + ogLocationId);
+        console.log('type of ogLocationName: ' + typeof(ogLocationName) + ' type of ogLocationId: ' + typeof(ogLocationId));
+        //results logged: 'type of ogLocationName: string type of ogLocationId: number'
+
+
+        // Set the original location name and ID as the values of the hidden inputs in the edit location modal
+        $("#ogLocationName").val(ogLocationName);
+        $("#ogLocationID").val(ogLocationId);
+
+        // Show the edit location modal
+        $("#editLocationModal").modal("show");
     });
 
 
@@ -1256,22 +1275,106 @@ $(document).ready(function () {
 
 
     
-    
-
-
-
-
-
-
-
-
     // LOCATIONS
 
 
 
 
     $("#locationsBtn").click(function () {
-        // Refresh department or location table
+        // Refresh location table
+        populateLocationsTable();
+    });
+
+    function populateLocationsTable() {
+        // Show preloader animation
+        $('#main-pre-load').removeClass('fadeOut');
+    
+        // Set placeholder for search input
+        $("#searchInp").attr("placeholder", "Search by location");
+        $("#searchInp").val("");
+    
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                console.log("Locations:", response.data); // Log locations
+                if (response.status.code === 200) {
+                    // Clear existing table rows
+                    $("#locationsTableBody").empty();
+    
+                    // Sort locations alphabetically by name
+                    var locations = response.data.sort((a, b) => a.name.localeCompare(b.name));
+    
+                    locations.forEach(function(location) {
+                        var locationID = location.id;
+                        var locationName = location.name;
+                        var iconHTML = '<i class="fa-solid fa-map-location-dot" style="color: #056dbd;"></i>'; // Font Awesome icon for location
+                        console.log('locationID: ' + locationID + ' locationName: '+ locationName);
+                        console.log('type of locationID: ' + typeof(locationID) + ' type of locationName: '+ typeof(locationName));
+                        //results logged: type of locationID: string type of locationName: string
+
+                        // Creating edit and delete buttons
+                        var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end editLocationButton text-end")
+                                            .html('<i class="fa-solid fa-pencil fa-fw"></i>');
+    
+                        var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deleteLocationBtn text-end")
+                                            .html('<i class="fa-solid fa-trash fa-fw"></i>');
+    
+                        // Creating a row for the location
+                        var row = $("<tr>").attr("data-location-id", locationID);
+                        row.append($("<td>").text(locationName));
+                        row.append($("<td>").html(iconHTML));
+    
+                        // Appending buttons to the row
+                        row.append($("<td>").addClass("text-end").append(editButton).append(deleteButton));
+    
+                        // Appending the row to the locations table
+                        $("#locationsTableBody").append(row);
+                    });
+                } else {
+                    console.error("Failed to fetch locations:", response.status.description);
+                }
+    
+                // Hide preloader animation
+                $('#main-pre-load').addClass('fadeOut');
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching locations:", error);
+            }
+        });
+    };
+
+    function updateLocation(originalLocationID, originalLocationName, updatedLocationName) {
+        $.ajax({
+            url: 'libs/php/updateLocation.php',
+            type: 'POST',
+            contentType: 'application/x-www-form-urlencoded',
+            data: {
+                originalLocationID: originalLocationID,
+                originalLocationName: originalLocationName,
+                updatedLocationName: updatedLocationName
+            },
+            success: function(response) {
+                console.log('Location updated successfully');
+                // You can handle the response here, e.g., update the table or show a success message
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                console.log('Error updating location: ' + textStatus);
+                // You can handle the error here, e.g., show an error message
+            }
+        });
+    }
+
+    $("#editLocationForm").submit(function(event) {
+        event.preventDefault();
+    
+        var originalLocationID = $("#ogLocationID").val();
+        var originalLocationName = $("#ogLocationName").val();
+        var updatedLocationName = $("#editLocationName").val();
+    
+        updateLocation(originalLocationID, originalLocationName, updatedLocationName);
+        populateLocationsTable();
     });
 
     
