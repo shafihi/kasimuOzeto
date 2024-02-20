@@ -51,8 +51,11 @@ $(document).ready(function () {
 
     // Function to populate personnel table
     function populatePersonnelTable(data) {
+        $("#searchInp").attr("placeholder", "Search by personnel");
+        $("#searchInp").val("");
         var table = $("#personnelTableBody");
         table.empty();
+
 
         if (data.length > 0) {
             data.forEach(function (person) {
@@ -337,7 +340,22 @@ $(document).ready(function () {
 
         // Check which tab is currently active
         if ($("#departmentsBtn").hasClass("active")){
+            var query = $(this).val().toLowerCase().trim(); // Get the search query and convert to lowercase
 
+            
+
+            // Filter departments based on search query
+            $("#departmentsTableBody tr").each(function () {
+                var departmentRow = $(this);
+                var departmentName = departmentRow.find("td:first-child").text().toLowerCase(); // Get department name from the first column and convert to lowercase
+                
+                // Check if the department name contains the search query
+                if (departmentName.includes(query)) {
+                    departmentRow.show(); // Show the department if the name matches the search query
+                } else {
+                    departmentRow.hide(); // Hide the department if the name does not match the search query
+                }
+            });
         } else if ($("#locationsBtn").hasClass("active")) {
             // Handle logic for the "Locations" tab (to be implemented in the future)
         } else {
@@ -829,6 +847,10 @@ $(document).ready(function () {
     function populateDepartmentsTable() {
         // Show preloader animation
         $('#main-pre-load').removeClass('fadeOut');
+
+        // Set placeholder for search input
+        $("#searchInp").attr("placeholder", "Search by department");
+        $("#searchInp").val("");
     
         $.ajax({
             url: "libs/php/getAllDepartments.php",
