@@ -507,6 +507,45 @@ $(document).ready(function () {
         });
     };
 
+    // Function to populate locations dropdown in the departments filter modal
+    function populateDepartmentLocationsDropdown() {
+        // Clear existing options
+        $("#departmentLocationFilterSelect").empty();
+
+        // Add initial option for all locations
+        $("#departmentLocationFilterSelect").append($('<option>', {
+            value: "all",
+            text: "All Locations"
+        }));
+
+        // Fetch locations data
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === 200) {
+                    // Populate dropdown with location options
+                    response.data.forEach(function(location) {
+                        $("#departmentLocationFilterSelect").append($('<option>', {
+                            value: location.id,
+                            text: location.name
+                        }));
+                    });
+                } else {
+                    console.error("Failed to fetch locations:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching locations:", error);
+            }
+        });
+    }
+
+    // Call the function to populate the dropdown
+    populateDepartmentLocationsDropdown();
+
+
     // Call the function to populate departments dropdown
     populateDepartmentsDropdown();
 
