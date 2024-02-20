@@ -596,7 +596,8 @@ $(document).ready(function () {
                 }
             }
         });
-    }
+    };
+
     function filterDepartmentsByLocationAndSearch(selectedLocationId, query) {
         $("#departmentsTableBody tr").each(function () {
             var departmentRow = $(this);
@@ -609,7 +610,7 @@ $(document).ready(function () {
                 departmentRow.hide();
             }
         });
-    }
+    };
     
     function filterDepartmentsBySearch(query) {
         $("#departmentsTableBody tr").each(function () {
@@ -622,7 +623,7 @@ $(document).ready(function () {
                 departmentRow.hide();
             }
         });
-    }
+    };
 
 
     
