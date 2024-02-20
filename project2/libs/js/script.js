@@ -1425,12 +1425,15 @@ $(document).ready(function () {
     $("#addLocationForm").submit(function(event) {
         event.preventDefault(); // Prevent default form submission behavior
         addLocation();
+        $('#addLocationModal').modal('hide');
+        $('#addLocationName').val('');
     });
 
-    $(".deleteLocationBtn").on("click", function() {
+    // Attach event handler to a static parent element
+    $("#locationsTableBody").on("click", ".deleteLocationBtn", function() {
         var locationID = $(this).closest("tr").attr("data-location-id");
-        $("#locationConfirmationModal").modal("show");
         $("#locationConfirmDeleteBtn").data("location-id", locationID);
+        $("#locationConfirmationModal").modal("show");
     });
 
     $("#locationConfirmDeleteBtn").on("click", function() {
@@ -1438,7 +1441,7 @@ $(document).ready(function () {
         $.ajax({
             url: "libs/php/deleteLocation.php",
             type: "POST",
-            data: { locationID: locationID },
+            data: { location_id: locationID }, // Add location_id here
             dataType: "json",
             success: function(response) {
                 if (response.status.code === 200) {
@@ -1455,9 +1458,5 @@ $(document).ready(function () {
         });
     });
 
-    
 
-    
-
-    
 });
