@@ -319,9 +319,14 @@ $(document).ready(function () {
 
     // Event listener for refresh button
     $("#refreshBtn").click(function () {
-        refreshPersonnelTable();
-        populateDepartmentsTable();
-        refreshFilterOptions()
+        refreshFilterOptions();
+        if($("#departmentsBtn").hasClass("active")){
+            populateDepartmentsTable();
+        }else if ($("#locationsBtn").hasClass("active")){
+            //to be added
+        } else {
+            refreshPersonnelTable();
+        }        
     });
 
 
