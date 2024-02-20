@@ -1051,6 +1051,32 @@ $(document).ready(function () {
         $("#editLocationModal").modal("show");
     });
 
+    $("#editLocationForm").submit(function(event) {
+        event.preventDefault();
+    
+        var originalLocationID = $("#ogLocationID").val();
+        var originalLocationName = $("#ogLocationName").val();
+        var updatedLocationName = $("#editLocationName").val();
+    
+        updateLocation(originalLocationID, originalLocationName, updatedLocationName);
+
+        // Location Details Updated!
+        Toastify({
+            text: "Location Details Updated!",
+            duration: 3000,
+            gravity: "top",
+            position: "center",
+            backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+        }).showToast();
+        
+        
+        // Hide the edit location modal
+        $("#editLocationModal").modal("hide");
+        populateLocationsTable();
+
+
+    });
+
 
    // Function to handle form submission inside the modal
     $(document).on("submit", "#editDepartmentForm", function(event) {
@@ -1367,16 +1393,7 @@ $(document).ready(function () {
         });
     }
 
-    $("#editLocationForm").submit(function(event) {
-        event.preventDefault();
     
-        var originalLocationID = $("#ogLocationID").val();
-        var originalLocationName = $("#ogLocationName").val();
-        var updatedLocationName = $("#editLocationName").val();
-    
-        updateLocation(originalLocationID, originalLocationName, updatedLocationName);
-        populateLocationsTable();
-    });
 
     
 
