@@ -1058,23 +1058,22 @@ $(document).ready(function () {
         var originalLocationName = $("#ogLocationName").val();
         var updatedLocationName = $("#editLocationName").val();
     
-        updateLocation(originalLocationID, originalLocationName, updatedLocationName);
-
-        // Location Details Updated!
-        Toastify({
-            text: "Location Details Updated!",
-            duration: 3000,
-            gravity: "top",
-            position: "center",
-            backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-        }).showToast();
-        
-        
-        // Hide the edit location modal
-        $("#editLocationModal").modal("hide");
-        populateLocationsTable();
-
-
+        updateLocation(originalLocationID, originalLocationName, updatedLocationName, function() {
+            // Location Details Updated!
+            Toastify({
+                text: "Location Details Updated!",
+                duration: 3000,
+                gravity: "top",
+                position: "center",
+                backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+            }).showToast();
+    
+            // Hide the edit location modal
+            $("#editLocationModal").modal("hide");
+    
+            // Refresh the locations table
+            populateLocationsTable();
+        });
     });
 
 
@@ -1372,11 +1371,10 @@ $(document).ready(function () {
         });
     };
 
-    function updateLocation(originalLocationID, originalLocationName, updatedLocationName) {
+    function updateLocation(originalLocationID, originalLocationName, updatedLocationName, callback) {
         $.ajax({
-            url: 'libs/php/updateLocation.php',
-            type: 'POST',
-            contentType: 'application/x-www-form-urlencoded',
+            url: "libs/php/updateLocation.php",
+            type: "POST",
             data: {
                 originalLocationID: originalLocationID,
                 originalLocationName: originalLocationName,
@@ -1384,14 +1382,15 @@ $(document).ready(function () {
             },
             success: function(response) {
                 console.log('Location updated successfully');
-                // You can handle the response here, e.g., update the table or show a success message
+                if (callback) {
+                    callback();
+                }
             },
             error: function(jqXHR, textStatus, errorThrown) {
-                console.log('Error updating location: ' + textStatus);
-                // You can handle the error here, e.g., show an error message
+                console.error("Error updating location:", textStatus, errorThrown);
             }
         });
-    }
+    };
 
     
 
