@@ -329,6 +329,7 @@ $(document).ready(function () {
 
 
 
+
     $("#searchInp").on("input", function () {
         if ($("#departmentsBtn").hasClass("active")) {
             // Handle logic for the "Departments" tab (to be implemented in the future)
@@ -337,16 +338,7 @@ $(document).ready(function () {
         } else {
             var query = $(this).val().toLowerCase(); // Get the search query and convert to lowercase
             // Event listener for department filter change
-            $("#departmentFilterSelect").change(function () {
-                var departmentFilter = $(this).val().toLowerCase();
-                filterByDepartment(departmentFilter);
-            });
-
-            // Event listener for location filter change
-            $("#locationFilterSelect").change(function () {
-                var locationFilter = $(this).val().toLowerCase();
-                // Call function to filter by location here (to be implemented)
-            });
+            
             
             $("#personnelTableBody tr").each(function () {
                 var row = $(this);
@@ -393,6 +385,20 @@ $(document).ready(function () {
         } else {
             // Open filter modal
             $('#filterModal').modal('show');
+
+            $("#departmentFilterSelect").change(function () {
+                var departmentFilter = $(this).val().toLowerCase();
+                filterByDepartment(departmentFilter);
+            });
+        
+            // Event listener for location filter change
+            $("#locationFilterSelect").change(function () {
+                var locationFilter = $(this).find(":selected").text().toLowerCase(); // Get the text of the selected option
+                console.log('locationFilter: '+ locationFilter);
+                filterByLocation(locationFilter);
+            });
+
+        
         }
          
     });
@@ -478,6 +484,24 @@ $(document).ready(function () {
             }
         });
     };
+
+    // Function to filter by location
+    function filterByLocation(locationFilter) {
+        locationFilter = locationFilter.toLowerCase().trim();
+        
+        $("#personnelTableBody tr").each(function () {
+            var row = $(this);
+            var location = row.find("td:nth-child(3)").text().toLowerCase().trim(); // Get the location from the third column
+            console.log(location);
+            
+            if (locationFilter === "all" || location === locationFilter) {
+                row.show(); // Show the row if it matches the selected location or if "All Locations" is selected
+            } else {
+                row.hide(); // Hide the row if it doesn't match the selected location
+            }
+        });
+    };
+
 
     
 
