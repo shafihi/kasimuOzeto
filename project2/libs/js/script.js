@@ -472,35 +472,46 @@ $(document).ready(function () {
         });
     };
 
+    // Function to filter by department
     function filterByDepartment(departmentFilter) {
+        var locationFilter = $("#locationFilterSelect").find(":selected").text().toLowerCase().trim(); // Get the selected location filter
+
         $("#personnelTableBody tr").each(function () {
             var row = $(this);
-            var department = row.find("td:nth-child(2)").text().toLowerCase();
-    
-            if (departmentFilter === "all" || department === departmentFilter) {
-                row.show();
+            var department = row.find("td:nth-child(2)").text().toLowerCase().trim();
+            var location = row.find("td:nth-child(3)").text().toLowerCase().trim();
+
+            var departmentMatch = departmentFilter === "all" || department === departmentFilter;
+            var locationMatch = locationFilter === "all locations" || location === locationFilter;
+
+            if (departmentMatch && locationMatch) {
+                row.show(); // Show the row if it matches both department and location filters
             } else {
-                row.hide();
+                row.hide(); // Hide the row if it doesn't match both filters
             }
         });
     };
 
     // Function to filter by location
     function filterByLocation(locationFilter) {
-        locationFilter = locationFilter.toLowerCase().trim();
-        
+        var departmentFilter = $("#departmentFilterSelect").val().toLowerCase(); // Get the selected department filter
+
         $("#personnelTableBody tr").each(function () {
             var row = $(this);
-            var location = row.find("td:nth-child(3)").text().toLowerCase().trim(); // Get the location from the third column
-            console.log(location);
-            
-            if (locationFilter === "all" || location === locationFilter) {
-                row.show(); // Show the row if it matches the selected location or if "All Locations" is selected
+            var department = row.find("td:nth-child(2)").text().toLowerCase().trim();
+            var location = row.find("td:nth-child(3)").text().toLowerCase().trim();
+
+            var departmentMatch = departmentFilter === "all" || department === departmentFilter;
+            var locationMatch = locationFilter === "all locations" || location === locationFilter;
+
+            if (departmentMatch && locationMatch) {
+                row.show(); // Show the row if it matches both department and location filters
             } else {
-                row.hide(); // Hide the row if it doesn't match the selected location
+                row.hide(); // Hide the row if it doesn't match both filters
             }
         });
     };
+
 
 
     
