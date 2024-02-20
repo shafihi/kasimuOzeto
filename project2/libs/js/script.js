@@ -323,7 +323,7 @@ $(document).ready(function () {
         if($("#departmentsBtn").hasClass("active")){
             populateDepartmentsTable();
         }else if ($("#locationsBtn").hasClass("active")){
-            //to be added
+            populateLocationsTable();
         } else {
             refreshPersonnelTable();
         }        
@@ -1045,6 +1045,7 @@ $(document).ready(function () {
         // Set the original location name and ID as the values of the hidden inputs in the edit location modal
         $("#ogLocationName").val(ogLocationName);
         $("#ogLocationID").val(ogLocationId);
+        $("#editLocationName").val(ogLocationName);
 
         // Show the edit location modal
         $("#editLocationModal").modal("show");
