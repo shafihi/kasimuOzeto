@@ -688,7 +688,7 @@ $(document).ready(function () {
                 }
             });
         } else if ($("#locationsBtn").hasClass("active")) {
-            // Handle logic for the "Locations" tab (to be implemented in the future)
+            $("#addLocationModal").modal("show");
         } else {
             // Open add personnel modal
             $("#addPersonnelModal").modal("show");
@@ -1011,8 +1011,6 @@ $(document).ready(function () {
             }
         });
     };
-
-
 
     // Function to handle click event for "Edit Department" button
     $(document).on("click", ".editDepartmentButton", function() {
@@ -1391,6 +1389,71 @@ $(document).ready(function () {
             }
         });
     };
+
+    function addLocation() {
+        var location_name = $('#addLocationName').val();
+    
+        $.ajax({
+            url: 'libs/php/addLocation.php',
+            type: 'POST',
+            data: { location_name: location_name },
+            success: function (response) {
+                var json = JSON.parse(response);
+    
+                if (json.status == 'success') {
+                    // Location added successfully
+                    Toastify({
+                        text: "Location added successfully",
+                        duration: 3000,
+                        gravity: "top",
+                        position: "center",
+                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+                    }).showToast();
+    
+                    // Refresh the table
+                    populateLocationsTable();
+                } else {
+                    alert(json.message);
+                }
+            },
+            error: function (xhr, status, error) {
+                alert('Error: ' + error);
+            }
+        });
+    };
+
+    $("#addLocationForm").submit(function(event) {
+        event.preventDefault(); // Prevent default form submission behavior
+        addLocation();
+    });
+
+    $(".deleteLocationBtn").on("click", function() {
+        var locationID = $(this).closest("tr").attr("data-location-id");
+        $("#locationConfirmationModal").modal("show");
+        $("#locationConfirmDeleteBtn").data("location-id", locationID);
+    });
+
+    $("#locationConfirmDeleteBtn").on("click", function() {
+        var locationID = $(this).data("location-id");
+        $.ajax({
+            url: "libs/php/deleteLocation.php",
+            type: "POST",
+            data: { locationID: locationID },
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === 200) {
+                    console.log("Location deleted successfully:", locationID);
+                    $("#locationConfirmationModal").modal("hide");
+                    fetchLocations(); // Refresh the locations list
+                } else {
+                    console.error("Failed to delete location:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error deleting location:", error);
+            }
+        });
+    });
 
     
 
