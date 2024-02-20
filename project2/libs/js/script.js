@@ -342,6 +342,7 @@ $(document).ready(function () {
 
 
     $("#searchInp").on("input", function () {
+        var query = $(this).val().toLowerCase().trim(); // Get the search query and convert to lowercase
 
         // Check which tab is currently active
         if ($("#departmentsBtn").hasClass("active")) {
@@ -356,7 +357,24 @@ $(document).ready(function () {
                 filterDepartmentsBySearch(query);
             }
         } else if ($("#locationsBtn").hasClass("active")) {
-            // Handle logic for the "Locations" tab (to be implemented in the future)
+            // Check if the search query is not empty
+            if (query !== "") {
+                // Filter the rows in the locations table based on the search query
+                $("#locationsTableBody tr").each(function () {
+                    var row = $(this);
+                    var locationName = row.find("td:first-child").text().toLowerCase().trim(); // Get the location name from the first column and convert to lowercase
+    
+                    // Check if the location name contains the search query
+                    if (locationName.includes(query)) {
+                        row.show(); // Show the row if the location name matches the search query
+                    } else {
+                        row.hide(); // Hide the row if it does not match the search query
+                    }
+                });
+            } else {
+                // If the search query is empty, show all rows in the locations table
+                $("#locationsTableBody tr").show();
+            }
         } else {
             var query = $(this).val().toLowerCase(); // Get the search query and convert to lowercase
             var departmentFilter = $("#departmentFilterSelect").val().toLowerCase(); // Get the selected department filter
@@ -402,7 +420,13 @@ $(document).ready(function () {
 
 
         } else if ($("#locationsBtn").hasClass("active")) {
-            // Handle logic for the "Locations" tab (to be implemented in the future)
+            Toastify({
+                text: "No Location filter options!",
+                duration: 3000,
+                gravity: "top",
+                position: "center",
+                backgroundColor: "red",
+            }).showToast();
         } else {
             // Open filter modal
             $('#filterModal').modal('show');
