@@ -331,33 +331,31 @@ $(document).ready(function () {
 
 
     $("#searchInp").on("input", function () {
-        if ($("#departmentsBtn").hasClass("active")) {
-            // Handle logic for the "Departments" tab (to be implemented in the future)
-        } else if ($("#locationsBtn").hasClass("active")) {
-            // Handle logic for the "Locations" tab (to be implemented in the future)
-        } else {
-            var query = $(this).val().toLowerCase(); // Get the search query and convert to lowercase
-            // Event listener for department filter change
-            
-            
-            $("#personnelTableBody tr").each(function () {
-                var row = $(this);
-                var fullName = row.find("td:first-child").text().toLowerCase(); // Get the full name from the first column and convert to lowercase
+        var query = $(this).val().toLowerCase(); // Get the search query and convert to lowercase
+        var departmentFilter = $("#departmentFilterSelect").val().toLowerCase(); // Get the selected department filter
+        var locationFilter = $("#locationFilterSelect").find(":selected").text().toLowerCase(); // Get the selected location filter
     
-                // Modify the full name to match "FirstName LastName" format
-                var lastName = fullName.split(',')[0].trim();
-                var firstName = fullName.split(',')[1].trim();
-                var formattedFullName = firstName + " " + lastName;
+        $("#personnelTableBody tr").each(function () {
+            var row = $(this);
+            var fullName = row.find("td:first-child").text().toLowerCase(); // Get the full name from the first column and convert to lowercase
     
-                // Check if the formatted full name contains the search query
-                if (formattedFullName.includes(query)) {
-                    row.show(); // Show the row if the formatted full name matches the search query
-                } else {
-                    row.hide(); // Hide the row if the formatted full name does not match the search query
-                }
-            });
-        }
+            // Modify the full name to match "FirstName LastName" format
+            var lastName = fullName.split(',')[0].trim();
+            var firstName = fullName.split(',')[1].trim();
+            var formattedFullName = firstName + " " + lastName;
+    
+            var departmentMatch = departmentFilter === "all" || row.find("td:nth-child(2)").text().toLowerCase().trim() === departmentFilter;
+            var locationMatch = locationFilter === "all locations" || row.find("td:nth-child(3)").text().toLowerCase().trim() === locationFilter;
+    
+            // Check if the formatted full name contains the search query and matches the current filters
+            if (formattedFullName.includes(query) && departmentMatch && locationMatch) {
+                row.show(); // Show the row if the formatted full name matches the search query and the current filters
+            } else {
+                row.hide(); // Hide the row if it does not match the search query or the current filters
+            }
+        });
     });
+    
 
     
 
@@ -473,44 +471,51 @@ $(document).ready(function () {
     };
 
     // Function to filter by department
-    function filterByDepartment(departmentFilter) {
-        var locationFilter = $("#locationFilterSelect").find(":selected").text().toLowerCase().trim(); // Get the selected location filter
+function filterByDepartment(departmentFilter) {
+    var locationFilter = $("#locationFilterSelect").find(":selected").text().toLowerCase(); // Get the selected location filter
+    var query = $("#searchInp").val().toLowerCase(); // Get the search query
 
-        $("#personnelTableBody tr").each(function () {
-            var row = $(this);
-            var department = row.find("td:nth-child(2)").text().toLowerCase().trim();
-            var location = row.find("td:nth-child(3)").text().toLowerCase().trim();
+    $("#personnelTableBody tr").each(function () {
+        var row = $(this);
+        var department = row.find("td:nth-child(2)").text().toLowerCase().trim();
+        var location = row.find("td:nth-child(3)").text().toLowerCase().trim();
+        var fullName = row.find("td:first-child").text().toLowerCase(); // Get the full name from the first column and convert to lowercase
 
-            var departmentMatch = departmentFilter === "all" || department === departmentFilter;
-            var locationMatch = locationFilter === "all locations" || location === locationFilter;
+        var departmentMatch = departmentFilter === "all" || department === departmentFilter;
+        var locationMatch = locationFilter === "all locations" || location === locationFilter;
+        var queryMatch = fullName.includes(query); // Check if the formatted full name contains the search query
 
-            if (departmentMatch && locationMatch) {
-                row.show(); // Show the row if it matches both department and location filters
-            } else {
-                row.hide(); // Hide the row if it doesn't match both filters
-            }
-        });
-    };
+        if (departmentMatch && locationMatch && queryMatch) {
+            row.show(); // Show the row if it matches both department, location filters, and search query
+        } else {
+            row.hide(); // Hide the row if it doesn't match both filters and search query
+        }
+    });
+}
 
-    // Function to filter by location
-    function filterByLocation(locationFilter) {
-        var departmentFilter = $("#departmentFilterSelect").val().toLowerCase(); // Get the selected department filter
+// Function to filter by location
+function filterByLocation(locationFilter) {
+    var departmentFilter = $("#departmentFilterSelect").val().toLowerCase(); // Get the selected department filter
+    var query = $("#searchInp").val().toLowerCase(); // Get the search query
 
-        $("#personnelTableBody tr").each(function () {
-            var row = $(this);
-            var department = row.find("td:nth-child(2)").text().toLowerCase().trim();
-            var location = row.find("td:nth-child(3)").text().toLowerCase().trim();
+    $("#personnelTableBody tr").each(function () {
+        var row = $(this);
+        var department = row.find("td:nth-child(2)").text().toLowerCase().trim();
+        var location = row.find("td:nth-child(3)").text().toLowerCase().trim();
+        var fullName = row.find("td:first-child").text().toLowerCase(); // Get the full name from the first column and convert to lowercase
 
-            var departmentMatch = departmentFilter === "all" || department === departmentFilter;
-            var locationMatch = locationFilter === "all locations" || location === locationFilter;
+        var departmentMatch = departmentFilter === "all" || department === departmentFilter;
+        var locationMatch = locationFilter === "all locations" || location === locationFilter;
+        var queryMatch = fullName.includes(query); // Check if the formatted full name contains the search query
 
-            if (departmentMatch && locationMatch) {
-                row.show(); // Show the row if it matches both department and location filters
-            } else {
-                row.hide(); // Hide the row if it doesn't match both filters
-            }
-        });
-    };
+        if (departmentMatch && locationMatch && queryMatch) {
+            row.show(); // Show the row if it matches both department, location filters, and search query
+        } else {
+            row.hide(); // Hide the row if it doesn't match both filters and search query
+        }
+    });
+}
+
 
 
 
