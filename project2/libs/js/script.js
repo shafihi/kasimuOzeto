@@ -399,6 +399,7 @@ $(document).ready(function () {
         // Clear the selected values of filter selectors
         $("#departmentFilterSelect").val("all");
         $("#locationFilterSelect").val("All Locations");
+        $("#departmentLocationFilterSelect").val("all");
     };
 
     // Personnel Tab search & filter
