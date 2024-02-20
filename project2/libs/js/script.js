@@ -336,7 +336,18 @@ $(document).ready(function () {
             // Handle logic for the "Locations" tab (to be implemented in the future)
         } else {
             var query = $(this).val().toLowerCase(); // Get the search query and convert to lowercase
-    
+            // Event listener for department filter change
+            $("#departmentFilterSelect").change(function () {
+                var departmentFilter = $(this).val().toLowerCase();
+                filterByDepartment(departmentFilter);
+            });
+
+            // Event listener for location filter change
+            $("#locationFilterSelect").change(function () {
+                var locationFilter = $(this).val().toLowerCase();
+                // Call function to filter by location here (to be implemented)
+            });
+            
             $("#personnelTableBody tr").each(function () {
                 var row = $(this);
                 var fullName = row.find("td:first-child").text().toLowerCase(); // Get the full name from the first column and convert to lowercase
@@ -355,7 +366,9 @@ $(document).ready(function () {
             });
         }
     });
+
     
+
     
     
     
@@ -381,8 +394,7 @@ $(document).ready(function () {
             // Open filter modal
             $('#filterModal').modal('show');
         }
-        
-        
+         
     });
 
     // Function to populate departments dropdown
@@ -418,10 +430,7 @@ $(document).ready(function () {
                 console.error("Error fetching departments:", error);
             }
         });
-    }
-
-    // Call the function to populate departments dropdown
-    populateDepartmentsDropdown();
+    };
 
     // Function to populate locations dropdown
     function populateLocationsDropdown() {
@@ -455,31 +464,32 @@ $(document).ready(function () {
                 console.error("Error fetching locations:", error);
             }
         });
-    }
+    };
 
-    // Call the function to populate locations dropdown
-    populateLocationsDropdown();
-
-    function filterPersonnelTable(query, departmentFilter, locationFilter) {
-        query = query.toLowerCase();
-    
+    function filterByDepartment(departmentFilter) {
         $("#personnelTableBody tr").each(function () {
             var row = $(this);
-            var name = row.find("td:nth-child(1)").text().toLowerCase(); // Assuming name is in the first column
-            var department = row.find("td:nth-child(2)").text().toLowerCase(); // Assuming department is in the second column
-            var location = row.find("td:nth-child(3)").text().toLowerCase(); // Assuming location is in the third column
+            var department = row.find("td:nth-child(2)").text().toLowerCase();
     
-            var nameMatch = name.includes(query);
-            var departmentMatch = departmentFilter === 'All Departments' || department.includes(departmentFilter);
-            var locationMatch = locationFilter === 'All Locations' || location.includes(locationFilter);
-    
-            if (nameMatch && departmentMatch && locationMatch) {
+            if (departmentFilter === "all" || department === departmentFilter) {
                 row.show();
             } else {
                 row.hide();
             }
         });
-    }
+    };
+
+    
+
+    
+
+
+    // Call the function to populate departments dropdown
+    populateDepartmentsDropdown();
+
+    // Call the function to populate locations dropdown
+    populateLocationsDropdown();
+
     
 
 
