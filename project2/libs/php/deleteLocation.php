@@ -1,4 +1,4 @@
-<?php 
+<?php
 
     // libs/php/deleteLocation.php
 
@@ -25,11 +25,13 @@
         // Close the prepared statement
         $stmt->close();
 
-        // Redirect the user back to the locations page
-        header("Location: locations.php");
+        // Close the database connection
+        $conn->close();
+
+        // Return a JSON response indicating the success or failure of the deletion
+        echo json_encode(array("status" => array("code" => 200, "description" => "Location deleted successfully")));
     } else {
         // Return an error response if the request method is not POST
         header("HTTP/1.1 400 Bad Request");
         echo json_encode(array("status" => array("code" => 400, "description" => "Bad Request")));
-    }
-?>
+}

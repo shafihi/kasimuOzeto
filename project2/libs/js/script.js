@@ -1446,8 +1446,16 @@ $(document).ready(function () {
             success: function(response) {
                 if (response.status.code === 200) {
                     console.log("Location deleted successfully:", locationID);
+                    Toastify({
+                        text: "Location Deleted!",
+                        duration: 3000,
+                        gravity: "top",
+                        position: "center",
+                        backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
+                    }).showToast();
+
                     $("#locationConfirmationModal").modal("hide");
-                    fetchLocations(); // Refresh the locations list
+                    populateLocationsTable() // Refresh the locations list
                 } else {
                     console.error("Failed to delete location:", response.status.description);
                 }
