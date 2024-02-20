@@ -366,6 +366,15 @@ $(document).ready(function () {
             // Open filter modal
             $('#filterDepartmentsModal').modal('show');
 
+            // Event listener for location filter change in the departments filter modal
+            $("#departmentLocationFilterSelect").change(function() {
+                var selectedLocationId = $(this).val();
+                console.log('selectedLocationId: ' + selectedLocationId);
+                console.log('selectedLocationId type: ' + typeof selectedLocationId);
+                filterDepartmentsByLocation(selectedLocationId);
+            });
+
+
         } else if ($("#locationsBtn").hasClass("active")) {
             // Handle logic for the "Locations" tab (to be implemented in the future)
         } else {
@@ -391,6 +400,8 @@ $(document).ready(function () {
         $("#departmentFilterSelect").val("all");
         $("#locationFilterSelect").val("All Locations");
     };
+
+    // Personnel Tab search & filter
 
     // Function to populate departments dropdown
     function populateDepartmentsDropdown() {
@@ -507,6 +518,8 @@ $(document).ready(function () {
         });
     };
 
+    // Departments Tab search & filter
+
     // Function to populate locations dropdown in the departments filter modal
     function populateDepartmentLocationsDropdown() {
         // Clear existing options
@@ -531,6 +544,7 @@ $(document).ready(function () {
                             value: location.id,
                             text: location.name
                         }));
+        
                     });
                 } else {
                     console.error("Failed to fetch locations:", response.status.description);
@@ -540,11 +554,27 @@ $(document).ready(function () {
                 console.error("Error fetching locations:", error);
             }
         });
-    }
+    };
 
+    function filterDepartmentsByLocation(selectedLocationId) {
+        // Hide all departments initially
+        $("#departmentsTableBody tr").hide();
+    
+        // Show departments with the selected location
+        $("#departmentsTableBody tr").each(function() {
+            var departmentRow = $(this);
+            var locationId = departmentRow.data("location-id");
+            console.log('filterDepartmentsByLocation location ID: ' + locationId);
+            console.log('locationId type: ' + typeof locationId);
+            
+            if (selectedLocationId === "all" || selectedLocationId === locationId.toString()) {
+                departmentRow.show();
+            }
+        });
+    };
+    
     // Call the function to populate the dropdown
     populateDepartmentLocationsDropdown();
-
 
     // Call the function to populate departments dropdown
     populateDepartmentsDropdown();
@@ -634,7 +664,6 @@ $(document).ready(function () {
             });
         }
     });
-
 
     // Event listener for form submission
     $("#addPersonnelForm").on("submit", function (e) {
@@ -832,7 +861,7 @@ $(document).ready(function () {
                                                         .html('<i class="fa-solid fa-trash fa-fw"></i>');
                                 
                                     // Creating a row for the department
-                                    var row = $("<tr>").attr("data-department-id", departmentID);
+                                    var row = $("<tr>").attr("data-department-id", departmentID).attr("data-location-id", department.locationID);
                                     row.append($("<td>").text(departmentName));
                                     row.append($("<td>").text(locationName));
                                     row.append($("<td>").html(iconHTML));
