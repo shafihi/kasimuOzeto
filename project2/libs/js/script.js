@@ -339,23 +339,17 @@ $(document).ready(function () {
     $("#searchInp").on("input", function () {
 
         // Check which tab is currently active
-        if ($("#departmentsBtn").hasClass("active")){
+        if ($("#departmentsBtn").hasClass("active")) {
             var query = $(this).val().toLowerCase().trim(); // Get the search query and convert to lowercase
+            var selectedLocationId = $("#departmentLocationFilterSelect").val();
 
-            
-
-            // Filter departments based on search query
-            $("#departmentsTableBody tr").each(function () {
-                var departmentRow = $(this);
-                var departmentName = departmentRow.find("td:first-child").text().toLowerCase(); // Get department name from the first column and convert to lowercase
-                
-                // Check if the department name contains the search query
-                if (departmentName.includes(query)) {
-                    departmentRow.show(); // Show the department if the name matches the search query
-                } else {
-                    departmentRow.hide(); // Hide the department if the name does not match the search query
-                }
-            });
+            // If the location filter is not set to 'All Locations', filter by location first
+            if (selectedLocationId !== "all") {
+                filterDepartmentsByLocationAndSearch(selectedLocationId, query);
+            } else {
+                // If the location filter is set to 'All Locations', filter by search query only
+                filterDepartmentsBySearch(query);
+            }
         } else if ($("#locationsBtn").hasClass("active")) {
             // Handle logic for the "Locations" tab (to be implemented in the future)
         } else {
@@ -585,21 +579,52 @@ $(document).ready(function () {
     };
 
     function filterDepartmentsByLocation(selectedLocationId) {
+        var searchInput = $("#searchInp").val().toLowerCase().trim();
+    
         // Hide all departments initially
         $("#departmentsTableBody tr").hide();
     
-        // Show departments with the selected location
+        // Show departments with the selected location and match the search input
         $("#departmentsTableBody tr").each(function() {
             var departmentRow = $(this);
             var locationId = departmentRow.data("location-id");
-            console.log('filterDepartmentsByLocation location ID: ' + locationId);
-            console.log('locationId type: ' + typeof locationId);
-            
+            var departmentName = departmentRow.find("td:first-child").text().toLowerCase();
+    
             if (selectedLocationId === "all" || selectedLocationId === locationId.toString()) {
-                departmentRow.show();
+                if (departmentName.includes(searchInput)) {
+                    departmentRow.show();
+                }
             }
         });
-    };
+    }
+    function filterDepartmentsByLocationAndSearch(selectedLocationId, query) {
+        $("#departmentsTableBody tr").each(function () {
+            var departmentRow = $(this);
+            var locationId = departmentRow.data("location-id");
+            var departmentName = departmentRow.find("td:first-child").text().toLowerCase();
+    
+            if (selectedLocationId === locationId.toString() && departmentName.includes(query)) {
+                departmentRow.show();
+            } else {
+                departmentRow.hide();
+            }
+        });
+    }
+    
+    function filterDepartmentsBySearch(query) {
+        $("#departmentsTableBody tr").each(function () {
+            var departmentRow = $(this);
+            var departmentName = departmentRow.find("td:first-child").text().toLowerCase();
+    
+            if (departmentName.includes(query)) {
+                departmentRow.show();
+            } else {
+                departmentRow.hide();
+            }
+        });
+    }
+
+
     
     // Call the function to populate the dropdown
     populateDepartmentLocationsDropdown();
@@ -952,24 +977,6 @@ $(document).ready(function () {
         });
     };
 
-    // Function to handle click event for "Edit Department" button
-    $(document).on("click", ".editDepartmentButton", function() {
-        // Get the department name and location ID from the corresponding table row
-        var departmentName = $(this).closest("tr").find("td:first").text();
-        var locationName = $(this).closest("tr").find("td:eq(1)").text();
-
-        // Set the department name and location in the modal form
-        $("#editDepartmentName").val(departmentName);
-        $("#originalDepartmentName").val(departmentName); // Store the original department name
-        $("#originalLocationName").val(locationName); // Store the original location name
-
-        // Assuming you have a function to populate location options dynamically
-        populateLocationOptions("#editDepartmentLocation", locationName);
-
-        // Show the modal
-        $("#editDepartmentsModal").modal("show");
-    });
-
     // Function to populate location options dynamically
     function populateLocationOptions(selectElement, selectedLocation) {
         // Assuming you have an AJAX call to fetch location options
@@ -997,6 +1004,27 @@ $(document).ready(function () {
             }
         });
     };
+
+
+
+    // Function to handle click event for "Edit Department" button
+    $(document).on("click", ".editDepartmentButton", function() {
+        // Get the department name and location ID from the corresponding table row
+        var departmentName = $(this).closest("tr").find("td:first").text();
+        var locationName = $(this).closest("tr").find("td:eq(1)").text();
+
+        // Set the department name and location in the modal form
+        $("#editDepartmentName").val(departmentName);
+        $("#originalDepartmentName").val(departmentName); // Store the original department name
+        $("#originalLocationName").val(locationName); // Store the original location name
+
+        // Assuming you have a function to populate location options dynamically
+        populateLocationOptions("#editDepartmentLocation", locationName);
+
+        // Show the modal
+        $("#editDepartmentsModal").modal("show");
+    });
+
 
    // Function to handle form submission inside the modal
     $(document).on("submit", "#editDepartmentForm", function(event) {
