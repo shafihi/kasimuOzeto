@@ -1,54 +1,27 @@
 <?php
-// libs/php/updateDepartment.php
+header('Content-Type: application/json');
+include 'config.php';
 
-// Include the configuration file
-include_once("config.php");
+$conn = new mysqli($cd_host, $cd_user, $cd_password, $cd_dbname, $cd_port, $cd_socket);
 
-// Check if the request method is POST
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Check if all required parameters are present
-    if (isset($_POST["originalID"]) && isset($_POST["originalName"]) && isset($_POST["originalLocationID"]) && isset($_POST["updatedName"]) && isset($_POST["updatedLocationID"])) {
-        // Extract the parameters from the POST request
-        $originalID = $_POST["originalID"];
-        $originalName = $_POST["originalName"];
-        $originalLocationID = $_POST["originalLocationID"];
-        $updatedName = $_POST["updatedName"];
-        $updatedLocationID = $_POST["updatedLocationID"];
+$newDepartmentName = $_POST['newDepartmentName'];
+$newDepartmentLocation = $_POST['newDepartmentLocation'];
+$originalDepartmentName = $_POST['originalDepartmentName'];
 
-        try {
-            // Create a new PDO instance
-            $pdo = new PDO("mysql:host=$cd_host;port=$cd_port;dbname=$cd_dbname", $cd_user, $cd_password);
-            // Set the PDO error mode to exception
-            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$sql = "UPDATE department SET name = ?, locationID = ? WHERE name = ?";
 
-            // Prepare the SQL statement to update the department
-            $sql = "UPDATE department SET name = :updatedName, locationID = :updatedLocationID WHERE id = :originalID AND name = :originalName AND locationID = :originalLocationID";
-            $stmt = $pdo->prepare($sql);
-            // Bind parameters to the statement
-            $stmt->bindParam(":originalID", $originalID);
-            $stmt->bindParam(":originalName", $originalName);
-            $stmt->bindParam(":originalLocationID", $originalLocationID);
-            $stmt->bindParam(":updatedName", $updatedName);
-            $stmt->bindParam(":updatedLocationID", $updatedLocationID);
+$stmt = $conn->prepare($sql);
 
-            // Execute the statement
-            $stmt->execute();
+// Log the location id
+error_log("Location id: " . $newDepartmentLocation);
 
-            // Return a success message
-            echo json_encode(array("status" => "success"));
-        } catch (PDOException $e) {
-            // Return an error message if the update fails
-            echo json_encode(array("status" => "error", "message" => $e->getMessage()));
-        }
+$stmt->bind_param("sss", $newDepartmentName, $newDepartmentLocation, $originalDepartmentName);
 
-        // Close the connection
-        $pdo = null;
-    } else {
-        // Return an error message if any required parameter is missing
-        echo json_encode(array("status" => "error", "message" => "Missing parameters"));
-    }
+if ($stmt->execute()) {
+    echo json_encode(['status' => 'success']);
 } else {
-    // Return an error message if the request method is not POST
-    echo json_encode(array("status" => "error", "message" => "Invalid request method"));
+    echo json_encode(['status' => 'error', 'message' => $conn->error]);
 }
+
+$conn->close();
 ?>

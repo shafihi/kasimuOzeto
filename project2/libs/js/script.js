@@ -1057,7 +1057,79 @@ $(document).ready(function () {
         $("#editDepartmentsModal").modal("show");
     });
 
-    
+    // Event listener for form submission in the "Edit Department" modal
+    $('#editDepartmentForm').submit(function(e) {
+        e.preventDefault();
+
+        // Get the changed values from the form
+        var newDepartmentName = $('#editDepartmentName').val();
+        var newDepartmentLocation = $('#editDepartmentLocation').val();
+        var originalDepartmentName = $('#originalDepartmentName').val();
+
+        // Fetch the location ID using the location name
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === 200) {
+                    const locations = response.data;
+                    const location = locations.find(loc => loc.name === newDepartmentLocation);
+                    if (location) {
+                        newDepartmentLocation = location.id;
+
+                        // Make an AJAX request to updateDepartment.php
+                        $.ajax({
+                            url: "libs/php/updateDepartment.php",
+                            type: "POST",
+                            data: {
+                                newDepartmentName: newDepartmentName,
+                                newDepartmentLocation: newDepartmentLocation,
+                                originalDepartmentName: originalDepartmentName
+                            },
+                            dataType: "json",
+                            success: function(response) {
+                                if (response.status === 'success') {
+                                    // Department updated successfully
+                                    Toastify({
+                                        text: "Department updated successfully",
+                                        duration: 3000,
+                                        gravity: "top",
+                                        position: "center",
+                                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+                                    }).showToast();
+
+                                    // Reload or refresh departments table
+                                    populateDepartmentsTable();
+
+                                    // Close the modal
+                                    $('#editDepartmentsModal').modal('hide');
+                                } else {
+                                    // Handle error
+                                    alert('Error: ' + response.message);
+                                }
+                            },
+                            error: function(xhr, status, error) {
+                                // Handle AJAX error
+                                console.error("Error: " + error);
+                                alert('Error: ' + error);
+                            }
+                        });
+                    } else {
+                        console.error("Location not found: " + newDepartmentLocation);
+                    }
+                } else {
+                    console.error("Failed to fetch locations: " + response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                // Handle AJAX error
+                console.error("Error: " + error);
+                alert('Error: ' + error);
+            }
+        });
+    });
+
     // Event listener for delete buttons with class .deleteDepartmentBtn
     $(document).on("click", ".deleteDepartmentBtn", function() {
         // Retrieve the department ID associated with the row
