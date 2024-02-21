@@ -1036,182 +1036,28 @@ $(document).ready(function () {
         });
     };
 
-    // Function to handle click event for "Edit Department" button
+    // Event listener for edit buttons with class .editDepartmentButton
     $(document).on("click", ".editDepartmentButton", function() {
-        // Get the department name and location ID from the corresponding table row
+        // Retrieve the department name and location ID associated with the row
         var departmentName = $(this).closest("tr").find("td:first").text();
-        var locationName = $(this).closest("tr").find("td:eq(1)").text();
+        var locationID = $(this).closest("tr").data("location-id");
+        var locationName = $(this).closest("tr").find("td:nth-child(2)").text();
 
-        // Set the department name and location in the modal form
+        // Populate the edit department form fields
+        $("#editDepartmentID").val(""); // Clear the department ID field
+        $("#originalDepartmentName").val(departmentName);
+        $("#originalLocationName").val(locationName);
+        $("#originalLocationID").val(locationID);
         $("#editDepartmentName").val(departmentName);
-        $("#originalDepartmentName").val(departmentName); // Store the original department name
-        $("#originalLocationName").val(locationName); // Store the original location name
 
-        // Assuming you have a function to populate location options dynamically
+        // Populate the location dropdown
         populateLocationOptions("#editDepartmentLocation", locationName);
 
-        // Show the modal
+        // Show the edit department modal
         $("#editDepartmentsModal").modal("show");
     });
 
-    // Function to handle click event for "Edit Location" button
-    $(document).on("click", ".editLocationButton", function() {
-        // Get the original location name and ID from the data attributes of the button
-        var ogLocationName = $(this).closest("tr").find("td:first").text();
-        var ogLocationId = $(this).closest("tr").data("location-id");
-        console.log('ogLocationName: ' + ogLocationName + ' ogLocationId: ' + ogLocationId);
-        console.log('type of ogLocationName: ' + typeof(ogLocationName) + ' type of ogLocationId: ' + typeof(ogLocationId));
-        //results logged: 'type of ogLocationName: string type of ogLocationId: number'
-
-
-        // Set the original location name and ID as the values of the hidden inputs in the edit location modal
-        $("#ogLocationName").val(ogLocationName);
-        $("#ogLocationID").val(ogLocationId);
-        $("#editLocationName").val(ogLocationName);
-
-        // Show the edit location modal
-        $("#editLocationModal").modal("show");
-    });
-
-    $("#editLocationForm").submit(function(event) {
-        event.preventDefault();
     
-        var originalLocationID = $("#ogLocationID").val();
-        var originalLocationName = $("#ogLocationName").val();
-        var updatedLocationName = $("#editLocationName").val();
-    
-        updateLocation(originalLocationID, originalLocationName, updatedLocationName, function() {
-            // Location Details Updated!
-            Toastify({
-                text: "Location Details Updated!",
-                duration: 3000,
-                gravity: "top",
-                position: "center",
-                backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-            }).showToast();
-    
-            // Hide the edit location modal
-            $("#editLocationModal").modal("hide");
-    
-            // Refresh the locations table
-            populateLocationsTable();
-        });
-    });
-
-
-   // Function to handle form submission inside the modal
-    $(document).on("submit", "#editDepartmentForm", function(event) {
-        event.preventDefault(); // Prevent default form submission behavior
-
-        // Extract the original department name and location name from hidden inputs
-        var originalDepartmentName = $("#originalDepartmentName").val();
-        var originalLocationName = $("#originalLocationName").val();
-        var updatedDepartmentName = $("#editDepartmentName").val(); // Extract the updated department name
-        var updatedLocationName = $("#editDepartmentLocation").val(); // Extract the updated location name
-
-        // Fetch the original location ID based on its name
-        $.ajax({
-            url: "libs/php/getAllLocations.php",
-            type: "GET",
-            dataType: "json",
-            success: function(response) {
-                if (response.status.code === 200) {
-                    var locations = response.data;
-                    var originalLocationID;
-
-                    // Find the ID of the original location
-                    locations.forEach(function(location) {
-                        if (location.name === originalLocationName) {
-                            originalLocationID = location.id;
-                        }
-                    });
-
-                    if (originalLocationID) {
-                        // Fetch the updated location ID based on its name
-                        $.ajax({
-                            url: "libs/php/getAllLocations.php",
-                            type: "GET",
-                            dataType: "json",
-                            success: function(response) {
-                                if (response.status.code === 200) {
-                                    var locations = response.data;
-                                    var updatedLocationID;
-
-                                    // Find the ID of the updated location
-                                    locations.forEach(function(location) {
-                                        if (location.name === updatedLocationName) {
-                                            updatedLocationID = location.id;
-                                        }
-                                    });
-
-                                    if (updatedLocationID) {
-                                        // Fetch department ID based on original department name
-                                        $.ajax({
-                                            url: "libs/php/getAllDepartments.php",
-                                            type: "GET",
-                                            dataType: "json",
-                                            success: function(response) {
-                                                if (response.status.code === "200") {
-                                                    var departments = response.data;
-                                                    var originalDepartmentID;
-
-                                                    // Find the ID of the original department
-                                                    departments.forEach(function(department) {
-                                                        if (department.name === originalDepartmentName) {
-                                                            originalDepartmentID = department.id;
-                                                        }
-                                                    });
-
-                                                    if (originalDepartmentID) {
-                                                        // Log the data being sent to updateDepartmentDetails
-                                                        console.log("Original Department ID:", originalDepartmentID);
-                                                        console.log("Original Department Name:", originalDepartmentName);
-                                                        console.log("Original Location Name:", originalLocationName);
-                                                        console.log("Original Location ID:", originalLocationID);
-                                                        console.log("Updated Department Name:", updatedDepartmentName);
-                                                        console.log("Updated Location Name:", updatedLocationName);
-                                                        console.log("Updated Location ID:", updatedLocationID);
-
-                                                        // Department ID found, now update department details
-                                                        updateDepartmentDetails(originalDepartmentID, originalDepartmentName, originalLocationID, updatedDepartmentName, updatedLocationID);
-                                                    } else {
-                                                        console.error("Department ID not found for department:", originalDepartmentName);
-                                                    }
-                                                } else {
-                                                    console.error("Failed to fetch departments:", response.status.description);
-                                                }
-                                            },
-                                            error: function(xhr, status, error) {
-                                                console.error("Error fetching departments:", error);
-                                            }
-                                        });
-                                    } else {
-                                        console.error("Updated location ID not found for location:", updatedLocationName);
-                                    }
-                                } else {
-                                    console.error("Failed to fetch locations:", response.status.description);
-                                }
-                            },
-                            error: function(xhr, status, error) {
-                                console.error("Error fetching locations:", error);
-                            }
-                        });
-                    } else {
-                        console.error("Original location ID not found for location:", originalLocationName);
-                    }
-                } else {
-                    console.error("Failed to fetch locations:", response.status.description);
-                }
-            },
-            error: function(xhr, status, error) {
-                console.error("Error fetching locations:", error);
-            }
-        });
-
-        // Close the modal
-        $("#editDepartmentsModal").modal("hide");
-    });
-
     // Event listener for delete buttons with class .deleteDepartmentBtn
     $(document).on("click", ".deleteDepartmentBtn", function() {
         // Retrieve the department ID associated with the row
@@ -1266,58 +1112,8 @@ $(document).ready(function () {
         $('#departmentsConfirmationModal').modal('hide');
     });
 
-
-    function updateDepartmentDetails(originalDepartmentID, originalDepartmentName, originalLocationID, updatedDepartmentName, updatedLocationID) {
-        // Log the data being sent in the AJAX request for debugging
-        console.log("Sending update request with data:", { 
-            originalDepartmentID: originalDepartmentID, 
-            originalDepartmentName: originalDepartmentName, 
-            originalLocationID: originalLocationID,
-            updatedDepartmentName: updatedDepartmentName,
-            updatedLocationID: updatedLocationID 
-        });
-
-        // Assuming you have an AJAX call to update the department details
-        // Here you can send the updated data to the server to perform the update operation
-        $.ajax({
-            url: "libs/php/updateDepartment.php",
-            type: "POST",
-            data: {
-                originalID: originalDepartmentID,
-                originalName: originalDepartmentName,
-                originalLocationID: originalLocationID,
-                updatedName: updatedDepartmentName,
-                updatedLocationID: updatedLocationID
-            },
-            dataType: "json",
-            success: function(response) {
-                // Handle success response
-                if (response.status === "success") {
-                    // Update UI or perform any other action upon successful update
-                    console.log("Department details updated successfully!");
-
-                    // Personnel added successfully
-                    Toastify({
-                        text: "Department details updated!",
-                        duration: 3000, // 3 seconds
-                        gravity: "top", // Displayed at the top
-                        position: "center", // Positioned to the center
-                        backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)", // Green background
-                    }).showToast();
-                    // Reload personnel and departments tables
-                    refreshPersonnelTable();
-                    populateDepartmentsTable();
-                } else {
-                    // Handle error
-                    console.error("Error updating department details:", response.message);
-                }
-            },
-            error: function(xhr, status, error) {
-                // Handle error
-                console.error("Error updating department details:", error);
-            }
-        });
-    };
+   
+    
 
 
 
@@ -1452,6 +1248,51 @@ $(document).ready(function () {
         $('#addLocationModal').modal('hide');
         $('#addLocationName').val('');
     });
+
+    // Function to handle click event for "Edit Location" button
+    $(document).on("click", ".editLocationButton", function() {
+        // Get the original location name and ID from the data attributes of the button
+        var ogLocationName = $(this).closest("tr").find("td:first").text();
+        var ogLocationId = $(this).closest("tr").data("location-id");
+        console.log('ogLocationName: ' + ogLocationName + ' ogLocationId: ' + ogLocationId);
+        console.log('type of ogLocationName: ' + typeof(ogLocationName) + ' type of ogLocationId: ' + typeof(ogLocationId));
+        //results logged: 'type of ogLocationName: string type of ogLocationId: number'
+
+
+        // Set the original location name and ID as the values of the hidden inputs in the edit location modal
+        $("#ogLocationName").val(ogLocationName);
+        $("#ogLocationID").val(ogLocationId);
+        $("#editLocationName").val(ogLocationName);
+
+        // Show the edit location modal
+        $("#editLocationModal").modal("show");
+    });
+
+    $("#editLocationForm").submit(function(event) {
+        event.preventDefault();
+    
+        var originalLocationID = $("#ogLocationID").val();
+        var originalLocationName = $("#ogLocationName").val();
+        var updatedLocationName = $("#editLocationName").val();
+    
+        updateLocation(originalLocationID, originalLocationName, updatedLocationName, function() {
+            // Location Details Updated!
+            Toastify({
+                text: "Location Details Updated!",
+                duration: 3000,
+                gravity: "top",
+                position: "center",
+                backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+            }).showToast();
+    
+            // Hide the edit location modal
+            $("#editLocationModal").modal("hide");
+    
+            // Refresh the locations table
+            populateLocationsTable();
+        });
+    });
+
 
     // Attach event handler to a static parent element
     $("#locationsTableBody").on("click", ".deleteLocationBtn", function() {
