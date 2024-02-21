@@ -342,10 +342,12 @@ $(document).ready(function () {
 
 
     $("#searchInp").on("input", function () {
+        
         var query = $(this).val().toLowerCase().trim(); // Get the search query and convert to lowercase
 
         // Check which tab is currently active
         if ($("#departmentsBtn").hasClass("active")) {
+            
             var query = $(this).val().toLowerCase().trim(); // Get the search query and convert to lowercase
             var selectedLocationId = $("#departmentLocationFilterSelect").val();
 
@@ -398,8 +400,20 @@ $(document).ready(function () {
                 } else {
                     row.hide(); // Hide the row if it does not match the search query or the current filters
                 }
+                
             });
-        }
+            
+        };
+
+        if (($("#personnelBtn").hasClass("active") && $("#personnelTableBody tr:visible").length === 0) || ($("#departmentsBtn").hasClass("active") && $("#departmentsTableBody tr:visible").length === 0) || ($("#locationsBtn").hasClass("active") && $("#locationsTableBody tr:visible").length === 0) ) {
+            Toastify({
+                text: "No Matching Results",
+                duration: 3000,
+                gravity: "center",
+                position: "center",
+                backgroundColor: "red",
+            }).showToast();
+        };
         
     });
 
