@@ -440,9 +440,9 @@
     </div>
 
     <!--Filter Personnel Modal-->
-    <div class="modal fade" id="filterModal" tabindex="-1" role="dialog" aria-labelledby="filterModalLabel" aria-hidden="true">
-      <div class="modal-dialog" role="document">
-          <div class="modal-content">
+    <div id="filterModal" class="modal fade" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="false" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-sm modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow"> 
               <div class="modal-header bg-primary bg-gradient text-white">
                   <h5 class="modal-title" id="filterModalLabel">Filter Options</h5>
                   <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -459,28 +459,6 @@
                       <label for="locationFilterSelect" class="form-label">Filter by Location</label>
                       <select class="form-select" id="locationFilterSelect">
                           <option selected disabled>Filter by location</option>
-                          <!-- Locations will be dynamically populated here -->
-                      </select>
-                  </div>
-              </div>
-          </div>
-      </div>
-    </div>
-
-
-    <!--Filter Departments Modal-->
-    <div class="modal fade" id="filterDepartmentsModal" tabindex="-1" role="dialog" aria-labelledby="filterModalLabel" aria-hidden="true">
-      <div class="modal-dialog" role="document">
-          <div class="modal-content">
-              <div class="modal-header bg-primary bg-gradient text-white">
-                  <h5 class="modal-title" id="filterDepartmentsModalLabel">Filter by Location</h5>
-                  <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body">
-                  <div class="mb-3">
-                      <label for="departmentLocationFilterSelect" class="form-label">Pick a location</label>
-                      <select class="form-select" id="departmentLocationFilterSelect">
-                          <option selected disabled>Filter by Location</option>
                           <!-- Locations will be dynamically populated here -->
                       </select>
                   </div>

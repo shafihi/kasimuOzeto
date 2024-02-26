@@ -336,7 +336,19 @@ $(document).ready(function () {
 
     // SEARCH & FILTER BUTTON
 
+    $("#departmentsBtn").click(function () {
+  
+        $("#filterBtn").attr("disabled", true);
+        // Call function to refresh department table
+        
+    });
 
+    $("locationsBtn").click(function () {
+  
+        $("#filterBtn").attr("disabled", true);
+        // Call function to refresh department table
+        
+    });
 
 
 
@@ -419,29 +431,6 @@ $(document).ready(function () {
 
     // Event listener for filter button
     $("#filterBtn").click(function () {
-        // Check which tab is currently active
-        if ($("#departmentsBtn").hasClass("active")){
-            // Open filter modal
-            $('#filterDepartmentsModal').modal('show');
-
-            // Event listener for location filter change in the departments filter modal
-            $("#departmentLocationFilterSelect").change(function() {
-                var selectedLocationId = $(this).val();
-                console.log('selectedLocationId: ' + selectedLocationId);
-                console.log('selectedLocationId type: ' + typeof selectedLocationId);
-                filterDepartmentsByLocation(selectedLocationId);
-            });
-
-
-        } else if ($("#locationsBtn").hasClass("active")) {
-            Toastify({
-                text: "No Location filter options!",
-                duration: 3000,
-                gravity: "top",
-                position: "center",
-                backgroundColor: "red",
-            }).showToast();
-        } else {
             // Open filter modal
             $('#filterModal').modal('show');
 
@@ -456,7 +445,6 @@ $(document).ready(function () {
                 console.log('locationFilter: '+ locationFilter);
                 filterByLocation(locationFilter);
             });
-        };   
     });
 
     function refreshFilterOptions() {
@@ -617,26 +605,6 @@ $(document).ready(function () {
             },
             error: function(xhr, status, error) {
                 console.error("Error fetching locations:", error);
-            }
-        });
-    };
-
-    function filterDepartmentsByLocation(selectedLocationId) {
-        var searchInput = $("#searchInp").val().toLowerCase().trim();
-    
-        // Hide all departments initially
-        $("#departmentsTableBody tr").hide();
-    
-        // Show departments with the selected location and match the search input
-        $("#departmentsTableBody tr").each(function() {
-            var departmentRow = $(this);
-            var locationId = departmentRow.data("location-id");
-            var departmentName = departmentRow.find("td:first-child").text().toLowerCase();
-    
-            if (selectedLocationId === "all" || selectedLocationId === locationId.toString()) {
-                if (departmentName.includes(searchInput)) {
-                    departmentRow.show();
-                }
             }
         });
     };
