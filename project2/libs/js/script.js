@@ -862,7 +862,6 @@ $(document).ready(function () {
 
 
     function populateDepartmentsTable() {
-    
         // Set placeholder for search input
         $("#searchInp").attr("placeholder", "search");
         $("#searchInp").val("");
@@ -875,8 +874,9 @@ $(document).ready(function () {
                 console.log("Departments:", response.data); // Log departments
                 if (response.status.code === "200") {
                     // Clear existing table rows
-                    $("#departmentsTableBody").empty();
-                    
+                    var table = $("#departmentsTableBody");
+                    table.empty();
+    
                     // Sort departments alphabetically by name
                     var departments = response.data.sort((a, b) => a.name.localeCompare(b.name));
     
@@ -894,6 +894,8 @@ $(document).ready(function () {
                                 });
                                 console.log("Locations Map:", locationsMap); // Log locations map
     
+                                var rowsHTML = ""; // Variable to store HTML for all rows
+    
                                 departments.forEach(function(department) {
                                     var departmentID = department.id;
                                     var departmentName = department.name;
@@ -901,25 +903,25 @@ $(document).ready(function () {
                                     var iconHTML = '<i class="fa-solid fa-user-group" style="color: #056dbd;"></i>'; // Font Awesome icon for personnel count
                                 
                                     // Creating edit and delete buttons
-                                    var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end editDepartmentButton text-end")
-                                                        .html('<i class="fa-solid fa-pencil fa-fw"></i>');
+                                    var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editDepartmentButton text-end"><i class="fa-solid fa-pencil fa-fw"></i></button>';
+                                    var deleteButtonHTML = '<button class="btn btn-primary btn-sm deleteDepartmentBtn text-end" data-id="' + departmentID + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
                                 
-                                    var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deleteDepartmentBtn text-end")
-                                                        .html('<i class="fa-solid fa-trash fa-fw"></i>');
-                                
-                                    // Creating a row for the department
-                                    var row = $("<tr>").attr("data-department-id", departmentID).attr("data-location-id", department.locationID);
-                                    row.append($("<td>").text(departmentName));
-                                    row.append($("<td>").text(locationName));
-                                
-                                    // Appending buttons to the row
-                                    row.append($("<td>").addClass("text-end").append(editButton).append(deleteButton));
-                                
-                                    // Appending the row to the departments table
-                                    $("#departmentsTableBody").append(row);
-                                
-                                    
+                                    // Creating a row HTML for the department
+                                    var rowHTML = "<tr data-department-id='" + departmentID + "' data-location-id='" + department.locationID + "'>";
+                                    rowHTML += "<td>" + departmentName + "</td>";
+                                    rowHTML += "<td>" + locationName + "</td>";
+                                    rowHTML += "<td class='text-end'>" + editButtonHTML + deleteButtonHTML + "</td>";
+                                    rowHTML += "</tr>";
+    
+                                    rowsHTML += rowHTML; // Append row HTML to rowsHTML
                                 });
+    
+                                // Append all rows HTML to the table
+                                if (rowsHTML !== "") {
+                                    table.append(rowsHTML);
+                                } else {
+                                    table.append('<tr><td colspan="3">No departments available</td></tr>');
+                                }
                             } else {
                                 console.error("Failed to fetch locations:", locationsResponse.status.description);
                             }
@@ -928,8 +930,6 @@ $(document).ready(function () {
                             console.error("Error fetching locations:", error);
                         }
                     });
-                    
-                    
                 } else {
                     console.error("Failed to fetch departments:", response.status.description);
                 }
@@ -938,7 +938,8 @@ $(document).ready(function () {
                 console.error("Error fetching departments:", error);
             }
         });
-    };
+    }
+    
     
 
     // Function to populate location options dynamically
