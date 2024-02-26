@@ -1,9 +1,6 @@
 $(document).ready(function () {
     
-    $(window).on('load', function() {
-        // Hide the preloader
-        $('#main-pre-load').addClass('fadeOut');
-    });
+    
 
 
 
@@ -23,9 +20,7 @@ $(document).ready(function () {
 
     // Function to refresh personnel table
     function refreshPersonnelTable() {
-        // Show preloader animation
-        $('#main-pre-load').removeClass('fadeOut');
-
+    
         $.ajax({
             url: "libs/php/getAll.php",
             type: "GET",
@@ -35,27 +30,24 @@ $(document).ready(function () {
                 result.data.sort((a, b) => (a.lastName > b.lastName) ? 1 : ((b.lastName > a.lastName) ? -1 : 0));
                 populatePersonnelTable(result.data);
 
-                // Hide preloader animation
-                $('#main-pre-load').addClass('fadeOut');
+              
 
             },
             error: function (jqXHR, textStatus, errorThrown) {
                 console.error("Error refreshing personnel table:", textStatus, errorThrown);
-                // Hide preloader animation in case of error
-                $('#main-pre-load').addClass('fadeOut');
+            
             }
         });
     };
 
-    $('#main-pre-load').removeClass('fadeOut');
+
 
     // Function to populate personnel table
     function populatePersonnelTable(data) {
-        $("#searchInp").attr("placeholder", "Search by personnel");
+        $("#searchInp").attr("placeholder", "search");
         $("#searchInp").val("");
         var table = $("#personnelTableBody");
         table.empty();
-
 
         if (data.length > 0) {
             data.forEach(function (person) {
@@ -64,51 +56,38 @@ $(document).ready(function () {
                     .then(function(result) {
                         var id = result.id; // Retrieve the ID from the response
 
-                        // Create table row
-                        var row = $("<tr>");
-                        row.append($("<td>").text(person.lastName + ", " + person.firstName));
-                        row.append($("<td>").text(person.department));
-                        row.append($("<td>").text(person.location)); 
-                        row.append($("<td>").text(person.email));
+                        // Create table row HTML
+                        var rowHTML = "<tr>";
+                        rowHTML += "<td>" + person.lastName + ", " + person.firstName + "</td>";
+                        rowHTML += "<td>" + person.department + "</td>";
+                        rowHTML += "<td>" + person.location + "</td>";
+                        rowHTML += "<td>" + person.email + "</td>";
                         
-                        var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end")
-                            .attr({
-                                "type": "button",
-                                "data-bs-toggle": "modal",
-                                "data-bs-target": "#editPersonnelModal",
-                                "data-firstname": person.firstName,
-                                "data-lastname": person.lastName,
-                                "data-email": person.email
-                            })
-                            .html('<i class="fa-solid fa-pencil fa-fw"></i>');
+                        var editButtonHTML = '<button class="btn btn-primary btn-sm text-end" type="button" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-firstname="' + person.firstName + '" data-lastname="' + person.lastName + '" data-email="' + person.email + '"><i class="fa-solid fa-pencil fa-fw"></i></button>';
                         
-                        var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deletePersonnelBtn text-end")
-                            .html('<i class="fa-solid fa-trash fa-fw"></i>');
+                        var deleteButtonHTML = '<button class="btn btn-primary btn-sm deletePersonnelBtn text-end" data-id="' + id + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
                         
-                        // Fetch ID for the current person
-                        getIDByEmail(person.firstName, person.lastName, person.email)
-                            .then(function(result) {
-                                var id = result.id; // Retrieve the ID from the response
-                                deleteButton.attr("data-id", id); // Set the data-id attribute for the delete button
-                                deleteButton.on("click", function() {
-                                    handleDelete(id, person.firstName, person.lastName, person.email);
-                                });
-                            })
-                            .catch(function(error) {
-                                console.error("Error fetching ID for personnel:", error);
-                            });
+                        rowHTML += "<td class='text-end'>" + editButtonHTML + deleteButtonHTML + "</td>";
+                        rowHTML += "</tr>";
 
-                        row.append($("<td>").addClass('text-end').append(editButton, deleteButton));
-                        table.append(row);
+                        // Append the row to the table
+                        table.append(rowHTML);
+
+                        // Attach click event listener to the delete button
+                        $(".deletePersonnelBtn[data-id='" + id + "']").on("click", function() {
+                            handleDelete(id, person.firstName, person.lastName, person.email);
+                        });
                     })
                     .catch(function(error) {
                         console.error("Error fetching ID for personnel:", error);
                     });
             });
         } else {
-            table.append('<tr><td colspan="3">No personnel data available</td></tr>');
+            table.append('<tr><td colspan="4">No personnel data available</td></tr>');
         }
     };
+
+
 
     // Refresh personnel table on page load
     refreshPersonnelTable();
@@ -883,11 +862,9 @@ $(document).ready(function () {
 
 
     function populateDepartmentsTable() {
-        // Show preloader animation
-        $('#main-pre-load').removeClass('fadeOut');
-
+    
         // Set placeholder for search input
-        $("#searchInp").attr("placeholder", "Search by department");
+        $("#searchInp").attr("placeholder", "search");
         $("#searchInp").val("");
     
         $.ajax({
@@ -956,8 +933,6 @@ $(document).ready(function () {
                 } else {
                     console.error("Failed to fetch departments:", response.status.description);
                 }
-                // Hide preloader animation
-                $('#main-pre-load').addClass('fadeOut');
             },
             error: function(xhr, status, error) {
                 console.error("Error fetching departments:", error);
@@ -1160,11 +1135,8 @@ $(document).ready(function () {
     });
 
     function populateLocationsTable() {
-        // Show preloader animation
-        $('#main-pre-load').removeClass('fadeOut');
-    
         // Set placeholder for search input
-        $("#searchInp").attr("placeholder", "Search by location");
+        $("#searchInp").attr("placeholder", "search");
         $("#searchInp").val("");
     
         $.ajax({
@@ -1175,10 +1147,13 @@ $(document).ready(function () {
                 console.log("Locations:", response.data); // Log locations
                 if (response.status.code === 200) {
                     // Clear existing table rows
-                    $("#locationsTableBody").empty();
+                    var table = $("#locationsTableBody");
+                    table.empty();
     
                     // Sort locations alphabetically by name
                     var locations = response.data.sort((a, b) => a.name.localeCompare(b.name));
+    
+                    var rowsHTML = ""; // Variable to store HTML for all rows
     
                     locations.forEach(function(location) {
                         var locationID = location.id;
@@ -1186,36 +1161,38 @@ $(document).ready(function () {
                         console.log('locationID: ' + locationID + ' locationName: '+ locationName);
                         console.log('type of locationID: ' + typeof(locationID) + ' type of locationName: '+ typeof(locationName));
                         //results logged: type of locationID: string type of locationName: string
-
+    
                         // Creating edit and delete buttons
-                        var editButton = $("<button>").addClass("btn btn-primary btn-sm text-end editLocationButton text-end")
-                                            .html('<i class="fa-solid fa-pencil fa-fw"></i>');
+                        var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editLocationButton text-end"><i class="fa-solid fa-pencil fa-fw"></i></button>';
+                        var deleteButtonHTML = '<button class="btn btn-primary btn-sm deleteLocationBtn text-end" data-id="' + locationID + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
     
-                        var deleteButton = $("<button>").addClass("btn btn-primary btn-sm deleteLocationBtn text-end")
-                                            .html('<i class="fa-solid fa-trash fa-fw"></i>');
+                        // Creating a row HTML for the location
+                        var rowHTML = "<tr data-location-id='" + locationID + "'>";
+                        rowHTML += "<td>" + locationName + "</td>";
+                        rowHTML += "<td class='text-end'>" + editButtonHTML + deleteButtonHTML + "</td>";
+                        rowHTML += "</tr>";
     
-                        // Creating a row for the location
-                        var row = $("<tr>").attr("data-location-id", locationID);
-                        row.append($("<td>").text(locationName));
-    
-                        // Appending buttons to the row
-                        row.append($("<td>").addClass("text-end").append(editButton).append(deleteButton));
-    
-                        // Appending the row to the locations table
-                        $("#locationsTableBody").append(row);
+                        rowsHTML += rowHTML; // Append row HTML to rowsHTML
                     });
+    
+                    // Append all rows HTML to the table
+                    if (rowsHTML !== "") {
+                        table.append(rowsHTML);
+                    } else {
+                        table.append('<tr><td colspan="2">No locations available</td></tr>');
+                    }
                 } else {
                     console.error("Failed to fetch locations:", response.status.description);
                 }
     
-                // Hide preloader animation
-                $('#main-pre-load').addClass('fadeOut');
             },
             error: function(xhr, status, error) {
                 console.error("Error fetching locations:", error);
             }
         });
-    };
+    }
+    
+
 
     function updateLocation(originalLocationID, originalLocationName, updatedLocationName, callback) {
         $.ajax({
