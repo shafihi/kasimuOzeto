@@ -82,11 +82,24 @@ $(document).ready(function () {
                             var personnelID = $(this).closest("tr").data("id");
                             handleDelete(personnelID);
                         });
-    
+
                         // Attach click event listener to the edit buttons
                         $(".editPersonnelBtn").on("click", function() {
-                            var personnelID = $(this).closest("tr").data("id");
-                            
+                            var button = $(this);
+                            var personnelID = button.closest("tr").data("id");
+
+                            // Store the personnel ID in a data attribute of the modal for later use
+                            $("#editPersonnelModal").data("personnel-id", personnelID);
+
+                            // Show the edit modal
+                            $('#editPersonnelModal').modal('show');
+                        });
+
+                        // Event listener for showing edit personnel modal
+                        $("#editPersonnelModal").on("show.bs.modal", function(e) {
+                            // Retrieve the stored personnel ID
+                            var personnelID = $(this).data("personnel-id");
+
                             // Retrieve the employee's information based on ID
                             $.ajax({
                                 url: "libs/php/getPersonnelByID.php",
@@ -102,7 +115,7 @@ $(document).ready(function () {
                                         $("#editPersonnelLastName").val(personnel.lastName);
                                         $("#editPersonnelJobTitle").val(personnel.jobTitle);
                                         $("#editPersonnelEmailAddress").val(personnel.email);
-                                        
+
                                         // Make an AJAX call to fetch all departments
                                         $.ajax({
                                             url: "libs/php/getAllDepartments.php",
@@ -116,7 +129,7 @@ $(document).ready(function () {
                                                 departments.forEach(function(department) {
                                                     departmentDropdown.append($("<option>", { value: department.id, text: department.name }));
                                                 });
-                                                
+
                                                 // Set the selected department in the dropdown menu to be the current department
                                                 departmentDropdown.val(personnel.departmentID);
                                             },
@@ -132,11 +145,10 @@ $(document).ready(function () {
                                     console.error("Error retrieving personnel data:", textStatus, errorThrown);
                                 }
                             });
-                            
-                            // Show the edit modal
-                            $('#editPersonnelModal').modal('show');
                         });
-                        
+
+
+
                     } else {
                         table.append('<tr><td colspan="5" class="align-middle">No personnel data available</td></tr>');
                     }
@@ -162,66 +174,7 @@ $(document).ready(function () {
     refreshPersonnelTable();
 
 
-    // Event listener for showing edit personnel modal
-    $("#editPersonnelModal").on("show.bs.modal", function (e) {
-        var firstName = $(e.relatedTarget).data("firstname");
-        var lastName = $(e.relatedTarget).data("lastname");
-        var email = $(e.relatedTarget).data("email");
 
-        // Retrieve the employee's ID using the email, first name, and last name
-        getIDByEmail(firstName, lastName, email)
-            .then(function(result) {
-                var id = result.id; // Retrieve the ID from the response
-                console.log("Employee ID:", id); // Log the retrieved ID to the console
-
-                // Use the retrieved ID to fetch personnel details
-                $.ajax({
-                    url: "libs/php/getPersonnelByID.php",
-                    type: "GET",
-                    dataType: "json",
-                    data: { id: id },
-                    success: function (result) {
-                        var personnel = result.data.personnel[0];
-                        if (personnel) {
-                            // Populate the modal fields with the retrieved employee data
-                            $("#editPersonnelEmployeeID").val(personnel.id);
-                            $("#editPersonnelFirstName").val(personnel.firstName);
-                            $("#editPersonnelLastName").val(personnel.lastName);
-                            $("#editPersonnelJobTitle").val(personnel.jobTitle);
-                            $("#editPersonnelEmailAddress").val(personnel.email);
-                            // Populate the department dropdown
-                            $("#editPersonnelDepartment").empty();
-                            $.each(result.data.department, function () {
-                                $("#editPersonnelDepartment").append($("<option>", { value: this.id, text: this.name }));
-                            });
-                            $("#editPersonnelDepartment").val(personnel.departmentID);
-                            
-                            // Set original values for comparison
-                            $("#editPersonnelFirstName").data("original", personnel.firstName);
-                            $("#editPersonnelLastName").data("original", personnel.lastName);
-                            $("#editPersonnelJobTitle").data("original", personnel.jobTitle);
-                            $("#editPersonnelEmailAddress").data("original", personnel.email);
-                            $("#editPersonnelDepartment").data("original", personnel.departmentID);
-                            
-                            // Listen for changes to input fields
-                            $("#editPersonnelFirstName, #editPersonnelLastName, #editPersonnelJobTitle, #editPersonnelEmailAddress, #editPersonnelDepartment").on("input", function() {
-                                $(this).data("changed", true);
-                            });
-                        } else {
-                            $("#editPersonnelModal .modal-title").text("Error: Personnel data not found");
-                        }
-                    },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        console.error("Error retrieving personnel data:", textStatus, errorThrown);
-                        $("#editPersonnelModal .modal-title").text("Error retrieving data");
-                    }
-                });
-            })
-            .catch(function(error) {
-                console.error("Error retrieving employee ID:", error);
-                $("#editPersonnelModal .modal-title").text("Error retrieving data");
-            });
-    });
 
     // Event listener for form submission
     $("#editPersonnelForm").on("submit", function (e) {
