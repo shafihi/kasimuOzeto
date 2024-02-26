@@ -50,28 +50,27 @@ $(document).ready(function () {
         table.empty();
 
         if (data.length > 0) {
-            data.forEach(function (person) {
+            data.forEach(function(person) {
                 // Fetch ID for the current person
                 getIDByEmail(person.firstName, person.lastName, person.email)
                     .then(function(result) {
                         var id = result.id; // Retrieve the ID from the response
 
                         // Create table row HTML
-                        var rowHTML = "<tr>";
-                        rowHTML += "<td>" + person.lastName + ", " + person.firstName + "</td>";
-                        rowHTML += "<td>" + person.department + "</td>";
-                        rowHTML += "<td>" + person.location + "</td>";
-                        rowHTML += "<td>" + person.email + "</td>";
-                        
+                        var row = $("<tr>");
+                        row.append($("<td>").text(person.lastName + ", " + person.firstName).addClass("align-middle"));
+                        row.append($("<td>").text(person.department).addClass("align-middle"));
+                        row.append($("<td>").text(person.location).addClass("align-middle"));
+                        row.append($("<td>").text(person.email).addClass("align-middle"));
+
                         var editButtonHTML = '<button class="btn btn-primary btn-sm text-end" type="button" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-firstname="' + person.firstName + '" data-lastname="' + person.lastName + '" data-email="' + person.email + '"><i class="fa-solid fa-pencil fa-fw"></i></button>';
-                        
+
                         var deleteButtonHTML = '<button class="btn btn-primary btn-sm deletePersonnelBtn text-end" data-id="' + id + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
-                        
-                        rowHTML += "<td class='text-end'>" + editButtonHTML + deleteButtonHTML + "</td>";
-                        rowHTML += "</tr>";
+
+                        row.append($("<td>").addClass('text-end align-middle').append(editButtonHTML, deleteButtonHTML));
 
                         // Append the row to the table
-                        table.append(rowHTML);
+                        table.append(row);
 
                         // Attach click event listener to the delete button
                         $(".deletePersonnelBtn[data-id='" + id + "']").on("click", function() {
@@ -83,9 +82,10 @@ $(document).ready(function () {
                     });
             });
         } else {
-            table.append('<tr><td colspan="4">No personnel data available</td></tr>');
+            table.append('<tr><td colspan="5" class="align-middle">No personnel data available</td></tr>');
         }
     };
+
 
 
 
@@ -900,17 +900,16 @@ $(document).ready(function () {
                                     var departmentID = department.id;
                                     var departmentName = department.name;
                                     var locationName = locationsMap[department.locationID];
-                                    var iconHTML = '<i class="fa-solid fa-user-group" style="color: #056dbd;"></i>'; // Font Awesome icon for personnel count
-                                
+    
                                     // Creating edit and delete buttons
                                     var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editDepartmentButton text-end"><i class="fa-solid fa-pencil fa-fw"></i></button>';
                                     var deleteButtonHTML = '<button class="btn btn-primary btn-sm deleteDepartmentBtn text-end" data-id="' + departmentID + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
-                                
+    
                                     // Creating a row HTML for the department
                                     var rowHTML = "<tr data-department-id='" + departmentID + "' data-location-id='" + department.locationID + "'>";
-                                    rowHTML += "<td>" + departmentName + "</td>";
-                                    rowHTML += "<td>" + locationName + "</td>";
-                                    rowHTML += "<td class='text-end'>" + editButtonHTML + deleteButtonHTML + "</td>";
+                                    rowHTML += "<td class='align-middle'>" + departmentName + "</td>";
+                                    rowHTML += "<td class='align-middle'>" + locationName + "</td>";
+                                    rowHTML += "<td class='text-end align-middle'>" + editButtonHTML + deleteButtonHTML + "</td>";
                                     rowHTML += "</tr>";
     
                                     rowsHTML += rowHTML; // Append row HTML to rowsHTML
@@ -920,7 +919,7 @@ $(document).ready(function () {
                                 if (rowsHTML !== "") {
                                     table.append(rowsHTML);
                                 } else {
-                                    table.append('<tr><td colspan="3">No departments available</td></tr>');
+                                    table.append('<tr><td colspan="3" class="align-middle">No departments available</td></tr>');
                                 }
                             } else {
                                 console.error("Failed to fetch locations:", locationsResponse.status.description);
@@ -939,7 +938,6 @@ $(document).ready(function () {
             }
         });
     }
-    
     
 
     // Function to populate location options dynamically
@@ -1169,8 +1167,8 @@ $(document).ready(function () {
     
                         // Creating a row HTML for the location
                         var rowHTML = "<tr data-location-id='" + locationID + "'>";
-                        rowHTML += "<td>" + locationName + "</td>";
-                        rowHTML += "<td class='text-end'>" + editButtonHTML + deleteButtonHTML + "</td>";
+                        rowHTML += "<td class='align-middle'>" + locationName + "</td>";
+                        rowHTML += "<td class='text-end align-middle'>" + editButtonHTML + deleteButtonHTML + "</td>";
                         rowHTML += "</tr>";
     
                         rowsHTML += rowHTML; // Append row HTML to rowsHTML
@@ -1180,7 +1178,7 @@ $(document).ready(function () {
                     if (rowsHTML !== "") {
                         table.append(rowsHTML);
                     } else {
-                        table.append('<tr><td colspan="2">No locations available</td></tr>');
+                        table.append('<tr><td colspan="2" class="align-middle">No locations available</td></tr>');
                     }
                 } else {
                     console.error("Failed to fetch locations:", response.status.description);
@@ -1192,6 +1190,7 @@ $(document).ready(function () {
             }
         });
     }
+    
     
 
 
