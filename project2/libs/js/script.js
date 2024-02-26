@@ -50,41 +50,64 @@ $(document).ready(function () {
         table.empty();
 
         if (data.length > 0) {
+            // Variable to store HTML for all rows
+            var rowsHTML = [];
+
+            // Array to store promises returned by getIDByEmail
+            var promises = [];
+
             data.forEach(function(person) {
                 // Fetch ID for the current person
-                getIDByEmail(person.firstName, person.lastName, person.email)
+                var promise = getIDByEmail(person.firstName, person.lastName, person.email)
                     .then(function(result) {
                         var id = result.id; // Retrieve the ID from the response
 
                         // Create table row HTML
-                        var row = $("<tr>");
-                        row.append($("<td>").text(person.lastName + ", " + person.firstName).addClass("align-middle"));
-                        row.append($("<td>").text(person.department).addClass("align-middle"));
-                        row.append($("<td>").text(person.location).addClass("align-middle"));
-                        row.append($("<td>").text(person.email).addClass("align-middle"));
-
                         var editButtonHTML = '<button class="btn btn-primary btn-sm text-end" type="button" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-firstname="' + person.firstName + '" data-lastname="' + person.lastName + '" data-email="' + person.email + '"><i class="fa-solid fa-pencil fa-fw"></i></button>';
 
                         var deleteButtonHTML = '<button class="btn btn-primary btn-sm deletePersonnelBtn text-end" data-id="' + id + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
 
-                        row.append($("<td>").addClass('text-end align-middle').append(editButtonHTML, deleteButtonHTML));
+                        var rowHTML = "<tr>";
+                        rowHTML += "<td class='align-middle'>" + person.lastName + ", " + person.firstName + "</td>";
+                        rowHTML += "<td class='align-middle'>" + person.department + "</td>";
+                        rowHTML += "<td class='align-middle'>" + person.location + "</td>";
+                        rowHTML += "<td class='align-middle'>" + person.email + "</td>";
+                        rowHTML += "<td class='text-end align-middle'>" + editButtonHTML + deleteButtonHTML + "</td>";
+                        rowHTML += "</tr>";
 
-                        // Append the row to the table
-                        table.append(row);
-
-                        // Attach click event listener to the delete button
-                        $(".deletePersonnelBtn[data-id='" + id + "']").on("click", function() {
-                            handleDelete(id, person.firstName, person.lastName, person.email);
-                        });
+                        rowsHTML.push(rowHTML); // Append row HTML to rowsHTML
                     })
                     .catch(function(error) {
                         console.error("Error fetching ID for personnel:", error);
                     });
+
+                promises.push(promise);
             });
+
+            // Wait for all promises to resolve
+            Promise.all(promises)
+                .then(function() {
+                    // Append all rows HTML to the table
+                    if (rowsHTML.length > 0) {
+                        table.append(rowsHTML.join(''));
+
+                        // Attach click event listener to the delete buttons
+                        $(".deletePersonnelBtn").on("click", function() {
+                            var personnelID = $(this).data("id");
+                            var clickedPerson = data.find(function(person) {
+                                return person.id === personnelID;
+                            });
+                            handleDelete(personnelID, clickedPerson.firstName, clickedPerson.lastName, clickedPerson.email);
+                        });
+                    } else {
+                        table.append('<tr><td colspan="5" class="align-middle">No personnel data available</td></tr>');
+                    }
+                });
         } else {
             table.append('<tr><td colspan="5" class="align-middle">No personnel data available</td></tr>');
         }
     };
+
 
 
 
