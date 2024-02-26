@@ -336,22 +336,22 @@ $(document).ready(function () {
 
     // SEARCH & FILTER BUTTON
 
+    $("#personnelBtn").click(function () {
+        $("#filterBtn").attr("disabled", false);
+        // Call function to refresh department table
+    });
+
     $("#departmentsBtn").click(function () {
-  
         $("#filterBtn").attr("disabled", true);
         // Call function to refresh department table
-        
     });
 
-    $("locationsBtn").click(function () {
-  
+    $("#locationsBtn").click(function () {
         $("#filterBtn").attr("disabled", true);
         // Call function to refresh department table
-        
     });
 
-
-
+    
 
     $("#searchInp").on("input", function () {
         
