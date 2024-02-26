@@ -934,7 +934,6 @@ $(document).ready(function () {
                                     var row = $("<tr>").attr("data-department-id", departmentID).attr("data-location-id", department.locationID);
                                     row.append($("<td>").text(departmentName));
                                     row.append($("<td>").text(locationName));
-                                    row.append($("<td>").html(iconHTML));
                                 
                                     // Appending buttons to the row
                                     row.append($("<td>").addClass("text-end").append(editButton).append(deleteButton));
@@ -942,8 +941,7 @@ $(document).ready(function () {
                                     // Appending the row to the departments table
                                     $("#departmentsTableBody").append(row);
                                 
-                                    // Call the function to get personnel count
-                                    getPersonnelCount(departmentID, departmentName, locationName, iconHTML);
+                                    
                                 });
                             } else {
                                 console.error("Failed to fetch locations:", locationsResponse.status.description);
@@ -967,28 +965,6 @@ $(document).ready(function () {
         });
     };
     
-    function getPersonnelCount(departmentID, departmentName, locationName, iconHTML) {
-        $.ajax({
-            url: "libs/php/SearchAll.php",
-            type: "GET",
-            data: { txt: departmentName },
-            dataType: "json",
-            success: function(response) {
-                if (response.status.code === "200") {
-                    var personnelCount = response.data.found.length;
-                    var departmentRow = $("#departmentsTableBody").find('td:contains("' + departmentName + '")').closest('tr');
-                    if (departmentRow.length > 0) {
-                        departmentRow.find('td:eq(2)').html(personnelCount + iconHTML);
-                    }
-                } else {
-                    console.error("Failed to fetch personnel count:", response.status.description);
-                }
-            },
-            error: function(xhr, status, error) {
-                console.error("Error fetching personnel count:", error);
-            }
-        });
-    };
 
     // Function to populate location options dynamically
     function populateLocationOptions(selectElement, selectedLocation) {
@@ -1207,7 +1183,6 @@ $(document).ready(function () {
                     locations.forEach(function(location) {
                         var locationID = location.id;
                         var locationName = location.name;
-                        var iconHTML = '<i class="fa-solid fa-map-location-dot" style="color: #056dbd;"></i>'; // Font Awesome icon for location
                         console.log('locationID: ' + locationID + ' locationName: '+ locationName);
                         console.log('type of locationID: ' + typeof(locationID) + ' type of locationName: '+ typeof(locationName));
                         //results logged: type of locationID: string type of locationName: string
@@ -1222,7 +1197,6 @@ $(document).ready(function () {
                         // Creating a row for the location
                         var row = $("<tr>").attr("data-location-id", locationID);
                         row.append($("<td>").text(locationName));
-                        row.append($("<td>").html(iconHTML));
     
                         // Appending buttons to the row
                         row.append($("<td>").addClass("text-end").append(editButton).append(deleteButton));
