@@ -433,21 +433,26 @@ $(document).ready(function () {
 
     // Event listener for filter button
     $("#filterBtn").click(function () {
-            // Open filter modal
-            $('#filterModal').modal('show');
+        // Open filter modal
+        $('#filterModal').modal('show');
 
-            $("#departmentFilterSelect").change(function () {
-                var departmentFilter = $(this).val().toLowerCase();
-                filterByDepartment(departmentFilter);
-            });
-        
-            // Event listener for location filter change
-            $("#locationFilterSelect").change(function () {
-                var locationFilter = $(this).find(":selected").text().toLowerCase(); // Get the text of the selected option
-                console.log('locationFilter: '+ locationFilter);
-                filterByLocation(locationFilter);
-            });
+        // Event listener for department filter change
+        $("#departmentFilterSelect").change(function () {
+            var departmentFilter = $(this).val().toLowerCase();
+            // Update location filter to default value
+            $("#locationFilterSelect").val("All Locations");
+            filterByDepartment(departmentFilter);
+        });
+
+        // Event listener for location filter change
+        $("#locationFilterSelect").change(function () {
+            var locationFilter = $(this).find(":selected").text().toLowerCase();
+            // Update department filter to default value
+            $("#departmentFilterSelect").val("all");
+            filterByLocation(locationFilter);
+        });
     });
+
 
     function refreshFilterOptions() {
         // Clear the selected values of filter selectors
