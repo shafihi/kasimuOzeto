@@ -42,71 +42,68 @@ $(document).ready(function () {
 
 
 
-    // Function to populate personnel table
-    function populatePersonnelTable(data) {
+    function populatePersonnelTable() {
         $("#searchInp").attr("placeholder", "search");
         $("#searchInp").val("");
         var table = $("#personnelTableBody");
         table.empty();
-
-        if (data.length > 0) {
-            // Variable to store HTML for all rows
-            var rowsHTML = [];
-
-            // Array to store promises returned by getIDByEmail
-            var promises = [];
-
-            data.forEach(function(person) {
-                // Fetch ID for the current person
-                var promise = getIDByEmail(person.firstName, person.lastName, person.email)
-                    .then(function(result) {
-                        var id = result.id; // Retrieve the ID from the response
-
-                        // Create table row HTML
-                        var editButtonHTML = '<button class="btn btn-primary btn-sm text-end" type="button" data-bs-toggle="modal" data-bs-target="#editPersonnelModal" data-firstname="' + person.firstName + '" data-lastname="' + person.lastName + '" data-email="' + person.email + '"><i class="fa-solid fa-pencil fa-fw"></i></button>';
-
-                        var deleteButtonHTML = '<button class="btn btn-primary btn-sm deletePersonnelBtn text-end" data-id="' + id + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
-
-                        var rowHTML = "<tr>";
-                        rowHTML += "<td class='align-middle'>" + person.lastName + ", " + person.firstName + "</td>";
-                        rowHTML += "<td class='align-middle'>" + person.department + "</td>";
-                        rowHTML += "<td class='align-middle'>" + person.location + "</td>";
-                        rowHTML += "<td class='align-middle'>" + person.email + "</td>";
-                        rowHTML += "<td class='text-end align-middle'>" + editButtonHTML + deleteButtonHTML + "</td>";
-                        rowHTML += "</tr>";
-
-                        rowsHTML.push(rowHTML); // Append row HTML to rowsHTML
-                    })
-                    .catch(function(error) {
-                        console.error("Error fetching ID for personnel:", error);
-                    });
-
-                promises.push(promise);
-            });
-
-            // Wait for all promises to resolve
-            Promise.all(promises)
-                .then(function() {
-                    // Append all rows HTML to the table
-                    if (rowsHTML.length > 0) {
+    
+        // AJAX request to fetch personnel data from getAll.php
+        $.ajax({
+            url: "libs/php/getAll.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === "200") {
+                    var personnelData = response.data;
+                    if (personnelData.length > 0) {
+                        // Variable to store HTML for all rows
+                        var rowsHTML = [];
+    
+                        // Iterate through the personnel data
+                        personnelData.forEach(function(person) {
+                            // Create table row HTML with only ID in data attribute
+                            var rowHTML = "<tr data-id='" + person.id + "'>";
+                            rowHTML += "<td class='align-middle'>" + person.lastName + ", " + person.firstName + "</td>";
+                            rowHTML += "<td class='align-middle'>" + person.department + "</td>";
+                            rowHTML += "<td class='align-middle'>" + person.location + "</td>";
+                            rowHTML += "<td class='align-middle'>" + person.email + "</td>";
+                            rowHTML += "<td class='text-end align-middle'><button class='btn btn-primary btn-sm text-end editPersonnelBtn'><i class='fa-solid fa-pencil fa-fw'></i></button><button class='btn btn-primary btn-sm deletePersonnelBtn'><i class='fa-solid fa-trash fa-fw'></i></button></td>";
+                            rowHTML += "</tr>";
+    
+                            rowsHTML.push(rowHTML); // Append row HTML to rowsHTML
+                        });
+    
+                        // Append all rows HTML to the table
                         table.append(rowsHTML.join(''));
-
+    
                         // Attach click event listener to the delete buttons
                         $(".deletePersonnelBtn").on("click", function() {
-                            var personnelID = $(this).data("id");
-                            var clickedPerson = data.find(function(person) {
-                                return person.id === personnelID;
-                            });
-                            handleDelete(personnelID, clickedPerson.firstName, clickedPerson.lastName, clickedPerson.email);
+                            var personnelID = $(this).closest("tr").data("id");
+                            handleDelete(personnelID);
+                        });
+    
+                        // Attach click event listener to the edit buttons
+                        $(".editPersonnelBtn").on("click", function() {
+                            // Show confirmation modal or perform edit action
+                            // For example: $('#editPersonnelModal').modal('show');
                         });
                     } else {
                         table.append('<tr><td colspan="5" class="align-middle">No personnel data available</td></tr>');
                     }
-                });
-        } else {
-            table.append('<tr><td colspan="5" class="align-middle">No personnel data available</td></tr>');
-        }
+                } else {
+                    console.error("Error fetching personnel data:", response.status.description);
+                    table.append('<tr><td colspan="5" class="align-middle">Error fetching personnel data</td></tr>');
+                }
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                console.error("Error fetching personnel data:", textStatus, errorThrown);
+                table.append('<tr><td colspan="5" class="align-middle">Error fetching personnel data</td></tr>');
+            }
+        });
     };
+    
+    
 
 
 
