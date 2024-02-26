@@ -85,9 +85,58 @@ $(document).ready(function () {
     
                         // Attach click event listener to the edit buttons
                         $(".editPersonnelBtn").on("click", function() {
-                            // Show confirmation modal or perform edit action
-                            // For example: $('#editPersonnelModal').modal('show');
+                            var personnelID = $(this).closest("tr").data("id");
+                            
+                            // Retrieve the employee's information based on ID
+                            $.ajax({
+                                url: "libs/php/getPersonnelByID.php",
+                                type: "GET",
+                                dataType: "json",
+                                data: { id: personnelID },
+                                success: function(result) {
+                                    var personnel = result.data.personnel[0];
+                                    if (personnel) {
+                                        // Populate the modal fields with the retrieved employee data
+                                        $("#editPersonnelEmployeeID").val(personnel.id);
+                                        $("#editPersonnelFirstName").val(personnel.firstName);
+                                        $("#editPersonnelLastName").val(personnel.lastName);
+                                        $("#editPersonnelJobTitle").val(personnel.jobTitle);
+                                        $("#editPersonnelEmailAddress").val(personnel.email);
+                                        
+                                        // Make an AJAX call to fetch all departments
+                                        $.ajax({
+                                            url: "libs/php/getAllDepartments.php",
+                                            type: "GET",
+                                            dataType: "json",
+                                            success: function(departmentResult) {
+                                                var departments = departmentResult.data;
+                                                // Populate the department dropdown
+                                                var departmentDropdown = $("#editPersonnelDepartment");
+                                                departmentDropdown.empty();
+                                                departments.forEach(function(department) {
+                                                    departmentDropdown.append($("<option>", { value: department.id, text: department.name }));
+                                                });
+                                                
+                                                // Set the selected department in the dropdown menu to be the current department
+                                                departmentDropdown.val(personnel.departmentID);
+                                            },
+                                            error: function(jqXHR, textStatus, errorThrown) {
+                                                console.error("Error fetching departments:", textStatus, errorThrown);
+                                            }
+                                        });
+                                    } else {
+                                        console.error("Error: Personnel data not found");
+                                    }
+                                },
+                                error: function(jqXHR, textStatus, errorThrown) {
+                                    console.error("Error retrieving personnel data:", textStatus, errorThrown);
+                                }
+                            });
+                            
+                            // Show the edit modal
+                            $('#editPersonnelModal').modal('show');
                         });
+                        
                     } else {
                         table.append('<tr><td colspan="5" class="align-middle">No personnel data available</td></tr>');
                     }
