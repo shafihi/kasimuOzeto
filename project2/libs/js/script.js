@@ -495,42 +495,42 @@ $(document).ready(function () {
     // Personnel Tab search & filter
 
     // Function to populate departments dropdown
-function populateDepartmentsDropdown() {
-    // Clear existing options
-    $("#departmentFilterSelect").empty();
+    function populateDepartmentsDropdown() {
+        // Clear existing options
+        $("#departmentFilterSelect").empty();
 
-    // Add initial option for all departments
-    $("#departmentFilterSelect").append($('<option>', {
-        value: "all",
-        text: "All Departments"
-    }));
+        // Add initial option for all departments
+        $("#departmentFilterSelect").append($('<option>', {
+            value: "all",
+            text: "All Departments"
+        }));
 
-    // Fetch departments data
-    $.ajax({
-        url: "libs/php/getAllDepartments.php",
-        type: "GET",
-        dataType: "json",
-        success: function(response) {
-            if (response.status.code === "200") {
-                // Sort departments alphabetically by name
-                response.data.sort((a, b) => a.name.localeCompare(b.name));
+        // Fetch departments data
+        $.ajax({
+            url: "libs/php/getAllDepartments.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === "200") {
+                    // Sort departments alphabetically by name
+                    response.data.sort((a, b) => a.name.localeCompare(b.name));
 
-                // Populate dropdown with department options
-                response.data.forEach(function(department) {
-                    $("#departmentFilterSelect").append($('<option>', {
-                        value: department.name,
-                        text: department.name
-                    }));
-                });
-            } else {
-                console.error("Failed to fetch departments:", response.status.description);
+                    // Populate dropdown with department options
+                    response.data.forEach(function(department) {
+                        $("#departmentFilterSelect").append($('<option>', {
+                            value: department.name,
+                            text: department.name
+                        }));
+                    });
+                } else {
+                    console.error("Failed to fetch departments:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching departments:", error);
             }
-        },
-        error: function(xhr, status, error) {
-            console.error("Error fetching departments:", error);
-        }
-    });
-};
+        });
+    };
 
 
     // Function to populate locations dropdown
