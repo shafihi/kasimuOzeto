@@ -87,7 +87,7 @@ $(document).ready(function () {
                 table.append('<tr><td colspan="5" class="align-middle">Error fetching personnel data</td></tr>');
             }
         });
-    }
+    };
     
     function attachEventListeners() {
         // Delete button click event listener
@@ -169,6 +169,14 @@ $(document).ready(function () {
             }
         });
     };
+
+    function resetChangesMadeFlag() {
+        $("#editPersonnelFirstName").data("changed", false);
+        $("#editPersonnelLastName").data("changed", false);
+        $("#editPersonnelJobTitle").data("changed", false);
+        $("#editPersonnelEmailAddress").data("changed", false);
+        $("#editPersonnelDepartment").data("changed", false);
+    };
     
     
     function updatePersonnelRecord() {
@@ -215,15 +223,7 @@ $(document).ready(function () {
                           $("#editPersonnelEmailAddress").data("changed") ||
                           $("#editPersonnelDepartment").data("changed");
     
-        if (!changesMade) {
-            Toastify({
-                text: "No changes made",
-                duration: 3000,
-                gravity: "top",
-                position: "center",
-                backgroundColor: "linear-gradient(to right, #007bff, #00bfff)",
-            }).showToast();
-        } else {
+        if (changesMade) {
             $("#editPersonnelModal").modal("hide");
             Toastify({
                 text: "Account updated",
@@ -233,16 +233,13 @@ $(document).ready(function () {
                 backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
             }).showToast();
             refreshPersonnelTable();
+        } else {
+            $("#editPersonnelModal").modal("hide");
         }
     };
     
-    function resetChangesMadeFlag() {
-        $("#editPersonnelFirstName").data("changed", false);
-        $("#editPersonnelLastName").data("changed", false);
-        $("#editPersonnelJobTitle").data("changed", false);
-        $("#editPersonnelEmailAddress").data("changed", false);
-        $("#editPersonnelDepartment").data("changed", false);
-    };
+    
+    
     
  
 
