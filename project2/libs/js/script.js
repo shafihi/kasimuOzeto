@@ -88,7 +88,7 @@ $(document).ready(function () {
                 table.append('<tr><td colspan="5" class="align-middle">Error fetching personnel data</td></tr>');
             }
         });
-    }
+    };
     
     function attachEventListeners() {
         // Delete button click event listener
@@ -124,7 +124,7 @@ $(document).ready(function () {
             e.preventDefault();
             updatePersonnelRecord();
         });
-    }
+    };
     
     function retrieveAndPopulatePersonnelData(personnelID) {
         $.ajax({
@@ -151,7 +151,7 @@ $(document).ready(function () {
                 console.error("Error retrieving personnel data:", textStatus, errorThrown);
             }
         });
-    }
+    };
     
     function fetchAndPopulateDepartments(selectedDepartmentID) {
         $.ajax({
@@ -171,7 +171,7 @@ $(document).ready(function () {
                 console.error("Error fetching departments:", textStatus, errorThrown);
             }
         });
-    }
+    };
     
     function updatePersonnelRecord() {
         var id = $("#editPersonnelEmployeeID").val();
@@ -208,7 +208,7 @@ $(document).ready(function () {
                 resetChangesMadeFlag();
             }
         });
-    }
+    };
     
     function handleUpdateSuccess() {
         var changesMade = $("#editPersonnelFirstName").data("changed") ||
@@ -236,7 +236,7 @@ $(document).ready(function () {
             }).showToast();
             refreshPersonnelTable();
         }
-    }
+    };
     
     function resetChangesMadeFlag() {
         $("#editPersonnelFirstName").data("changed", false);
@@ -244,7 +244,7 @@ $(document).ready(function () {
         $("#editPersonnelJobTitle").data("changed", false);
         $("#editPersonnelEmailAddress").data("changed", false);
         $("#editPersonnelDepartment").data("changed", false);
-    }
+    };
     
     
     
@@ -256,17 +256,6 @@ $(document).ready(function () {
     // Refresh personnel table on page load
     refreshPersonnelTable();
 
-
-
-    // Function to get ID by email, first name, and last name
-    function getIDByEmail(firstName, lastName, email) {
-        return $.ajax({
-            url: "libs/php/getIDByEmail.php",
-            type: "GET",
-            dataType: "json",
-            data: { firstName: firstName, lastName: lastName, email: email }
-        });
-    };
 
     // Function to handle delete operation
     function handleDelete(id, firstName, lastName, email) {
@@ -368,13 +357,10 @@ $(document).ready(function () {
             var query = $(this).val().toLowerCase().trim(); // Get the search query and convert to lowercase
             var selectedLocationId = $("#departmentLocationFilterSelect").val();
 
-            // If the location filter is not set to 'All Locations', filter by location first
-            if (selectedLocationId !== "all") {
-                filterDepartmentsByLocationAndSearch(selectedLocationId, query);
-            } else {
+            
                 // If the location filter is set to 'All Locations', filter by search query only
-                filterDepartmentsBySearch(query);
-            }
+                searchDepartments(query);
+            
         } else if ($("#locationsBtn").hasClass("active")) {
             // Check if the search query is not empty
             if (query !== "") {
@@ -619,21 +605,8 @@ $(document).ready(function () {
         });
     };
 
-    function filterDepartmentsByLocationAndSearch(selectedLocationId, query) {
-        $("#departmentsTableBody tr").each(function () {
-            var departmentRow = $(this);
-            var locationId = departmentRow.data("location-id");
-            var departmentName = departmentRow.find("td:first-child").text().toLowerCase();
     
-            if (selectedLocationId === locationId.toString() && departmentName.includes(query)) {
-                departmentRow.show();
-            } else {
-                departmentRow.hide();
-            }
-        });
-    };
-    
-    function filterDepartmentsBySearch(query) {
+    function searchDepartments(query) {
         $("#departmentsTableBody tr").each(function () {
             var departmentRow = $(this);
             var departmentName = departmentRow.find("td:first-child").text().toLowerCase();
