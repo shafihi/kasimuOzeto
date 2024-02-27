@@ -1534,6 +1534,7 @@ $(document).ready(function () {
             success: function(response) {
                 if (response.status.code === 200) {
                     var locationName = getLocationName(locationID, response.data);
+                    $("#locationToDeleteName").text(locationName); // Set location name in the modal body
                     checkPersonnelCount(locationID, locationName);
                 } else {
                     console.error("Error fetching location data:", response.status.description);
@@ -1575,6 +1576,7 @@ $(document).ready(function () {
             }
         });
     });
+
 
 
 });
