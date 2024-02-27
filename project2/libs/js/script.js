@@ -163,6 +163,10 @@ $(document).ready(function () {
                 var departments = departmentResult.data;
                 var departmentDropdown = $("#editPersonnelDepartment");
                 departmentDropdown.empty();
+    
+                // Sort departments alphabetically by name
+                departments.sort((a, b) => a.name.localeCompare(b.name));
+    
                 departments.forEach(function(department) {
                     departmentDropdown.append($("<option>", { value: department.id, text: department.name }));
                 });
@@ -173,6 +177,7 @@ $(document).ready(function () {
             }
         });
     };
+    
     
     function updatePersonnelRecord() {
         var id = $("#editPersonnelEmployeeID").val();
@@ -258,6 +263,7 @@ $(document).ready(function () {
     refreshPersonnelTable();
 
 
+
     // Function to handle delete operation
     function handleDelete(id) {
         // Retrieve first name and last name from the table row
@@ -285,7 +291,6 @@ $(document).ready(function () {
             $('#confirmDeleteBtn').off('click');
         });
     };
-
 
 
 
@@ -581,7 +586,9 @@ $(document).ready(function () {
         });
     };
 
+
     // Departments Tab search & filter
+
 
     // Function to populate locations dropdown in the departments filter modal
     function populateDepartmentLocationsDropdown() {
