@@ -1,13 +1,7 @@
 $(document).ready(function () {
     
-    
-
-
-
-
 
   // PERSONNEL
-
 
 
 
@@ -250,12 +244,7 @@ $(document).ready(function () {
         $("#editPersonnelDepartment").data("changed", false);
     };
     
-    
-    
-
-
-
-
+ 
 
     // Refresh personnel table on page load
     refreshPersonnelTable();
@@ -716,7 +705,7 @@ $(document).ready(function () {
     });
 
     // add personnel modal show event listener
-    $("#addPersonnelModal").off("show.bs.modal").on("show.bs.modal", function(e) {
+    $("#addPersonnelModal").on("show.bs.modal", function(e) {
         // Fetch department options via AJAX
         $.ajax({
             url: "libs/php/getPersonnelByID.php",
@@ -807,7 +796,7 @@ $(document).ready(function () {
 
 
     // add department modal show event listener
-    $("#addDepartmentsModal").off("show.bs.modal").on("show.bs.modal", function(e) {
+    $("#addDepartmentsModal").on("show.bs.modal", function(e) {
         // Fetch location options via AJAX
         $.ajax({
             url: "libs/php/getAllLocations.php",
@@ -1353,7 +1342,7 @@ $(document).ready(function () {
                         //results logged: type of locationID: string type of locationName: string
     
                         // Creating edit and delete buttons
-                        var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editLocationButton text-end"><i class="fa-solid fa-pencil fa-fw"></i></button>';
+                        var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editLocationButton text-end" data-bs-toggle="modal" data-bs-target="#editLocationModal" data-id="' + locationID + '"><i class="fa-solid fa-pencil fa-fw"></i></button>';
                         var deleteButtonHTML = '<button class="btn btn-primary btn-sm deleteLocationBtn text-end" data-id="' + locationID + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
     
                         // Creating a row HTML for the location
@@ -1445,24 +1434,21 @@ $(document).ready(function () {
         $('#addLocationName').val('');
     });
 
-    // Function to handle click event for "Edit Location" button
-    $(document).on("click", ".editLocationButton", function() {
+    // Add department modal show event listener
+    $("#editLocationModal").on("show.bs.modal", function(e) {
         // Get the original location name and ID from the data attributes of the button
-        var ogLocationName = $(this).closest("tr").find("td:first").text();
-        var ogLocationId = $(this).closest("tr").data("location-id");
+        var ogLocationName = $(e.relatedTarget).closest("tr").find("td:first").text();
+        var ogLocationId = $(e.relatedTarget).closest("tr").data("location-id");
         console.log('ogLocationName: ' + ogLocationName + ' ogLocationId: ' + ogLocationId);
         console.log('type of ogLocationName: ' + typeof(ogLocationName) + ' type of ogLocationId: ' + typeof(ogLocationId));
-        //results logged: 'type of ogLocationName: string type of ogLocationId: number'
-
+        //results logged: 'type of ogLocationName: string type of ogLocationId: number' 
 
         // Set the original location name and ID as the values of the hidden inputs in the edit location modal
         $("#ogLocationName").val(ogLocationName);
         $("#ogLocationID").val(ogLocationId);
         $("#editLocationName").val(ogLocationName);
-
-        // Show the edit location modal
-        $("#editLocationModal").modal("show");
     });
+
 
     $("#editLocationForm").submit(function(event) {
         event.preventDefault();
