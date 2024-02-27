@@ -447,19 +447,19 @@
                   <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
               </div>
               <div class="modal-body">
-                  <div class="mb-3">
-                      <label for="departmentFilterSelect" class="form-label">Filter by Department</label>
-                      <select class="form-select" id="departmentFilterSelect">
-                          <option selected disabled>Filter by department</option>
+                  <div class="form-floating mb-3">
+                      <select class="form-select" id="departmentFilterSelect" placeholder="Department">
+                          <option selected disabled>Department</option>
                           <!-- Departments will be dynamically populated here -->
                       </select>
+                      <label for="departmentFilterSelect" class="form-label" >Department</label>
                   </div>
-                  <div class="mb-3">
-                      <label for="locationFilterSelect" class="form-label">Filter by Location</label>
-                      <select class="form-select" id="locationFilterSelect">
-                          <option selected disabled>Filter by location</option>
+                  <div class="form-floating mb-3">
+                      <select class="form-select" id="locationFilterSelect" placeholder="Location">
+                          <option selected disabled>Location</option>
                           <!-- Locations will be dynamically populated here -->
                       </select>
+                      <label for="locationFilterSelect" class="form-label" >Location</label>
                   </div>
               </div>
           </div>
