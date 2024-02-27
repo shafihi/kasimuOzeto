@@ -470,7 +470,7 @@ $(document).ready(function () {
         $('#filterModal').modal('show'); 
     });
 
-    // Edit personnel modal show event listener
+    // filter modal show event listener
     $("#filterModal").off("show.bs.modal").on("show.bs.modal", function(e) {
         // Event listener for department filter change
         $("#departmentFilterSelect").change(function () {
