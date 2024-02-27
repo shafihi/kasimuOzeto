@@ -975,7 +975,7 @@ $(document).ready(function () {
                                     var locationName = locationsMap[department.locationID];
     
                                     // Creating edit and delete buttons
-                                    var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editDepartmentButton text-end"><i class="fa-solid fa-pencil fa-fw"></i></button>';
+                                    var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editDepartmentButton text-end" data-id="' + departmentID + '" data-bs-toggle="modal" data-bs-target="#editDepartmentsModal"><i class="fa-solid fa-pencil fa-fw"></i></button>';
                                     var deleteButtonHTML = '<button class="btn btn-primary btn-sm deleteDepartmentBtn text-end" data-id="' + departmentID + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
     
                                     // Creating a row HTML for the department
@@ -1010,7 +1010,7 @@ $(document).ready(function () {
                 console.error("Error fetching departments:", error);
             }
         });
-    }
+    };
     
 
     // Function to populate location options dynamically
@@ -1041,26 +1041,97 @@ $(document).ready(function () {
         });
     };
 
-    // Event listener for edit buttons with class .editDepartmentButton
-    $(document).on("click", ".editDepartmentButton", function() {
-        // Retrieve the department name and location ID associated with the row
-        var departmentName = $(this).closest("tr").find("td:first").text();
-        var locationID = $(this).closest("tr").data("location-id");
-        var locationName = $(this).closest("tr").find("td:nth-child(2)").text();
+    var departmentName, locationID, locationName;
 
-        // Populate the edit department form fields
-        $("#editDepartmentID").val(""); // Clear the department ID field
-        $("#originalDepartmentName").val(departmentName);
-        $("#originalLocationName").val(locationName);
-        $("#originalLocationID").val(locationID);
-        $("#editDepartmentName").val(departmentName);
+    // add department modal show event listener
 
-        // Populate the location dropdown
-        populateLocationOptions("#editDepartmentLocation", locationName);
-
-        // Show the edit department modal
-        $("#editDepartmentsModal").modal("show");
+// add department modal show event listener
+$("#editDepartmentsModal").off("show.bs.modal").on("show.bs.modal", function(e) {
+    var departmentID = $(e.relatedTarget).data("id"); // Get the department ID from the clicked edit button
+    console.log("Department ID:", departmentID);
+    
+    // Fetch department details
+    $.ajax({
+        url: "libs/php/getAllDepartments.php",
+        type: "GET",
+        dataType: "json",
+        success: function(response) {
+            console.log("Departments Response:", response);
+            if (response.status.code === "200") {
+                // Find the department by ID
+                var department = response.data.find(function(dept) {
+                    return dept.id === String(departmentID); // Convert departmentID to string for comparison
+                });
+                console.log("Department:", department);
+                
+                if (department) {
+                    var departmentName = department.name;
+                    var locationID = department.locationID;
+                    console.log("Department Name:", departmentName);
+                    console.log("Location ID:", locationID);
+                    
+                    // Set original department name
+                    $("#originalDepartmentName").val(departmentName);
+                    
+                    // Set original department ID
+                    $("#editDepartmentID").val(departmentID);
+                    
+                    // Set the current department name in the input field
+                    $("#editDepartmentName").val(departmentName);
+                    
+                    // Fetch location name
+                    $.ajax({
+                        url: "libs/php/getAllLocations.php",
+                        type: "GET",
+                        dataType: "json",
+                        success: function(locationsResponse) {
+                            console.log("Locations Response:", locationsResponse);
+                            if (locationsResponse.status.code === 200) {
+                                var location = locationsResponse.data.find(function(loc) {
+                                    return loc.id === locationID;
+                                });
+                                console.log("Location:", location);
+                                
+                                if (location) {
+                                    var locationName = location.name;
+                                    console.log("Location Name:", locationName);
+                                    
+                                    // Set original location name
+                                    $("#originalLocationName").val(locationName);
+                                    
+                                    // Set original location ID
+                                    $("#originalLocationID").val(locationID);
+                                    
+                                    // Populate the location dropdown
+                                    populateLocationOptions("#editDepartmentLocation", locationName);
+                                }
+                            } else {
+                                console.error("Failed to fetch locations:", locationsResponse.status.description);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Error fetching locations:", error);
+                        }
+                    });
+                } else {
+                    console.error("Department not found.");
+                }
+            } else {
+                console.error("Failed to fetch departments:", response.status.description);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error("Error fetching departments:", error);
+        }
     });
+});
+
+
+
+
+
+
+
 
     // Event listener for form submission in the "Edit Department" modal
     $('#editDepartmentForm').submit(function(e) {
@@ -1134,6 +1205,8 @@ $(document).ready(function () {
             }
         });
     });
+
+    
 
     // Event listener for delete buttons with class .deleteDepartmentBtn to open the modal
     $(document).on("click", ".deleteDepartmentBtn", function() {
