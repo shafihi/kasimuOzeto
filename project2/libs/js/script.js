@@ -264,33 +264,60 @@ $(document).ready(function () {
 
 
 
-    // Function to handle delete operation
     function handleDelete(id) {
-        // Retrieve first name and last name from the table row
-        var firstName = $(`tr[data-id="${id}"]`).find('td:eq(0)').text().split(",")[1].trim();
-        var lastName = $(`tr[data-id="${id}"]`).find('td:eq(0)').text().split(",")[0].trim();
-        
-        // Construct the full name of the personnel with bold formatting
-        var fullName = "<strong>" + firstName + " " + lastName + "</strong>";
-        
-        // Show confirmation modal with dynamic message including bold name
-        $('#confirmationModal .modal-body').html("Are you sure you want to delete the entry for " + fullName + "?");
-
-        // Show confirmation modal
-        $('#confirmationModal').modal('show');
-
-        // Event listener for delete button click
-        $('#confirmDeleteBtn').off('click').on('click', function() {
-            // Call deletePersonnel function if user confirms
-            deletePersonnel(id, firstName, lastName);
-
-            // Hide modal after delete
-            $('#confirmationModal').modal('hide');
-
-            // Remove event listener to prevent memory leaks
-            $('#confirmDeleteBtn').off('click');
+        // Make AJAX call to retrieve personnel information by ID
+        $.ajax({
+            url: "libs/php/getAll.php",
+            type: "GET",
+            dataType: "json",
+            data: { id: id },
+            success: function(response) {
+                if (response.status.code === "200") {
+                    // Find the personnel data corresponding to the given ID
+                    var personnel = response.data.find(function(item) {
+                        return item.id === id.toString(); // Ensure ID is treated as string
+                    });
+                    
+                    if (personnel) {
+                        // Retrieve first name and last name from the personnel data
+                        var firstName = personnel.firstName;
+                        var lastName = personnel.lastName;
+                        
+                        // Construct the full name of the personnel with bold formatting
+                        var fullName = "<strong>" + firstName + " " + lastName + "</strong>";
+                        
+                        // Show confirmation modal with dynamic message including bold name
+                        $('#confirmationModal .modal-body').html("Are you sure you want to delete the entry for " + fullName + "?");
+    
+                        // Show confirmation modal
+                        $('#confirmationModal').modal('show');
+    
+                        // Event listener for delete button click
+                        $('#confirmDeleteBtn').off('click').on('click', function() {
+                            // Call deletePersonnel function if user confirms
+                            deletePersonnel(id, firstName, lastName);
+    
+                            // Hide modal after delete
+                            $('#confirmationModal').modal('hide');
+    
+                            // Remove event listener to prevent memory leaks
+                            $('#confirmDeleteBtn').off('click');
+                        });
+                    } else {
+                        console.error("Personnel not found with ID:", id);
+                    }
+                } else {
+                    console.error("Error fetching personnel data:", response.status.description);
+                }
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                console.error("Error fetching personnel data:", textStatus, errorThrown);
+            }
         });
     };
+    
+    
+    
 
 
 
