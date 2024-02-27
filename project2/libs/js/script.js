@@ -495,39 +495,43 @@ $(document).ready(function () {
     // Personnel Tab search & filter
 
     // Function to populate departments dropdown
-    function populateDepartmentsDropdown() {
-        // Clear existing options
-        $("#departmentFilterSelect").empty();
+function populateDepartmentsDropdown() {
+    // Clear existing options
+    $("#departmentFilterSelect").empty();
 
-        // Add initial option for all departments
-        $("#departmentFilterSelect").append($('<option>', {
-            value: "all",
-            text: "All Departments"
-        }));
+    // Add initial option for all departments
+    $("#departmentFilterSelect").append($('<option>', {
+        value: "all",
+        text: "All Departments"
+    }));
 
-        // Fetch departments data
-        $.ajax({
-            url: "libs/php/getAllDepartments.php",
-            type: "GET",
-            dataType: "json",
-            success: function(response) {
-                if (response.status.code === "200") {
-                    // Populate dropdown with department options
-                    response.data.forEach(function(department) {
-                        $("#departmentFilterSelect").append($('<option>', {
-                            value: department.name,
-                            text: department.name
-                        }));
-                    });
-                } else {
-                    console.error("Failed to fetch departments:", response.status.description);
-                }
-            },
-            error: function(xhr, status, error) {
-                console.error("Error fetching departments:", error);
+    // Fetch departments data
+    $.ajax({
+        url: "libs/php/getAllDepartments.php",
+        type: "GET",
+        dataType: "json",
+        success: function(response) {
+            if (response.status.code === "200") {
+                // Sort departments alphabetically by name
+                response.data.sort((a, b) => a.name.localeCompare(b.name));
+
+                // Populate dropdown with department options
+                response.data.forEach(function(department) {
+                    $("#departmentFilterSelect").append($('<option>', {
+                        value: department.name,
+                        text: department.name
+                    }));
+                });
+            } else {
+                console.error("Failed to fetch departments:", response.status.description);
             }
-        });
-    };
+        },
+        error: function(xhr, status, error) {
+            console.error("Error fetching departments:", error);
+        }
+    });
+};
+
 
     // Function to populate locations dropdown
     function populateLocationsDropdown() {
@@ -615,44 +619,44 @@ $(document).ready(function () {
 
 
     // Function to populate locations dropdown in the departments filter modal
-function populateDepartmentLocationsDropdown() {
-    // Clear existing options
-    $("#departmentLocationFilterSelect").empty();
+    function populateDepartmentLocationsDropdown() {
+        // Clear existing options
+        $("#departmentLocationFilterSelect").empty();
 
-    // Add initial option for all locations
-    $("#departmentLocationFilterSelect").append($('<option>', {
-        value: "all",
-        text: "All Locations"
-    }));
+        // Add initial option for all locations
+        $("#departmentLocationFilterSelect").append($('<option>', {
+            value: "all",
+            text: "All Locations"
+        }));
 
-    // Fetch locations data
-    $.ajax({
-        url: "libs/php/getAllLocations.php",
-        type: "GET",
-        dataType: "json",
-        success: function(response) {
-            if (response.status.code === 200) {
-                // Sort locations alphabetically by name
-                response.data.sort(function(a, b) {
-                    return a.name.localeCompare(b.name);
-                });
+        // Fetch locations data
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === 200) {
+                    // Sort locations alphabetically by name
+                    response.data.sort(function(a, b) {
+                        return a.name.localeCompare(b.name);
+                    });
 
-                // Populate dropdown with sorted location options
-                response.data.forEach(function(location) {
-                    $("#departmentLocationFilterSelect").append($('<option>', {
-                        value: location.id,
-                        text: location.name
-                    }));
-                });
-            } else {
-                console.error("Failed to fetch locations:", response.status.description);
+                    // Populate dropdown with sorted location options
+                    response.data.forEach(function(location) {
+                        $("#departmentLocationFilterSelect").append($('<option>', {
+                            value: location.id,
+                            text: location.name
+                        }));
+                    });
+                } else {
+                    console.error("Failed to fetch locations:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Error fetching locations:", error);
             }
-        },
-        error: function(xhr, status, error) {
-            console.error("Error fetching locations:", error);
-        }
-    });
-};
+        });
+    };
 
 
 
