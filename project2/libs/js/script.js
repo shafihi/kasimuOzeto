@@ -374,8 +374,8 @@ $(document).ready(function () {
 
     $("#personnelBtn").click(function () {
         $("#filterBtn").attr("disabled", false);
-        $("#departmentFilterSelect").val("all"); //Reset the selected department filter
-        $("#locationFilterSelect").val("All Locations"); //Reset the selected department filter
+        $("#departmentFilterSelect").val("all"); // Reset the selected department filter
+        $("#locationFilterSelect").val("All Locations"); // Reset the selected location filter
         // Call function to refresh department table
     });
 
