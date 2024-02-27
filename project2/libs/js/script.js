@@ -95,6 +95,7 @@ $(document).ready(function () {
         $(".deletePersonnelBtn").off("click").on("click", function() {
             var personnelID = $(this).closest("tr").data("id");
             handleDelete(personnelID);
+            console.log('personnelID: ' + personnelID);
         });
     
         // Edit button click event listener
@@ -258,14 +259,24 @@ $(document).ready(function () {
 
 
     // Function to handle delete operation
-    function handleDelete(id, firstName, lastName, email) {
+    function handleDelete(id) {
+        // Retrieve first name and last name from the table row
+        var firstName = $(`tr[data-id="${id}"]`).find('td:eq(0)').text().split(",")[1].trim();
+        var lastName = $(`tr[data-id="${id}"]`).find('td:eq(0)').text().split(",")[0].trim();
+        
+        // Construct the full name of the personnel with bold formatting
+        var fullName = "<strong>" + firstName + " " + lastName + "</strong>";
+        
+        // Show confirmation modal with dynamic message including bold name
+        $('#confirmationModal .modal-body').html("Are you sure you want to delete the entry for " + fullName + "?");
+
         // Show confirmation modal
         $('#confirmationModal').modal('show');
 
         // Event listener for delete button click
-        $('#confirmDeleteBtn').click(function() {
+        $('#confirmDeleteBtn').off('click').on('click', function() {
             // Call deletePersonnel function if user confirms
-            deletePersonnel(id, firstName, lastName, email);
+            deletePersonnel(id, firstName, lastName);
 
             // Hide modal after delete
             $('#confirmationModal').modal('hide');
@@ -274,6 +285,9 @@ $(document).ready(function () {
             $('#confirmDeleteBtn').off('click');
         });
     };
+
+
+
 
     // Function to delete personnel
     function deletePersonnel(id, firstName, lastName, email) {
