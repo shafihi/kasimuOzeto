@@ -316,10 +316,6 @@ $(document).ready(function () {
         });
     };
     
-    
-    
-
-
 
     // Function to delete personnel
     function deletePersonnel(id, firstName, lastName, email) {
@@ -615,6 +611,7 @@ $(document).ready(function () {
 
 
     // Departments Tab search & filter
+
 
 
     // Function to populate locations dropdown in the departments filter modal
@@ -1115,58 +1112,80 @@ $(document).ready(function () {
     });
 
     // Event listener for delete buttons with class .deleteDepartmentBtn
-    $(document).on("click", ".deleteDepartmentBtn", function() {
-        // Retrieve the department ID associated with the row
-        var departmentID = $(this).closest("tr").attr("data-department-id");
-        console.log('DepartmentID: ' + departmentID);
+$(document).on("click", ".deleteDepartmentBtn", function() {
+    // Retrieve the department ID associated with the row
+    var departmentID = $(this).closest("tr").attr("data-department-id");
+    console.log('DepartmentID: ' + departmentID);
 
-        // Show the confirmation modal
-        $('#departmentsConfirmationModal').modal('show');
+    // Make AJAX call to retrieve department information by ID
+    $.ajax({
+        url: "libs/php/getDepartmentByID.php",
+        type: "GET",
+        data: { id: departmentID },
+        dataType: "json",
+        success: function(response) {
+            if (response.status.code === "200" && response.data.length > 0) {
+                // Retrieve department name from the response
+                var departmentName = response.data[0].name;
+                
+                // Show the confirmation modal
+                $('#departmentsConfirmationModal .modal-body').html("Are you sure you want to delete the entry for <strong>" + departmentName + "</strong>?");
 
-        // Store the department ID in a data attribute of the delete button within the modal
-        $('#DepartmentsConfirmDeleteBtn').data('department-id', departmentID);
-    });
+                // Store the department ID in a data attribute of the delete button within the modal
+                $('#DepartmentsConfirmDeleteBtn').data('department-id', departmentID);
 
-    // Event listener for the "Delete" button within the confirmation modal
-    $(document).on("click", "#DepartmentsConfirmDeleteBtn", function() {
-        // Retrieve the department ID stored in the data attribute
-        var departmentID = $(this).data('department-id');
-
-        // Send an AJAX request to deleteDepartmentByID.php
-        $.ajax({
-            url: "libs/php/deleteDepartmentByID.php",
-            type: "GET",
-            data: {
-                id: departmentID
-            },
-            dataType: "json",
-            success: function(response) {
-                // Check if deletion was successful
-                if (response.status.code === "200") {
-                    // Department added successfully
-                    Toastify({
-                        text: "Department Deleted!",
-                        duration: 3000,
-                        gravity: "top",
-                        position: "center",
-                        backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
-                    }).showToast();
-                    // Reload the table after successful deletion
-                    populateDepartmentsTable();
-                } else {
-                    // Handle errors if deletion failed
-                    console.error("Failed to delete department: " + response.status.description);
-                }
-            },
-            error: function(xhr, status, error) {
-                // Handle AJAX errors
-                console.error("AJAX request failed:", status, error);
+                // Show confirmation modal
+                $('#departmentsConfirmationModal').modal('show');
+            } else {
+                console.error("Department not found with ID:", departmentID);
             }
-        });
-
-        // Hide the confirmation modal after processing the deletion
-        $('#departmentsConfirmationModal').modal('hide');
+        },
+        error: function(xhr, status, error) {
+            console.error("Error fetching department data:", status, error);
+        }
     });
+});
+
+// Event listener for the "Delete" button within the confirmation modal
+$(document).on("click", "#DepartmentsConfirmDeleteBtn", function() {
+    // Retrieve the department ID stored in the data attribute
+    var departmentID = $(this).data('department-id');
+
+    // Send an AJAX request to deleteDepartmentByID.php
+    $.ajax({
+        url: "libs/php/deleteDepartmentByID.php",
+        type: "GET",
+        data: {
+            id: departmentID
+        },
+        dataType: "json",
+        success: function(response) {
+            // Check if deletion was successful
+            if (response.status.code === "200") {
+                // Department added successfully
+                Toastify({
+                    text: "Department Deleted!",
+                    duration: 3000,
+                    gravity: "top",
+                    position: "center",
+                    backgroundColor: "linear-gradient(to right, #ffa500, #ff6347)",
+                }).showToast();
+                // Reload the table after successful deletion
+                populateDepartmentsTable();
+            } else {
+                // Handle errors if deletion failed
+                console.error("Failed to delete department: " + response.status.description);
+            }
+        },
+        error: function(xhr, status, error) {
+            // Handle AJAX errors
+            console.error("AJAX request failed:", status, error);
+        }
+    });
+
+    // Hide the confirmation modal after processing the deletion
+    $('#departmentsConfirmationModal').modal('hide');
+});
 
    
     

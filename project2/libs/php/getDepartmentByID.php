@@ -1,5 +1,6 @@
 <?php
-
+	// libs/php/getDepartmentByID.php
+	
 	// example use from browser
 	// http://localhost/companydirectory/libs/php/getDepartmentByID.php?id=<id>
 
