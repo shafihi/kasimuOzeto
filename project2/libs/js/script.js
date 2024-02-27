@@ -58,7 +58,7 @@ $(document).ready(function () {
                                         <td class="align-middle">${person.location}</td>
                                         <td class="align-middle">${person.email}</td>
                                         <td class="text-end align-middle">
-                                            <button class="btn btn-primary btn-sm text-end editPersonnelBtn" 
+                                            <button class="btn btn-primary btn-sm text-end" 
                                                     data-bs-toggle="modal" 
                                                     data-bs-target="#editPersonnelModal"
                                                     data-id="${person.id}">
@@ -962,7 +962,7 @@ $(document).ready(function () {
                                     var locationName = locationsMap[department.locationID];
     
                                     // Creating edit and delete buttons
-                                    var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editDepartmentButton text-end" data-id="' + departmentID + '" data-bs-toggle="modal" data-bs-target="#editDepartmentsModal"><i class="fa-solid fa-pencil fa-fw"></i></button>';
+                                    var editButtonHTML = '<button class="btn btn-primary btn-sm text-end text-end" data-id="' + departmentID + '" data-bs-toggle="modal" data-bs-target="#editDepartmentsModal"><i class="fa-solid fa-pencil fa-fw"></i></button>';
                                     var deleteButtonHTML = '<button class="btn btn-primary btn-sm deleteDepartmentBtn text-end" data-id="' + departmentID + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
     
                                     // Creating a row HTML for the department
@@ -1232,6 +1232,11 @@ $(document).ready(function () {
                                     // Show the "Cannot Delete Department" modal
                                     $('#cantDeleteDeptName').text(departmentName); // Set department name in the modal
                                     $('#personnelCount').text(departmentPersonnelCount); // Set personnel count in the modal
+                                    if (departmentPersonnelCount === 1) {
+                                        $('#employeeOrEmployees').text('employee');
+                                    } else {
+                                        $('#employeeOrEmployees').text('employees');
+                                    }
                                     $('#cantDeleteDepartmentModal').modal('show');
                                 }
                             } else {
@@ -1293,6 +1298,7 @@ $(document).ready(function () {
         $('#departmentsConfirmationModal').modal('hide');
     });
 
+
    
     
 
@@ -1342,7 +1348,7 @@ $(document).ready(function () {
                         //results logged: type of locationID: string type of locationName: string
     
                         // Creating edit and delete buttons
-                        var editButtonHTML = '<button class="btn btn-primary btn-sm text-end editLocationButton text-end" data-bs-toggle="modal" data-bs-target="#editLocationModal" data-id="' + locationID + '"><i class="fa-solid fa-pencil fa-fw"></i></button>';
+                        var editButtonHTML = '<button class="btn btn-primary btn-sm text-end text-end" data-bs-toggle="modal" data-bs-target="#editLocationModal" data-id="' + locationID + '"><i class="fa-solid fa-pencil fa-fw"></i></button>';
                         var deleteButtonHTML = '<button class="btn btn-primary btn-sm deleteLocationBtn text-end" data-id="' + locationID + '"><i class="fa-solid fa-trash fa-fw"></i></button>';
     
                         // Creating a row HTML for the location
@@ -1510,6 +1516,11 @@ $(document).ready(function () {
                         // Show the "Cannot Delete Location" modal
                         $("#cantDeleteLocName").text(locationName); // Set location name in the modal
                         $("#locationPersonnelCount").text(locationPersonnelCount); // Set personnel count in the modal
+                        if (locationPersonnelCount === 1) {
+                            $("#locEmployeeOrEmployees").text("employee");
+                        } else {
+                            $("#locEmployeeOrEmployees").text("employees");
+                        }
                         $("#cantDeleteLocationModal").modal("show");
                     }
                 } else {
@@ -1521,6 +1532,7 @@ $(document).ready(function () {
             }
         });
     };
+
 
     // Attach event handler to a static parent element
     $("#locationsTableBody").on("click", ".deleteLocationBtn", function() {

@@ -421,34 +421,23 @@
 
     <!-- Cant Delete Department Modal -->
     <div id="cantDeleteDepartmentModal" class="modal fade" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="false" aria-labelledby="exampleModalLabel" aria-hidden="true">
-
-    
       <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-    
         <!-- As the backdrop is disabled we can use the Bootstrap shadow class to add definition to the dialog -->
-    
         <div class="modal-content shadow">
-    
           <div class="modal-header bg-primary bg-gradient text-white">
             <h5 class="modal-title">Cannot remove department ...</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-    
           <div class="modal-body">
-    
-            You cannot remove the entry for <span id="cantDeleteDeptName" class="fw-bold"></span> because it has <span id="personnelCount" class="fw-bold"></span> employees assigned to it.
-    
+            You cannot remove the entry for <span id="cantDeleteDeptName" class="fw-bold"></span> because it has <span id="personnelCount" class="fw-bold"></span> <span id="employeeOrEmployees" class="fw-bold"></span> assigned to it.
           </div>
-    
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary btn-sm myBtn" data-bs-dismiss="modal">OK</button>
           </div>
-    
         </div>
-    
       </div>
-    
     </div>
+
 
     <!-- Confirmation Modal for Locations -->
     <div id="locationConfirmationModal" class="modal fade" data-bs-backdrop="false" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
@@ -484,10 +473,9 @@
           </div>
     
           <div class="modal-body">
-    
-            You cannot remove the entry for <span id="cantDeleteLocName" class="fw-bold"></span> because it has <span id="locationPersonnelCount" class="fw-bold"></span> employees assigned to it.
-    
+            You cannot remove the entry for <span id="cantDeleteLocName" class="fw-bold"></span> because it has <span id="locationPersonnelCount" class="fw-bold"></span> <span id="locEmployeeOrEmployees" class="fw-bold"></span> assigned to it.
           </div>
+        
     
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary btn-sm myBtn" data-bs-dismiss="modal">OK</button>
