@@ -43,8 +43,7 @@ $(document).ready(function () {
 
 
     function populatePersonnelTable() {
-        $("#searchInp").attr("placeholder", "search");
-        $("#searchInp").val("");
+        $("#searchInp").attr("placeholder", "search").val("");
         var table = $("#personnelTableBody");
         table.empty();
     
@@ -57,181 +56,25 @@ $(document).ready(function () {
                 if (response.status.code === "200") {
                     var personnelData = response.data;
                     if (personnelData.length > 0) {
-                        // Variable to store HTML for all rows
-                        var rowsHTML = [];
+                        // Generate rows HTML
+                        var rowsHTML = personnelData.map(function(person) {
+                            return `<tr data-id="${person.id}">
+                                        <td class="align-middle">${person.lastName}, ${person.firstName}</td>
+                                        <td class="align-middle">${person.department}</td>
+                                        <td class="align-middle">${person.location}</td>
+                                        <td class="align-middle">${person.email}</td>
+                                        <td class="text-end align-middle">
+                                            <button class="btn btn-primary btn-sm text-end editPersonnelBtn"><i class="fa-solid fa-pencil fa-fw"></i></button>
+                                            <button class="btn btn-primary btn-sm deletePersonnelBtn"><i class="fa-solid fa-trash fa-fw"></i></button>
+                                        </td>
+                                    </tr>`;
+                        }).join('');
     
-                        // Iterate through the personnel data
-                        personnelData.forEach(function(person) {
-                            // Create table row HTML with only ID in data attribute
-                            var rowHTML = "<tr data-id='" + person.id + "'>";
-                            rowHTML += "<td class='align-middle'>" + person.lastName + ", " + person.firstName + "</td>";
-                            rowHTML += "<td class='align-middle'>" + person.department + "</td>";
-                            rowHTML += "<td class='align-middle'>" + person.location + "</td>";
-                            rowHTML += "<td class='align-middle'>" + person.email + "</td>";
-                            rowHTML += "<td class='text-end align-middle'><button class='btn btn-primary btn-sm text-end editPersonnelBtn'><i class='fa-solid fa-pencil fa-fw'></i></button><button class='btn btn-primary btn-sm deletePersonnelBtn'><i class='fa-solid fa-trash fa-fw'></i></button></td>";
-                            rowHTML += "</tr>";
+                        // Append rows to the table
+                        table.append(rowsHTML);
     
-                            rowsHTML.push(rowHTML); // Append row HTML to rowsHTML
-                        });
-    
-                        // Append all rows HTML to the table
-                        table.append(rowsHTML.join(''));
-    
-                        // Attach click event listener to the delete buttons
-                        $(".deletePersonnelBtn").on("click", function() {
-                            var personnelID = $(this).closest("tr").data("id");
-                            handleDelete(personnelID);
-                        });
-
-                        // Attach click event listener to the edit buttons
-                        $(".editPersonnelBtn").on("click", function() {
-                            var button = $(this);
-                            var personnelID = button.closest("tr").data("id");
-
-                            // Store the personnel ID in a data attribute of the modal for later use
-                            $("#editPersonnelModal").data("personnel-id", personnelID);
-
-                            // Show the edit modal
-                            $('#editPersonnelModal').modal('show');
-                        });
-
-                        // Event listener for showing edit personnel modal
-                        $("#editPersonnelModal").on("show.bs.modal", function(e) {
-                            // Retrieve the stored personnel ID
-                            var personnelID = $(this).data("personnel-id");
-
-                            // Retrieve the employee's information based on ID
-                            $.ajax({
-                                url: "libs/php/getPersonnelByID.php",
-                                type: "GET",
-                                dataType: "json",
-                                data: { id: personnelID },
-                                success: function(result) {
-                                    var personnel = result.data.personnel[0];
-                                    if (personnel) {
-                                        // Populate the modal fields with the retrieved employee data
-                                        $("#editPersonnelEmployeeID").val(personnel.id);
-                                        $("#editPersonnelFirstName").val(personnel.firstName);
-                                        $("#editPersonnelLastName").val(personnel.lastName);
-                                        $("#editPersonnelJobTitle").val(personnel.jobTitle);
-                                        $("#editPersonnelEmailAddress").val(personnel.email);
-
-                                        // Make an AJAX call to fetch all departments
-                                        $.ajax({
-                                            url: "libs/php/getAllDepartments.php",
-                                            type: "GET",
-                                            dataType: "json",
-                                            success: function(departmentResult) {
-                                                var departments = departmentResult.data;
-                                                // Populate the department dropdown
-                                                var departmentDropdown = $("#editPersonnelDepartment");
-                                                departmentDropdown.empty();
-                                                departments.forEach(function(department) {
-                                                    departmentDropdown.append($("<option>", { value: department.id, text: department.name }));
-                                                });
-
-                                                // Set the selected department in the dropdown menu to be the current department
-                                                departmentDropdown.val(personnel.departmentID);
-                                            },
-                                            error: function(jqXHR, textStatus, errorThrown) {
-                                                console.error("Error fetching departments:", textStatus, errorThrown);
-                                            }
-                                        });
-                                    } else {
-                                        console.error("Error: Personnel data not found");
-                                    }
-                                },
-                                error: function(jqXHR, textStatus, errorThrown) {
-                                    console.error("Error retrieving personnel data:", textStatus, errorThrown);
-                                }
-                            });
-                        });
-                        // Attach change event listener to input fields
-                        $("#editPersonnelFirstName, #editPersonnelLastName, #editPersonnelJobTitle, #editPersonnelEmailAddress, #editPersonnelDepartment").on("input", function() {
-                            $(this).data("changed", true);
-                        });
-
-                        // Event listener for form submission
-                        $("#editPersonnelForm").on("submit", function (e) {
-                            e.preventDefault();
-                            
-                            // Gather the updated information
-                            var id = $("#editPersonnelEmployeeID").val();
-                            var firstName = $("#editPersonnelFirstName").val();
-                            var lastName = $("#editPersonnelLastName").val();
-                            var jobTitle = $("#editPersonnelJobTitle").val();
-                            var email = $("#editPersonnelEmailAddress").val();
-                            var departmentID = $("#editPersonnelDepartment").val();
-                            
-                            // Check if any changes were made
-                            var changesMade = $("#editPersonnelFirstName").data("changed") || 
-                                            $("#editPersonnelLastName").data("changed") || 
-                                            $("#editPersonnelJobTitle").data("changed") || 
-                                            $("#editPersonnelEmailAddress").data("changed") || 
-                                            $("#editPersonnelDepartment").data("changed");
-                            
-                            if (!changesMade) {
-                                // Show toast notification for no changes made
-                                Toastify({
-                                    text: "No changes made",
-                                    duration: 3000, // 3 seconds
-                                    gravity: "top", // Displayed at the top
-                                    position: "center", // Positioned to the right
-                                    backgroundColor: "linear-gradient(to right, #007bff, #00bfff)",
-                                }).showToast();
-                            } else {
-                                // Send the updated information to the updatePersonnel.php file
-                                $.ajax({
-                                    url: "libs/php/updatePersonnel.php",
-                                    type: "POST",
-                                    dataType: "json",
-                                    data: {
-                                        id: id,
-                                        firstName: firstName,
-                                        lastName: lastName,
-                                        jobTitle: jobTitle,
-                                        email: email,
-                                        departmentID: departmentID
-                                    },
-                                    success: function (result) {
-                                        if (result.status.code === 200) {
-                                            // Personnel record updated successfully
-                                            console.log("Personnel record updated successfully");
-
-                                            // Close the edit personnel modal
-                                            $("#editPersonnelModal").modal("hide");
-
-                                            // Show toast notification for account updated
-                                            Toastify({
-                                                text: "Account updated",
-                                                duration: 3000, // 3 seconds
-                                                gravity: "top", // Displayed at the top
-                                                position: "center", // Positioned to the right
-                                                backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
-                                            }).showToast();
-
-                                            // Fetch the updated data and refresh the table
-                                            refreshPersonnelTable();
-                                        } else {
-                                            // Error updating personnel record
-                                            console.error("Error updating personnel record:", result.status.message);
-                                        }
-                                    },
-
-                                    error: function (jqXHR, textStatus, errorThrown) {
-                                        console.error("Error updating personnel record:", textStatus, errorThrown);
-                                    }
-                                });
-                            }
-                            // Reset changes made flag
-                            $("#editPersonnelFirstName, #editPersonnelLastName, #editPersonnelJobTitle, #editPersonnelEmailAddress, #editPersonnelDepartment").data("changed", false);
-                            // Prevent form submission
-                            return false;
-                        });
-
-
-
-
+                        // Attach event listeners after adding elements to the DOM
+                        attachEventListeners();
                     } else {
                         table.append('<tr><td colspan="5" class="align-middle">No personnel data available</td></tr>');
                     }
@@ -245,7 +88,164 @@ $(document).ready(function () {
                 table.append('<tr><td colspan="5" class="align-middle">Error fetching personnel data</td></tr>');
             }
         });
-    };
+    }
+    
+    function attachEventListeners() {
+        // Delete button click event listener
+        $(".deletePersonnelBtn").off("click").on("click", function() {
+            var personnelID = $(this).closest("tr").data("id");
+            handleDelete(personnelID);
+        });
+    
+        // Edit button click event listener
+        $(".editPersonnelBtn").off("click").on("click", function() {
+            var button = $(this);
+            var personnelID = button.closest("tr").data("id");
+            $("#editPersonnelModal").data("personnel-id", personnelID).modal("show");
+        });
+    
+        // Edit personnel modal show event listener
+        $("#editPersonnelModal").off("show.bs.modal").on("show.bs.modal", function(e) {
+            // Unbind previously attached change event listeners
+            $("#editPersonnelFirstName, #editPersonnelLastName, #editPersonnelJobTitle, #editPersonnelEmailAddress, #editPersonnelDepartment").off("input");
+    
+            // Attach change event listener to input fields
+            $("#editPersonnelFirstName, #editPersonnelLastName, #editPersonnelJobTitle, #editPersonnelEmailAddress, #editPersonnelDepartment").on("input", function() {
+                $(this).data("changed", true);
+            });
+    
+            // Retrieve and populate personnel data
+            var personnelID = $(this).data("personnel-id");
+            retrieveAndPopulatePersonnelData(personnelID);
+        });
+    
+        // Edit personnel form submission event listener
+        $("#editPersonnelForm").off("submit").on("submit", function(e) {
+            e.preventDefault();
+            updatePersonnelRecord();
+        });
+    }
+    
+    function retrieveAndPopulatePersonnelData(personnelID) {
+        $.ajax({
+            url: "libs/php/getPersonnelByID.php",
+            type: "GET",
+            dataType: "json",
+            data: { id: personnelID },
+            success: function(result) {
+                var personnel = result.data.personnel[0];
+                if (personnel) {
+                    $("#editPersonnelEmployeeID").val(personnel.id);
+                    $("#editPersonnelFirstName").val(personnel.firstName);
+                    $("#editPersonnelLastName").val(personnel.lastName);
+                    $("#editPersonnelJobTitle").val(personnel.jobTitle);
+                    $("#editPersonnelEmailAddress").val(personnel.email);
+    
+                    // Fetch departments and populate dropdown
+                    fetchAndPopulateDepartments(personnel.departmentID);
+                } else {
+                    console.error("Error: Personnel data not found");
+                }
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                console.error("Error retrieving personnel data:", textStatus, errorThrown);
+            }
+        });
+    }
+    
+    function fetchAndPopulateDepartments(selectedDepartmentID) {
+        $.ajax({
+            url: "libs/php/getAllDepartments.php",
+            type: "GET",
+            dataType: "json",
+            success: function(departmentResult) {
+                var departments = departmentResult.data;
+                var departmentDropdown = $("#editPersonnelDepartment");
+                departmentDropdown.empty();
+                departments.forEach(function(department) {
+                    departmentDropdown.append($("<option>", { value: department.id, text: department.name }));
+                });
+                departmentDropdown.val(selectedDepartmentID);
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                console.error("Error fetching departments:", textStatus, errorThrown);
+            }
+        });
+    }
+    
+    function updatePersonnelRecord() {
+        var id = $("#editPersonnelEmployeeID").val();
+        var firstName = $("#editPersonnelFirstName").val();
+        var lastName = $("#editPersonnelLastName").val();
+        var jobTitle = $("#editPersonnelJobTitle").val();
+        var email = $("#editPersonnelEmailAddress").val();
+        var departmentID = $("#editPersonnelDepartment").val();
+    
+        $.ajax({
+            url: "libs/php/updatePersonnel.php",
+            type: "POST",
+            dataType: "json",
+            data: {
+                id: id,
+                firstName: firstName,
+                lastName: lastName,
+                jobTitle: jobTitle,
+                email: email,
+                departmentID: departmentID
+            },
+            success: function(result) {
+                if (result.status.code === 200) {
+                    console.log("Personnel record updated successfully");
+                    handleUpdateSuccess();
+                } else {
+                    console.error("Error updating personnel record:", result.status.message);
+                }
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                console.error("Error updating personnel record:", textStatus, errorThrown);
+            },
+            complete: function() {
+                resetChangesMadeFlag();
+            }
+        });
+    }
+    
+    function handleUpdateSuccess() {
+        var changesMade = $("#editPersonnelFirstName").data("changed") ||
+                          $("#editPersonnelLastName").data("changed") ||
+                          $("#editPersonnelJobTitle").data("changed") ||
+                          $("#editPersonnelEmailAddress").data("changed") ||
+                          $("#editPersonnelDepartment").data("changed");
+    
+        if (!changesMade) {
+            Toastify({
+                text: "No changes made",
+                duration: 3000,
+                gravity: "top",
+                position: "center",
+                backgroundColor: "linear-gradient(to right, #007bff, #00bfff)",
+            }).showToast();
+        } else {
+            $("#editPersonnelModal").modal("hide");
+            Toastify({
+                text: "Account updated",
+                duration: 3000,
+                gravity: "top",
+                position: "center",
+                backgroundColor: "linear-gradient(to right, #00b09b, #96c93d)",
+            }).showToast();
+            refreshPersonnelTable();
+        }
+    }
+    
+    function resetChangesMadeFlag() {
+        $("#editPersonnelFirstName").data("changed", false);
+        $("#editPersonnelLastName").data("changed", false);
+        $("#editPersonnelJobTitle").data("changed", false);
+        $("#editPersonnelEmailAddress").data("changed", false);
+        $("#editPersonnelDepartment").data("changed", false);
+    }
+    
     
     
 
