@@ -1226,7 +1226,7 @@ $(document).ready(function () {
 
 
 
-    
+
 
 
     $("#locationsBtn").click(function () {
@@ -1290,7 +1290,7 @@ $(document).ready(function () {
                 console.error("Error fetching locations:", error);
             }
         });
-    }
+    };
     
     
 
@@ -1403,10 +1403,73 @@ $(document).ready(function () {
     // Attach event handler to a static parent element
     $("#locationsTableBody").on("click", ".deleteLocationBtn", function() {
         var locationID = $(this).closest("tr").attr("data-location-id");
-        $("#locationConfirmDeleteBtn").data("location-id", locationID);
-        $("#locationConfirmationModal").modal("show");
+
+        // Make AJAX call to get the location name by ID
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === 200) {
+                    var locationName = getLocationName(locationID, response.data);
+                    checkPersonnelCount(locationID, locationName);
+                } else {
+                    console.error("Error fetching location data:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("AJAX request failed:", status, error);
+            }
+        });
     });
 
+    // Function to get location name by ID
+    function getLocationName(locationID, locationsData) {
+        var locationName = "";
+        var location = locationsData.find(function(loc) {
+            return loc.id === locationID;
+        });
+        if (location) {
+            locationName = location.name;
+        }
+        return locationName;
+    }
+
+    // Function to check personnel count for a location
+    function checkPersonnelCount(locationID, locationName) {
+        // Make AJAX call to get the count of personnel registered to the location
+        $.ajax({
+            url: "libs/php/getAll.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === "200") {
+                    // Filter personnel to get count for the specific location
+                    var locationPersonnelCount = response.data.filter(function(person) {
+                        return person.location === locationName;
+                    }).length;
+
+                    // If there are no personnel registered to the location, proceed with deletion
+                    if (locationPersonnelCount === 0) {
+                        $("#locationConfirmDeleteBtn").data("location-id", locationID);
+                        $("#locationConfirmationModal").modal("show");
+                    } else {
+                        // Show the "Cannot Delete Location" modal
+                        $("#cantDeleteLocName").text(locationName); // Set location name in the modal
+                        $("#locationPersonnelCount").text(locationPersonnelCount); // Set personnel count in the modal
+                        $("#cantDeleteLocationModal").modal("show");
+                    }
+                } else {
+                    console.error("Error fetching personnel data:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("AJAX request failed:", status, error);
+            }
+        });
+    }
+
+    // Event listener for the "Delete" button within the confirmation modal
     $("#locationConfirmDeleteBtn").on("click", function() {
         var locationID = $(this).data("location-id");
         $.ajax({
@@ -1426,7 +1489,7 @@ $(document).ready(function () {
                     }).showToast();
 
                     $("#locationConfirmationModal").modal("hide");
-                    populateLocationsTable() // Refresh the locations list
+                    populateLocationsTable(); // Refresh the locations list
                 } else {
                     console.error("Failed to delete location:", response.status.description);
                 }
@@ -1436,6 +1499,8 @@ $(document).ready(function () {
             }
         });
     });
+
+
 
 
 });
