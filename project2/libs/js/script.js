@@ -1173,9 +1173,6 @@ $(document).ready(function () {
         });
     });
 
-
-
-
     // Event listener for the "Delete" button within the confirmation modal
     $(document).on("click", "#DepartmentsConfirmDeleteBtn", function() {
         // Retrieve the department ID stored in the data attribute
@@ -1227,6 +1224,9 @@ $(document).ready(function () {
     // LOCATIONS
 
 
+
+
+    
 
 
     $("#locationsBtn").click(function () {
