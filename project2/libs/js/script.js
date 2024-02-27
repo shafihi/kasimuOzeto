@@ -467,6 +467,11 @@ $(document).ready(function () {
         // Open filter modal
         $('#filterModal').modal('show');
 
+        
+    });
+
+    // Edit personnel modal show event listener
+    $("#filterModal").off("show.bs.modal").on("show.bs.modal", function(e) {
         // Event listener for department filter change
         $("#departmentFilterSelect").change(function () {
             var departmentFilter = $(this).val().toLowerCase();
