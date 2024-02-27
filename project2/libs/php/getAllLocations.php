@@ -12,8 +12,8 @@
         die("Connection failed: " . $conn->connect_error);
     }
 
-    // SQL query to select all locations
-    $sql = "SELECT * FROM location";
+    // SQL query to select specific columns from the location table
+    $sql = "SELECT id, name FROM location ORDER BY name";
 
     $result = $conn->query($sql);
 
