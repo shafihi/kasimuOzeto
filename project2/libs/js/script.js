@@ -1410,29 +1410,6 @@ $(document).ready(function () {
     });
 
 
-    // Attach event handler to a static parent element
-    $("#locationsTableBody").on("click", ".deleteLocationBtn", function() {
-        var locationID = $(this).closest("tr").attr("data-location-id");
-
-        // Make AJAX call to get the location name by ID
-        $.ajax({
-            url: "libs/php/getAllLocations.php",
-            type: "GET",
-            dataType: "json",
-            success: function(response) {
-                if (response.status.code === 200) {
-                    var locationName = getLocationName(locationID, response.data);
-                    checkPersonnelCount(locationID, locationName);
-                } else {
-                    console.error("Error fetching location data:", response.status.description);
-                }
-            },
-            error: function(xhr, status, error) {
-                console.error("AJAX request failed:", status, error);
-            }
-        });
-    });
-
     // Function to get location name by ID
     function getLocationName(locationID, locationsData) {
         var locationName = "";
@@ -1443,7 +1420,7 @@ $(document).ready(function () {
             locationName = location.name;
         }
         return locationName;
-    }
+    };
 
     // Function to check personnel count for a location
     function checkPersonnelCount(locationID, locationName) {
@@ -1477,7 +1454,30 @@ $(document).ready(function () {
                 console.error("AJAX request failed:", status, error);
             }
         });
-    }
+    };
+
+    // Attach event handler to a static parent element
+    $("#locationsTableBody").on("click", ".deleteLocationBtn", function() {
+        var locationID = $(this).closest("tr").attr("data-location-id");
+
+        // Make AJAX call to get the location name by ID
+        $.ajax({
+            url: "libs/php/getAllLocations.php",
+            type: "GET",
+            dataType: "json",
+            success: function(response) {
+                if (response.status.code === 200) {
+                    var locationName = getLocationName(locationID, response.data);
+                    checkPersonnelCount(locationID, locationName);
+                } else {
+                    console.error("Error fetching location data:", response.status.description);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("AJAX request failed:", status, error);
+            }
+        });
+    });
 
     // Event listener for the "Delete" button within the confirmation modal
     $("#locationConfirmDeleteBtn").on("click", function() {
@@ -1509,8 +1509,6 @@ $(document).ready(function () {
             }
         });
     });
-
-
 
 
 });
