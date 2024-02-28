@@ -22,55 +22,76 @@
 
   /**
    * Preloader
-   */
-
+  */
+ 
   window.addEventListener('load', () => {
     const preloader = select('#pre-load');
     if (preloader) {
       preloader.classList.add('fadeOut');
     }
+
+    /**
+   * Hero type effect
+   */
+    const typed = select('.typed')
+    if (typed) {
+      console.log('typed function called')
+      let typed_strings = typed.getAttribute('data-typed-items')
+      typed_strings = typed_strings.split(',')
+      new Typed('.typed', {
+        strings: typed_strings,
+        loop: true,
+        typeSpeed: 100,
+        backSpeed: 50,
+        backDelay: 2000
+      })
+    }
   });
 
-  $(document).ready(function(){
-    $('.portfolio-modal-link').click(function(e){
-        e.preventDefault();
-        var targetUrl = $(this).data('target');
-        
-        // Remove existing modal if exists
-        $('.modal').remove();
-
-        // Create a Bootstrap modal dynamically
-        var modal = $('<div class="modal fade" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="false" aria-labelledby="exampleModalLabel" aria-hidden="true">' +
-                        '<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">' +
-                            '<div class="modal-content shadow">' +
-                                '<div class="modal-header bg-primary bg-gradient text-white">' +
-                                    '<h5 class="modal-title">More Details</h5>' +
-                                    '<button type="button" class="btn-close btn-close-white " data-bs-dismiss="modal" aria-label="Close"></button>' +
-                                '</div>' +
-                                '<div class="modal-body">' +
-                                    '<div id="portfolio-pre-load"></div>' + // Preload div
-                                    '<div id="portfolio-content"></div>' + // Content div
-                                '</div>' + 
-                                '<div class="modal-footer">' + 
-                                 '<button type="button" class="btn btn-outline-secondary btn-sm myBtn" data-bs-dismiss="modal">CLOSE</button>' +
-                               '</div>' +
-                            '</div>' +
-                        '</div>' +
-                    '</div>');
-
-        // Show modal
-        modal.modal('show');
-
-        // Show preload initially
-        $('#portfolio-pre-load').show();
-
-        // Load content from targetUrl into modal body
-        $('#portfolio-content').load(targetUrl, function() {
-            // Once content is loaded, hide the preload
-            $('#portfolio-pre-load').hide();
-        });
+  window.addEventListener('load', () => {
+    $(document).ready(function(){
+      $('.portfolio-modal-link').click(function(e){
+          e.preventDefault();
+          var targetUrl = $(this).data('target');
+          
+          // Remove existing modal if exists
+          $('.modal').remove();
+  
+          // Create a Bootstrap modal dynamically
+          var modal = $('<div class="modal fade" tabindex="-1" data-bs-backdrop="false" data-bs-keyboard="false" aria-labelledby="exampleModalLabel" aria-hidden="true">' +
+                          '<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">' +
+                              '<div class="modal-content shadow">' +
+                                  '<div class="modal-header bg-primary bg-gradient text-white">' +
+                                      '<h5 class="modal-title">More Details</h5>' +
+                                      '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>' +
+                                  '</div>' +
+                                  '<div class="modal-body">' +
+                                      '<div id="portfolio-pre-load"></div>' + // Preload div
+                                      '<div id="portfolio-content"></div>' + // Content div
+                                  '</div>' + 
+                                  '<div class="modal-footer">' + 
+                                   '<button type="button" class="btn btn-outline-secondary btn-sm myBtn" data-bs-dismiss="modal">CLOSE</button>' +
+                                 '</div>' +
+                              '</div>' +
+                          '</div>' +
+                      '</div>');
+  
+          // Show modal
+          modal.modal('show');
+  
+          // Show preload initially
+          $('#portfolio-pre-load').show();
+  
+          // Load content from targetUrl into modal body
+          $('#portfolio-content').load(targetUrl, function() {
+              // Once content is loaded, hide the preload
+              $('#portfolio-pre-load').hide();
+          });
+      });
     });
-});
+  });
+
+  
 
 
 
@@ -180,21 +201,7 @@
     }
   });
 
-  /**
-   * Hero type effect
-   */
-  const typed = select('.typed')
-  if (typed) {
-    let typed_strings = typed.getAttribute('data-typed-items')
-    typed_strings = typed_strings.split(',')
-    new Typed('.typed', {
-      strings: typed_strings,
-      loop: true,
-      typeSpeed: 100,
-      backSpeed: 50,
-      backDelay: 2000
-    });
-  }
+  
 
   /**
    * Skills animation
