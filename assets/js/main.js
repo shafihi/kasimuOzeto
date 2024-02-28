@@ -7,7 +7,7 @@
 */
 (function() {
   "use strict";
-
+  
   /**
    * Easy selector helper function
    */
@@ -18,7 +18,18 @@
     } else {
       return document.querySelector(el)
     }
-  }
+  };
+
+  /**
+   * Preloader
+   */
+
+  window.addEventListener('load', () => {
+    const preloader = select('#pre-load');
+    if (preloader) {
+      preloader.classList.add('fadeOut');
+    }
+  });
 
   /**
    * Easy event listener function
