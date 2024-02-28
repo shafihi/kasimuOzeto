@@ -37,7 +37,7 @@ h6 {
 # pre-load
 --------------------------------------------------------------*/
 
-#pre-load {
+#pre-load, #portfolio-pre-load {
   position: absolute;
   top: 0;
   left: 0;
@@ -48,7 +48,7 @@ h6 {
   background: #fff;
 }
 
-#pre-load:before {
+#pre-load:before, #portfolio-pre-load:before {
   content: "";
   position: fixed;
   top: calc(50% - 30px);
@@ -87,6 +87,14 @@ h6 {
   visibility: hidden;
   opacity: 0;
   transition: visibility 0s 1s, opacity 1s linear;
+}
+
+/*--------------------------------------------------------------
+# modal
+--------------------------------------------------------------*/
+
+.modal-body {
+  min-height: 300px; /* Adjust the value as needed */
 }
 
 /*--------------------------------------------------------------
