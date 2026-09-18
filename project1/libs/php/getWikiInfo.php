@@ -1,13 +1,20 @@
 <?php
 // libs/php/getWikiInfo.php
 
-// Gets the country name from the request
-$countryName = $_GET['countryName'];
+header('Content-Type: application/json');
+
+// Get the country name from the request
+$countryName = isset($_GET['countryName']) ? $_GET['countryName'] : '';
+
+if (empty($countryName)) {
+    echo json_encode(['error' => 'No country name provided']);
+    exit;
+}
 
 // URL to fetch Wikipedia data for the country
 $url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' . urlencode($countryName);
 
-// Initialises cURL session
+// Initialize cURL session
 $curl = curl_init();
 
 // Set cURL options
@@ -20,31 +27,47 @@ curl_setopt_array($curl, [
     CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
     CURLOPT_CUSTOMREQUEST => "GET",
     CURLOPT_HTTPHEADER => [
-        "cache-control: no-cache"
+        "cache-control: no-cache",
+        "User-Agent: GazetteerWebPortfolio/1.0 (https://yourwebsite.com; your-email@example.com)"
     ],
 ]);
 
-// Executes cURL request
+// Execute cURL request
 $response = curl_exec($curl);
+$httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
-// Checks for errors
+// Check for cURL errors
 if ($response === false) {
-    echo json_encode(['error' => 'Failed to fetch Wikipedia data']);
-} else {
-    // Parses response and extract the Wikipedia link and summary
-    $data = json_decode($response, true);
-    if (isset($data['content_urls']['desktop']['page']) && isset($data['extract'])) {
-        // Extracts the Wikipedia link and summary
-        $wikipediaLink = $data['content_urls']['desktop']['page'];
-        $summary = $data['extract'];
-        
-        // Return the Wikipedia link and summary as JSON
-        echo json_encode(['wikipediaLink' => $wikipediaLink, 'summary' => $summary]);
-    } else {
-        echo json_encode(['error' => 'Wikipedia data not found']);
-    }
+    $error = curl_error($curl);
+    curl_close($curl);
+    echo json_encode(['error' => 'Failed to fetch Wikipedia data: ' . $error]);
+    exit;
 }
 
-// Closes cURL session
 curl_close($curl);
+
+// Check HTTP response code
+if ($httpCode !== 200) {
+    echo json_encode(['error' => 'Wikipedia page not found (HTTP ' . $httpCode . ')']);
+    exit;
+}
+
+// Parse response
+$data = json_decode($response, true);
+
+// Check if we have the required data
+if (isset($data['extract'])) {
+    $result = [
+        'summary' => $data['extract']
+    ];
+    
+    // Add Wikipedia link if available
+    if (isset($data['content_urls']['desktop']['page'])) {
+        $result['wikipediaLink'] = $data['content_urls']['desktop']['page'];
+    }
+    
+    echo json_encode($result);
+} else {
+    echo json_encode(['error' => 'Wikipedia summary not found for this country']);
+}
 ?>

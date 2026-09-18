@@ -143,11 +143,6 @@ $(document).ready(function() {
 
     getUserLocationAndUpdateMap();
 
-    showToast("Getting airports and city markers", 1500, false);
-
-    // Fetch initial data for the default country (based on user's location)
-    var defaultCountryCode = $('#countrySelect').val(); // Get the selected country code
-    fetchData(defaultCountryCode); // Fetch data for the default country
 
     // Fetch country data via AJAX
     $.ajax({
@@ -189,7 +184,7 @@ function fetchData(countryCode) {
     cities.clearLayers();
 
     $.ajax({
-        url: "https://coding.itcareerswitch.co.uk/leaflet/getAirports.php",
+        url: "libs/php/getAirports.php",
         type: 'POST',
         dataType: 'json',
         data: {
@@ -212,7 +207,7 @@ function fetchData(countryCode) {
     });
 
     $.ajax({
-        url: "https://coding.itcareerswitch.co.uk/leaflet/getCities.php",
+        url: "libs/php/getCities.php",
         type: 'POST',
         dataType: 'json',
         data: {
@@ -460,36 +455,49 @@ $('#currencyModal').on('show.bs.modal', function(e) {
                 if (!countryInfo.error) {
                     // Extract currency code from country info
                     var currencyCode = countryInfo.currencyCode;
+						console.log('Country info received:', JSON.stringify(countryInfo));
+						console.log('Currency code:', currencyCode);
 
-                    // AJAX call to fetch currency exchange data based on currency code
                     $.ajax({
                         url: 'libs/php/getCurrencyExchangeData.php',
                         type: 'GET',
                         dataType: 'json',
+                        data: {
+                            currency: currencyCode
+                        },
                         success: function(data) {
-                            if (!data.error) {
-                                var currencyData = data[currencyCode];
-                                if (currencyData) {
-                                    $('#countryCurrency').val(currencyData.currency);
-                                    var exchangeRate = currencyData.exchangeRateToUSD;
-                                    // Get the value entered in the fromAmount field
-                                    var fromAmountValue = parseFloat($('#fromAmount').val());
-                                    // Calculate the resultant value based on exchange rate and fromAmount value
-                                    var resultantValue = fromAmountValue * exchangeRate;
-                                    // Update the toAmount field with the calculated resultant value
-                                    $('#toAmount').val(resultantValue.toFixed(2));
+                            console.log('RAW PHP RESPONSE:', data);
+                            console.log('Currency API response:', data);
 
-                                    // Hide pre-loader
-                                    $('#currency-pre-load').addClass("fadeOut");
-                                    // Show modal content
-                                    $('#currency-modal-content').removeClass("d-none");
-                                }
+                            if (!data.error && data.rate) {
+
+                                $('#countryCurrency').val(data.currencyName);
+
+                                var fromAmountValue = parseFloat($('#fromAmount').val()) || 1;
+
+                                var resultantValue = fromAmountValue * data.rate;
+
+                                $('#toAmount').val(resultantValue.toFixed(2));
+
                             } else {
-                                showToast("Error retrieving currency data", 4000, false);
+
+                                $('#countryCurrency').val(currencyCode);
+
+                                $('#toAmount').val('Unavailable');
+
+                                showToast("Currency conversion unavailable", 4000, false);
+
                             }
+
+                            $('#currency-pre-load').addClass("fadeOut");
                         },
                         error: function(jqXHR, textStatus, errorThrown) {
+
+                            console.log(jqXHR.responseText);
+
                             showToast("Currency data - server error", 4000, false);
+
+                            $('#currency-pre-load').addClass("fadeOut");
                         }
                     });
                 } else {
@@ -564,42 +572,96 @@ function getCountryCodesAndNames() {
 function populateWikiModal(countryCode) {
     // Show pre-loader
     $('#wiki-pre-load').removeClass("fadeOut");
+    $('#wiki-modal-body').html('');
 
-    // Fetch country codes and names
-    getCountryCodesAndNames().done(function(countryData) {
-        // Find the selected country name from the country code
-        var selectedCountryName;
-        for (var i = 0; i < countryData.length; i++) {
-            if (countryData[i].iso_a2 === countryCode) {
-                selectedCountryName = countryData[i].name;
-                break;
-            }
-        }
+    console.log("Looking up country code:", countryCode);
 
-        // Replace spaces with underscores in the country name
-        var formattedCountryName = selectedCountryName.replace(/\s+/g, '_');
-
-        // Fetch Wikipedia summary for the selected country
-        getWikiSummary(formattedCountryName).done(function(data) {
-            if (!data.error) {
-                // Store the fetched summary data
-                wikiSummaryData[formattedCountryName] = data.summary;
-                // Display Wikipedia summary in the modal
-                $('#wiki-modal-body').html('<p>' + data.summary + '</p>');
+    // Get country name from GeoNames
+    $.ajax({
+        url: 'libs/php/getCountryInfo.php',
+        type: 'GET',
+        dataType: 'json',
+        data: { countryCode: countryCode },
+        success: function(countryInfo) {
+            console.log("Country info from getCountryInfo.php:", countryInfo);
+            
+            if (countryInfo.error || !countryInfo.countryName) {
+                console.log("No country name from getCountryInfo, trying fallback...");
+                // Fall back: use country code to get name from your country codes file
+                $.ajax({
+                    url: 'libs/php/getCountryCodesAndNames.php',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(countries) {
+                        console.log("Got countries list, looking for code:", countryCode);
+                        var country = countries.find(c => c.iso_a2 === countryCode);
+                        if (country && country.name) {
+                            console.log("Found country name from codes file:", country.name);
+                            fetchWiki(country.name);
+                        } else {
+                            console.log("Country not found in codes file");
+                            $('#wiki-modal-body').html('<p class="text-center text-muted">Wikipedia summary not available for this country.</p>');
+                            $('#wiki-pre-load').addClass("fadeOut");
+                        }
+                    },
+                    error: function(err) {
+                        console.error("Error fetching country codes:", err);
+                        $('#wiki-modal-body').html('<p class="text-center text-muted">Wikipedia summary not available for this country.</p>');
+                        $('#wiki-pre-load').addClass("fadeOut");
+                    }
+                });
             } else {
-                // Display error message if summary not found
-                $('#wiki-modal-body').html('<p>Error: Wikipedia data not found</p>');
+                console.log("Got country name from getCountryInfo:", countryInfo.countryName);
+                fetchWiki(countryInfo.countryName);
             }
-        }).fail(function(jqXHR, textStatus, errorThrown) {
-            // Display error message if request fails
-            $('#wiki-modal-body').html('<p>Error: Failed to fetch Wikipedia data</p>');
+        },
+        error: function(err) {
+            console.error("Error in getCountryInfo:", err);
+            $('#wiki-modal-body').html('<p class="text-center text-muted">Wikipedia summary not available for this country.</p>');
+            $('#wiki-pre-load').addClass("fadeOut");
+        }
+    });
+
+    function fetchWiki(name) {
+        console.log("Fetching Wikipedia for name:", name);
+        var formattedName = name.replace(/\s+/g, '_');
+        console.log("Formatted name for URL:", formattedName);
+        
+        getWikiSummary(formattedName).done(function(data) {
+            console.log("Wikipedia API response:", data);
+            
+            // Check if the response has a summary property
+            if (!data.error && data.summary) {
+                wikiSummaryData[formattedName] = data.summary;
+                // Create HTML with both summary and Wikipedia link
+                var wikiHtml = '<div class="wiki-summary">';
+                wikiHtml += '<p>' + data.summary + '</p>';
+                if (data.wikipediaLink) {
+                    wikiHtml += '<hr>';
+                    wikiHtml += '<p class="text-center">';
+                    wikiHtml += '<a href="' + data.wikipediaLink + '" target="_blank" class="btn btn-outline-primary btn-sm">';
+                    wikiHtml += '<i class="fab fa-wikipedia-w"></i> Read full article on Wikipedia';
+                    wikiHtml += '</a>';
+                    wikiHtml += '</p>';
+                }
+                wikiHtml += '</div>';
+                $('#wiki-modal-body').html(wikiHtml);
+            } else if (!data.error && data.extract) {
+                // Alternative property name that might be returned
+                wikiSummaryData[formattedName] = data.extract;
+                $('#wiki-modal-body').html('<p>' + data.extract + '</p>');
+            } else {
+                console.log("Error or no summary in response:", data.error || "No summary property");
+                $('#wiki-modal-body').html('<p class="text-center text-muted">Wikipedia summary not available for this country.</p>');
+            }
+        }).fail(function(err) {
+            console.error("AJAX fail:", err);
+            $('#wiki-modal-body').html('<p class="text-center text-danger">Error: Failed to fetch Wikipedia data.</p>');
         }).always(function() {
-            // Hide pre-loader
             $('#wiki-pre-load').addClass("fadeOut");
         });
-    });
+    }
 }
-
 // Event listener for when the Wiki modal is shown
 $('#wikiModal').on('show.bs.modal', function() {
     // Get the selected country code from the dropdown

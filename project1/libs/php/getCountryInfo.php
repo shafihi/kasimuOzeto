@@ -78,6 +78,7 @@ function getCountryDetails($countryCode) {
 
     // Extracts the required details
     $details = [
+        'countryName' => $countryInfo['geonames'][0]['countryName'] ?? null,
         'capital' => $countryInfo['geonames'][0]['capital'] ?? null,
         'continentName' => $countryInfo['geonames'][0]['continentName'] ?? null,
         'languages' => $countryInfo['geonames'][0]['languages'] ?? null,
