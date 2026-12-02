@@ -2,7 +2,7 @@
 // libs/php/getCountryFeature.php
 
 // Function to get the feature for a selected country
-function getCountryFeature($selectedIso, $filePath) {
+function getCountryFeature($selectedIso, $filePath, $selectedName = null) {
     // Read the geoJSON data from the file
     $jsonData = file_get_contents($filePath);
 
@@ -25,7 +25,12 @@ function getCountryFeature($selectedIso, $filePath) {
     // Iterate through the features to find the selected country feature
     foreach ($data['features'] as $feature) {
         $properties = $feature['properties'];
-        if ($properties['iso_a2'] === $selectedIso) {
+        $matchesSelection = $properties['iso_a2'] === $selectedIso;
+        if ($selectedIso === '-99') {
+            $matchesSelection = $matchesSelection && $properties['name'] === $selectedName;
+        }
+
+        if ($matchesSelection) {
             $selectedFeature = $feature;
             break;
         }
@@ -39,9 +44,10 @@ $filePath = '../countryBorders.geo.json'; // Update the path as needed
 
 // Read the country code sent via POST request
 $selectedIso = $_POST['iso'];
+$selectedName = $_POST['name'] ?? null;
 
 // Get the feature for the selected country
-$selectedFeature = getCountryFeature($selectedIso, $filePath);
+$selectedFeature = getCountryFeature($selectedIso, $filePath, $selectedName);
 
 // Output the selected feature as JSON
 header('Content-Type: application/json');

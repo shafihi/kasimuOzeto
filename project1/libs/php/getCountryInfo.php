@@ -27,9 +27,6 @@ function getCountryInfo($latitude, $longitude) {
         return ['error' => 'Failed to fetch country information.'];
     }
 
-    // Closes cURL session
-    curl_close($ch);
-
     // Decodes the JSON response
     $countryInfo = json_decode($response, true);
 
@@ -46,6 +43,37 @@ function getCountryInfo($latitude, $longitude) {
 
 // Function to fetch additional country details by country code
 function getCountryDetails($countryCode) {
+    $specialCountryDetails = [
+        'X-NC' => [
+            'countryName' => 'Northern Cyprus',
+            'capital' => 'North Nicosia (Lefkoşa)',
+            'continentName' => 'Europe',
+            'languages' => 'Turkish',
+            'currencyCode' => 'TRY',
+            'isoAlpha2' => null,
+            'isoAlpha3' => null,
+            'population' => null,
+            'area' => null,
+            'postalCodeFormat' => null
+        ],
+        'X-SO' => [
+            'countryName' => 'Somaliland',
+            'capital' => 'Hargeisa',
+            'continentName' => 'Africa',
+            'languages' => 'Somali, Arabic',
+            'currencyCode' => 'SLSH',
+            'isoAlpha2' => null,
+            'isoAlpha3' => null,
+            'population' => null,
+            'area' => null,
+            'postalCodeFormat' => null
+        ]
+    ];
+
+    if (isset($specialCountryDetails[$countryCode])) {
+        return $specialCountryDetails[$countryCode];
+    }
+
     $geoNamesUsername = 'shafihi';
 
     if (!$countryCode) {
@@ -69,9 +97,6 @@ function getCountryDetails($countryCode) {
         // Handle cURL error
         return ['error' => 'Failed to fetch country information.'];
     }
-
-    // Closes cURL session
-    curl_close($ch);
 
     // Decodes the JSON response
     $countryInfo = json_decode($response, true);

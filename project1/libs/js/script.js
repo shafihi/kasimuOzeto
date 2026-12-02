@@ -136,6 +136,11 @@ function getUserLocationAndUpdateMap() {
     }
 }
 
+function getSelectedCountryInfoCode() {
+    var selectedOption = $('#countrySelect option:selected');
+    return selectedOption.data('infoCode') || selectedOption.val();
+}
+
 // Call the function to get user's location and update the map on page load
 $(document).ready(function() {
     // Show the main pre-loader on page load
@@ -155,7 +160,7 @@ $(document).ready(function() {
             // Populate the country select dropdown
             var select = $('#countrySelect');
             $.each(data, function(index, country) {
-                select.append('<option value="' + country.iso_a2 + '">' + country.name + '</option>');
+                select.append('<option value="' + country.iso_a2 + '" data-info-code="' + country.info_code + '">' + country.name + '</option>');
             });
         },
         error: function(jqXHR, textStatus, errorThrown) {
@@ -169,8 +174,9 @@ $(document).ready(function() {
     $('#countrySelect').change(function() {
         var selectedIso = $(this).val();
         if (selectedIso) {
-            // Call the updateMap function with the selected ISO code
-            updateMap(selectedIso);
+            var selectedCountryName = $(this).find('option:selected').text();
+            // Use the selected label to distinguish features sharing the -99 code.
+            updateMap(selectedIso, selectedCountryName);
             // Fetch data for the selected country
             fetchData(selectedIso);
         }
@@ -231,7 +237,7 @@ function fetchData(countryCode) {
 }
 
 // Function to update map with country borders and additional layers
-function updateMap(countryCode) {
+function updateMap(countryCode, countryName) {
     // To Check if countryCode is null, indicating that this is a page load
     var isPageLoad = countryCode === null;
 
@@ -252,7 +258,7 @@ function updateMap(countryCode) {
         url: 'libs/php/getCountryFeature.php',
         type: 'POST',
         dataType: 'json',
-        data: { iso: countryCode },
+        data: { iso: countryCode, name: countryName },
         success: function (feature) {
             if (feature) {
                 // To Create a Leaflet GeoJSON layer from the received data
@@ -306,19 +312,19 @@ $('#countryInfoModal').on('show.bs.modal', function() {
         type: 'GET', // Changed to GET method since we're not sending any data
         dataType: 'json',
         data: {
-            countryCode: $('#countrySelect').val()
+            countryCode: getSelectedCountryInfoCode()
         },
         success: function(result) {
             if (!result.error) {
-                $('#capitalCity').html(result.capital);
-                $('#continent').html(result.continentName);
-                $('#languages').html(result.languages);
-                $('#currency').html(result.currencyCode);
-                $('#isoAlpha2').html(result.isoAlpha2);
-                $('#isoAlpha3').html(result.isoAlpha3);
-                $('#population').html(numeral(result.population).format("0,0"));
-                $('#areaInSqKm').html(numeral(result.area).format("0,0"));
-                $('#postalCodeFormat').html(result.postalCodeFormat == "" ? "n/a" : result.postalCodeFormat);
+                $('#capitalCity').html(result.capital || "n/a");
+                $('#continent').html(result.continentName || "n/a");
+                $('#languages').html(result.languages || "n/a");
+                $('#currency').html(result.currencyCode || "n/a");
+                $('#isoAlpha2').html(result.isoAlpha2 || "n/a");
+                $('#isoAlpha3').html(result.isoAlpha3 || "n/a");
+                $('#population').html(result.population !== null && result.population !== undefined ? numeral(result.population).format("0,0") : "n/a");
+                $('#areaInSqKm').html(result.area !== null && result.area !== undefined ? numeral(result.area).format("0,0") : "n/a");
+                $('#postalCodeFormat').html(result.postalCodeFormat || "n/a");
     
                 $('#pre-load').addClass("fadeOut");
             } else {
@@ -512,7 +518,7 @@ $('#currencyModal').on('show.bs.modal', function(e) {
     // Event listener for changes in the country select dropdown
     $('#countrySelect').on('change', function() {
         // Get the selected country code from the dropdown
-        var selectedCountryCode = $(this).val();
+        var selectedCountryCode = getSelectedCountryInfoCode();
         // Populate the currency modal based on the selected country code
         populateCurrencyModal(selectedCountryCode);
     });
@@ -520,12 +526,12 @@ $('#currencyModal').on('show.bs.modal', function(e) {
     // Event listener for changes in the fromAmount input field
     $('#fromAmount').on('input', function() {
         // Re-populate the currency modal whenever the fromAmount input field changes
-        var selectedCountryCode = $('#countrySelect').val();
+        var selectedCountryCode = getSelectedCountryInfoCode();
         populateCurrencyModal(selectedCountryCode);
     });
 
     // Get the selected country code from the dropdown
-    var selectedCountryCode = $('#countrySelect').val();
+    var selectedCountryCode = getSelectedCountryInfoCode();
     // Populate the currency modal based on the selected country code
     populateCurrencyModal(selectedCountryCode);
 });
