@@ -34,7 +34,7 @@ import io.github.shafihi.ventschedule.domain.VentilationSystem;
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @Transactional
-class ProjectPersistenceTest {
+class ProjectPersistenceTest extends SignedInTestBase {
 
         @Autowired
         private ProjectRepository projectRepository;
@@ -45,7 +45,7 @@ class ProjectPersistenceTest {
         // Tests saving and reloading a Project with its complete hierarchy.
         @Test
         void savesAndReloadsProjectHierarchy() {
-                Project project = new Project("Hospital");
+                Project project = ownedProject("Hospital");
                 Building building = new Building("Main block");
                 Floor floor = new Floor("Ground floor");
                 Room room = new Room("Reception", 20.0, 3.0);
@@ -72,7 +72,7 @@ class ProjectPersistenceTest {
         // Tests saving and reloading a Room's assigned criteria template.
         @Test
         void savesAndReloadsAssignedCriteriaTemplate() {
-                Project project = new Project("Hospital");
+                Project project = ownedProject("Hospital");
                 Building building = new Building("Main block");
                 Floor floor = new Floor("Ground floor");
                 Room room = new Room("Bathroom", 8.0, 2.5);
@@ -80,7 +80,7 @@ class ProjectPersistenceTest {
                 VentilationCriteriaSet criteriaSet = new VentilationCriteriaSet(
                                 List.of(new FixedFlowCriterion(25.0)),
                                 CriteriaCombination.SUM);
-                room.setCriteriaTemplate(new VentilationCriteriaTemplate("Bathroom", criteriaSet));
+                room.setCriteriaTemplate(ownedTemplate("Bathroom", criteriaSet));
 
                 floor.addRoom(room);
                 building.addFloor(floor);
@@ -108,7 +108,7 @@ class ProjectPersistenceTest {
         // its template.
         @Test
         void savesAndReloadsRoomCriteriaOverride() {
-                Project project = new Project("Hospital");
+                Project project = ownedProject("Hospital");
                 Building building = new Building("Main block");
                 Floor floor = new Floor("Ground floor");
                 Room room = new Room("Bathroom", 8.0, 2.5);
@@ -121,7 +121,7 @@ class ProjectPersistenceTest {
                                 CriteriaCombination.SUM);
 
                 room.setCriteriaTemplate(
-                                new VentilationCriteriaTemplate("Bathroom", templateCriteria));
+                                ownedTemplate("Bathroom", templateCriteria));
                 room.setCriteriaSetOverride(overrideCriteria);
 
                 floor.addRoom(room);
@@ -153,7 +153,7 @@ class ProjectPersistenceTest {
         // Tests a room's selected COMPARE criterion and its ID survive reload.
         @Test
         void savesAndReloadsSelectedCompareCriterion() {
-                Project project = new Project("Hospital");
+                Project project = ownedProject("Hospital");
                 Building building = new Building("Main block");
                 Floor floor = new Floor("Ground floor");
                 Room room = new Room("Reception", 20.0, 3.0);
@@ -195,7 +195,7 @@ class ProjectPersistenceTest {
         // Tests a project-owned system retaining room memberships across floors.
         @Test
         void savesAndReloadsVentilationSystemWithRoomsAcrossFloors() {
-                Project project = new Project("Hospital");
+                Project project = ownedProject("Hospital");
                 Building building = new Building("Main block");
                 Floor groundFloor = new Floor("Ground floor");
                 Floor firstFloor = new Floor("First floor");
@@ -231,7 +231,7 @@ class ProjectPersistenceTest {
         // Tests a ventilation system retaining a whole-floor membership after reload.
         @Test
         void savesAndReloadsVentilationSystemWithFloorMembership() {
-                Project project = new Project("Hospital");
+                Project project = ownedProject("Hospital");
                 Building building = new Building("Main block");
                 Floor floor = new Floor("Ground floor");
                 Room reception = new Room("Reception", 20.0, 3.0);
@@ -260,7 +260,7 @@ class ProjectPersistenceTest {
         // reload.
         @Test
         void savesAndReloadsVentilationSystemWithBuildingMembership() {
-                Project project = new Project("Hospital");
+                Project project = ownedProject("Hospital");
                 Building building = new Building("Main block");
                 Floor floor = new Floor("Ground floor");
                 Room reception = new Room("Reception", 20.0, 3.0);

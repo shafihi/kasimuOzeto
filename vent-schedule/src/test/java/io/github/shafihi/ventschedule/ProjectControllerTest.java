@@ -44,7 +44,7 @@ import jakarta.persistence.EntityManager;
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Transactional
-class ProjectControllerTest {
+class ProjectControllerTest extends SignedInTestBase {
 
     @Autowired
     private MockMvc mockMvc;
@@ -57,7 +57,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsDuplicateProjectName() throws Exception {
-        projectRepository.saveAndFlush(new Project("Hospital"));
+        projectRepository.saveAndFlush(ownedProject("Hospital"));
         mockMvc.perform(post("/api/projects")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -68,7 +68,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsDuplicateBuildingNameWithinProject() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         project.addBuilding(new Building("Main block"));
         projectRepository.saveAndFlush(project);
         mockMvc.perform(post("/api/projects/{projectId}/buildings", project.getId())
@@ -81,7 +81,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsDuplicateFloorNameWithinBuilding() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         building.addFloor(new Floor("Ground"));
         project.addBuilding(building);
@@ -96,7 +96,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsDuplicateVentilationSystemNameWithinProject() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         project.addVentilationSystem(new VentilationSystem("Supply"));
         projectRepository.saveAndFlush(project);
         mockMvc.perform(post("/api/projects/{projectId}/ventilation-systems", project.getId())
@@ -109,7 +109,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsRenamingRoomToExistingNameOnFloor() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground");
         floor.addRoom(new Room("Office", 20, 3));
@@ -129,7 +129,7 @@ class ProjectControllerTest {
 
     @Test
     void roomNamesMayRepeatOnDifferentFloorsButNotWithinOneFloor() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor first = new Floor("First");
         Floor second = new Floor("Second");
@@ -158,10 +158,10 @@ class ProjectControllerTest {
 
     @Test
     void clearsRoomCriteriaOverrideAndRestoresTemplate() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate("Bathroom",
+        VentilationCriteriaTemplate template = ownedTemplate("Bathroom",
                 new VentilationCriteriaSet(List.of(new FixedFlowCriterion(30)), CriteriaCombination.SUM));
         entityManager.persist(template);
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Reception", 20, 3);
@@ -224,7 +224,7 @@ class ProjectControllerTest {
 
     @Test
     void archivesAndRestoresProjects() throws Exception {
-        Project project = projectRepository.saveAndFlush(new Project("Archive me"));
+        Project project = projectRepository.saveAndFlush(ownedProject("Archive me"));
         String archivedName = "$[?(@.name == 'Archive me')]";
 
         mockMvc.perform(put("/api/projects/{id}/archive", project.getId()))
@@ -254,7 +254,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesProjectById() throws Exception {
-        Project project = projectRepository.saveAndFlush(new Project("Hospital"));
+        Project project = projectRepository.saveAndFlush(ownedProject("Hospital"));
 
         mockMvc.perform(get("/api/projects/{id}", project.getId()))
                 .andExpect(status().isOk())
@@ -264,7 +264,7 @@ class ProjectControllerTest {
 
     @Test
     void createsBuildingWithinProject() throws Exception {
-        Project project = projectRepository.saveAndFlush(new Project("Hospital"));
+        Project project = projectRepository.saveAndFlush(ownedProject("Hospital"));
 
         mockMvc.perform(post("/api/projects/{projectId}/buildings", project.getId())
                 .contentType(MediaType.APPLICATION_JSON)
@@ -286,7 +286,7 @@ class ProjectControllerTest {
 
     @Test
     void createsFloorWithinBuilding() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         project.addBuilding(new Building("Main block"));
         Project savedProject = projectRepository.saveAndFlush(project);
         Long buildingId = savedProject.getBuildings().get(0).getId();
@@ -314,7 +314,7 @@ class ProjectControllerTest {
 
     @Test
     void createsRoomWithinFloor() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         building.addFloor(new Floor("Ground floor"));
         project.addBuilding(building);
@@ -349,7 +349,7 @@ class ProjectControllerTest {
 
     @Test
     void createsAndReloadsRoomWithOnlyManualVolume() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         building.addFloor(floor);
@@ -409,7 +409,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesProjectWithNestedHierarchy() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         floor.addRoom(new Room("Reception", 20.0, 3.0));
@@ -429,7 +429,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesActualRoomVolumesInProjectHierarchy() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room calculatedRoom = new Room("Reception", 20.0, 3.0);
@@ -457,7 +457,7 @@ class ProjectControllerTest {
 
     @Test
     void updatesRoomDetailsWhileKeepingSubmittedVolumeOverride() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Reception", 20.0, 3.0);
@@ -498,7 +498,7 @@ class ProjectControllerTest {
 
     @Test
     void recalculatesRoomVolumeAfterUpdatingDimensions() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         floor.addRoom(new Room("Reception", 20.0, 3.0));
@@ -531,7 +531,7 @@ class ProjectControllerTest {
 
     @Test
     void setsVolumeOverrideWhenUpdatingRoom() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         floor.addRoom(new Room("Reception", 20.0, 3.0));
@@ -564,7 +564,7 @@ class ProjectControllerTest {
 
     @Test
     void clearsVolumeOverrideWhenUpdateOmitsVolume() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Reception", 20.0, 3.0);
@@ -599,7 +599,7 @@ class ProjectControllerTest {
 
     @Test
     void assignsCriteriaTemplateToRoom() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Bathroom",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(30.0)),
@@ -607,7 +607,7 @@ class ProjectControllerTest {
         entityManager.persist(template);
         entityManager.flush();
 
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         floor.addRoom(new Room("Bathroom", 8.0, 2.5));
@@ -645,7 +645,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesAssignedCriteriaTemplateInProjectHierarchy() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Bathroom",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(30.0)),
@@ -653,7 +653,7 @@ class ProjectControllerTest {
         entityManager.persist(template);
         entityManager.flush();
 
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Bathroom", 8.0, 2.5);
@@ -675,7 +675,7 @@ class ProjectControllerTest {
 
     @Test
     void roomSpecificCriteriaOverrideTakesPrecedenceOverAssignedTemplate() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Bathroom",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(30.0)),
@@ -683,7 +683,7 @@ class ProjectControllerTest {
         entityManager.persist(template);
         entityManager.flush();
 
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Bathroom", 8.0, 2.5);
@@ -729,7 +729,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesRoomSpecificCriteriaOverrideInProjectHierarchy() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Bathroom", 8.0, 2.5);
@@ -756,7 +756,7 @@ class ProjectControllerTest {
 
     @Test
     void clearsInactiveVentilationSettingsWhenChangingModes() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Office", 20, 3);
@@ -789,7 +789,7 @@ class ProjectControllerTest {
 
     @Test
     void clearsFixedFlowsWhenSwitchingToPercentage() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Office", 20, 3);
@@ -819,7 +819,7 @@ class ProjectControllerTest {
 
     @Test
     void configuresBothRoomFlowsUsingSupplyAsPercentageReference() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Bathroom",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(100.0)),
@@ -827,7 +827,7 @@ class ProjectControllerTest {
         entityManager.persist(template);
         entityManager.flush();
 
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Bathroom", 8.0, 2.5);
@@ -874,7 +874,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesRoomVentilationConfigurationInProjectHierarchy() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Bathroom", 8.0, 2.5);
@@ -905,7 +905,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesCalculatedRoomAirflow() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Office", 20, 3);
@@ -928,7 +928,7 @@ class ProjectControllerTest {
 
     @Test
     void explainsMissingInputsForRoomAirflow() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Office", 20, 3);
@@ -950,7 +950,7 @@ class ProjectControllerTest {
 
     @Test
     void savesRoomOccupancyForPerPersonAirflow() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Office", 20, 3);
@@ -985,7 +985,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsZeroOccupancyWithoutChangingTheSavedValue() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Office", 20, 3);
@@ -1012,7 +1012,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsFractionalOccupancy() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Office", 20, 3);
@@ -1032,7 +1032,7 @@ class ProjectControllerTest {
 
     @Test
     void reportsSpecificMissingRoomInputsAndAllowsFixedFlowsWithoutCriteria() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room areaRoom = new Room("Area room", null, null, 45.0);
@@ -1077,7 +1077,7 @@ class ProjectControllerTest {
 
     @Test
     void savesSelectedCriterionForCompareAirflow() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Comparison room", 20, 3);
@@ -1111,7 +1111,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsSelectedCriterionOutsideRoomCriteriaSet() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Comparison room", 20, 3);
@@ -1132,13 +1132,13 @@ class ProjectControllerTest {
 
     @Test
     void exposesEffectiveCriteriaAndSelectedCriterionOnRooms() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Office",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(100), new FixedFlowCriterion(40)),
                         CriteriaCombination.COMPARE));
         entityManager.persist(template);
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Office", 20, 3);
@@ -1171,7 +1171,7 @@ class ProjectControllerTest {
 
     @Test
     void projectTotalsExcludeIncompleteRoomsInsteadOfFailing() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room complete = new Room("Complete", 20, 3);
@@ -1192,7 +1192,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesProjectAirflowTotals() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Bathroom",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(100.0)),
@@ -1200,7 +1200,7 @@ class ProjectControllerTest {
         entityManager.persist(template);
         entityManager.flush();
 
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Bathroom", 8.0, 2.5);
@@ -1222,7 +1222,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesFloorAirflowTotals() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Occupied room",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(80.0)),
@@ -1230,7 +1230,7 @@ class ProjectControllerTest {
         entityManager.persist(template);
         entityManager.flush();
 
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Ward", 20.0, 3.0);
@@ -1256,7 +1256,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesBuildingAirflowTotals() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Occupied room",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(80.0)),
@@ -1264,7 +1264,7 @@ class ProjectControllerTest {
         entityManager.persist(template);
         entityManager.flush();
 
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Ward", 20.0, 3.0);
@@ -1288,7 +1288,7 @@ class ProjectControllerTest {
 
     @Test
     void retrievesVentilationSystemAirflowTotals() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Ward", 20.0, 3.0);
@@ -1318,7 +1318,7 @@ class ProjectControllerTest {
 
     @Test
     void listsVentilationSystemMembersAndRemovesThem() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Ward", 20.0, 3.0);
@@ -1361,7 +1361,7 @@ class ProjectControllerTest {
 
     @Test
     void deletesRoomAndRemovesItFromVentilationSystems() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room ward = new Room("Ward", 20.0, 3.0);
@@ -1388,7 +1388,7 @@ class ProjectControllerTest {
 
     @Test
     void deletesFloorAndBuildingWithEverythingInsideAndCleansSystems() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor ground = new Floor("Ground floor");
         Floor first = new Floor("First floor");
@@ -1425,7 +1425,7 @@ class ProjectControllerTest {
 
     @Test
     void deletesProjectWithEverythingInside() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         floor.addRoom(new Room("Ward", 20.0, 3.0));
@@ -1443,7 +1443,7 @@ class ProjectControllerTest {
 
     @Test
     void returnsNotFoundWhenDeletingUnknownHierarchyItems() throws Exception {
-        Project project = projectRepository.saveAndFlush(new Project("Hospital"));
+        Project project = projectRepository.saveAndFlush(ownedProject("Hospital"));
 
         mockMvc.perform(delete("/api/projects/{id}", 999999)).andExpect(status().isNotFound());
         mockMvc.perform(delete("/api/projects/{p}/buildings/{b}", project.getId(), 999999))
@@ -1456,7 +1456,7 @@ class ProjectControllerTest {
 
     @Test
     void deletesAVentilationSystemWithoutDeletingItsRooms() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Ward", 20.0, 3.0);
@@ -1481,7 +1481,7 @@ class ProjectControllerTest {
 
     @Test
     void renamesProjectBuildingFloorAndVentilationSystem() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Building annex = new Building("Annex");
         Floor floor = new Floor("Ground floor");
@@ -1519,7 +1519,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsBlankAndUnknownRenames() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         project.addBuilding(building);
         projectRepository.saveAndFlush(project);
@@ -1537,7 +1537,7 @@ class ProjectControllerTest {
 
     @Test
     void rejectsRenamingABuildingToASiblingName() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         project.addBuilding(building);
         project.addBuilding(new Building("Annex"));
@@ -1550,8 +1550,8 @@ class ProjectControllerTest {
 
     @Test
     void rejectsRenamingAProjectToAnExistingName() throws Exception {
-        Project project = projectRepository.saveAndFlush(new Project("Hospital"));
-        projectRepository.saveAndFlush(new Project("Clinic"));
+        Project project = projectRepository.saveAndFlush(ownedProject("Hospital"));
+        projectRepository.saveAndFlush(ownedProject("Clinic"));
 
         mockMvc.perform(put("/api/projects/{p}", project.getId())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Clinic\"}"))
@@ -1560,7 +1560,7 @@ class ProjectControllerTest {
 
     @Test
     void createsVentilationSystem() throws Exception {
-        Project project = projectRepository.saveAndFlush(new Project("Hospital"));
+        Project project = projectRepository.saveAndFlush(ownedProject("Hospital"));
 
         mockMvc.perform(post(
                 "/api/projects/{projectId}/ventilation-systems",
@@ -1576,7 +1576,7 @@ class ProjectControllerTest {
 
     @Test
     void assignsRoomToVentilationSystem() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Ward", 20.0, 3.0);
@@ -1615,7 +1615,7 @@ class ProjectControllerTest {
 
     @Test
     void assignsFloorToVentilationSystem() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Ward", 20.0, 3.0);
@@ -1653,7 +1653,7 @@ class ProjectControllerTest {
 
     @Test
     void assignsBuildingToVentilationSystem() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room room = new Room("Ward", 20.0, 3.0);
@@ -1690,7 +1690,7 @@ class ProjectControllerTest {
 
     @Test
     void listsVentilationSystemsForProject() throws Exception {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         project.addVentilationSystem(new VentilationSystem("AHU-1"));
         Project savedProject = projectRepository.saveAndFlush(project);
 

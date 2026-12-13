@@ -7,6 +7,8 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -25,6 +27,11 @@ public class VentilationCriteriaTemplate {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // The user who owns this record; only they can see or change it.
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private AppUser owner;
 
     // Stores the user-defined template name.
     @Column(nullable = false)
@@ -46,6 +53,14 @@ public class VentilationCriteriaTemplate {
     // Caches the immutable calculation model reconstructed from persisted rows.
     @Transient
     private VentilationCriteriaSet criteriaSetCache;
+
+    public AppUser getOwner() {
+        return owner;
+    }
+
+    public void setOwner(AppUser owner) {
+        this.owner = owner;
+    }
 
     // Allows JPA to create template instances when loading them.
     protected VentilationCriteriaTemplate() {

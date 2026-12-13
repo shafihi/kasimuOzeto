@@ -39,16 +39,18 @@ public class ProjectController {
 
         @PostMapping
         public ResponseEntity<ProjectResponse> createProject(
-                        @Valid @RequestBody CreateProjectRequest request) {
-                Project project = projectService.createProject(request.name());
+                        @Valid @RequestBody CreateProjectRequest request,
+                        @org.springframework.security.core.annotation.AuthenticationPrincipal io.github.shafihi.ventschedule.security.AuthenticatedUser user) {
+                Project project = projectService.createProject(request.name(), user.id());
                 ProjectResponse response = toResponse(project);
                 return ResponseEntity.status(HttpStatus.CREATED).body(response);
         }
 
         @GetMapping
         public List<ProjectSummaryResponse> getProjects(
-                        @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean archived) {
-                return projectService.getProjects(archived).stream()
+                        @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean archived,
+                        @org.springframework.security.core.annotation.AuthenticationPrincipal io.github.shafihi.ventschedule.security.AuthenticatedUser user) {
+                return projectService.getProjects(user.id(), archived).stream()
                                 .map(project -> new ProjectSummaryResponse(project.getId(), project.getName()))
                                 .toList();
         }

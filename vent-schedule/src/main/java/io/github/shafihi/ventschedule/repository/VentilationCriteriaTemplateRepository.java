@@ -15,7 +15,8 @@ public interface VentilationCriteriaTemplateRepository
     @EntityGraph(attributePaths = "criteria")
     Optional<VentilationCriteriaTemplate> findById(Long id);
 
-    @Override
     @EntityGraph(attributePaths = "criteria")
-    List<VentilationCriteriaTemplate> findAll();
+    List<VentilationCriteriaTemplate> findByOwnerId(Long ownerId);
+
+    boolean existsByIdAndOwnerId(Long id, Long ownerId);
 }

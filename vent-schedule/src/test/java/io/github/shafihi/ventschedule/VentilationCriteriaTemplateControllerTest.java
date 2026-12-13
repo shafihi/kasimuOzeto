@@ -33,7 +33,7 @@ import io.github.shafihi.ventschedule.domain.VentilationCriteriaTemplate;
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Transactional
-class VentilationCriteriaTemplateControllerTest {
+class VentilationCriteriaTemplateControllerTest extends SignedInTestBase {
 
     @Autowired
     private MockMvc mockMvc;
@@ -102,7 +102,7 @@ class VentilationCriteriaTemplateControllerTest {
 
     @Test
     void retrievesReusableCriteriaTemplateById() throws Exception {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 "Bathroom",
                 new VentilationCriteriaSet(
                         List.of(new FixedFlowCriterion(30.0)),
@@ -120,7 +120,7 @@ class VentilationCriteriaTemplateControllerTest {
     }
 
     private VentilationCriteriaTemplate persistTemplate(String name) {
-        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(
+        VentilationCriteriaTemplate template = ownedTemplate(
                 name,
                 new VentilationCriteriaSet(List.of(new FixedFlowCriterion(30.0)), CriteriaCombination.SUM));
         entityManager.persist(template);
@@ -129,7 +129,7 @@ class VentilationCriteriaTemplateControllerTest {
     }
 
     private Project persistProjectWithRoomsUsing(VentilationCriteriaTemplate template, int roomCount) {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         for (int i = 0; i < roomCount; i++) {

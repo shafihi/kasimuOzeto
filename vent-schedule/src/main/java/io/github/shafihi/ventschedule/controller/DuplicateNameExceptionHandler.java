@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class DuplicateNameExceptionHandler {
     private static final Set<String> NAME_INDEXES = Set.of(
-            "uq_projects_normalized_name",
-            "uq_criteria_templates_normalized_name",
+            "uq_projects_owner_normalized_name",
+            "uq_criteria_templates_owner_normalized_name",
             "uq_buildings_parent_normalized_name",
             "uq_floors_parent_normalized_name",
             "uq_rooms_parent_normalized_name",

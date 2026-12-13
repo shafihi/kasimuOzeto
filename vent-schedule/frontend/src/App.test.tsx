@@ -758,6 +758,7 @@ test('creates a project and displays it in the list', async () => {
 
   expect(await screen.findByRole('button', { name: 'New Hospital' })).not.toBeNull()
   expect(screen.queryByRole('textbox', { name: 'Project name' })).toBeNull()
+  expect(fetchMock).toHaveBeenCalledWith('/api/projects/1')
   expect(fetchMock).toHaveBeenCalledWith('/api/projects', expect.objectContaining({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -892,6 +893,7 @@ test('creates a building in the selected project', async () => {
 
   expect(await screen.findByRole('button', { name: 'Main block' })).not.toBeNull()
   expect(screen.queryByRole('textbox', { name: 'Building name' })).toBeNull()
+  expect(within(screen.getByRole('main')).getByRole('button', { name: 'Create floor' })).not.toBeNull()
   expect(fetchMock).toHaveBeenCalledWith('/api/projects/1/buildings', expect.objectContaining({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -936,6 +938,7 @@ test('creates a floor in a building', async () => {
 
   expect(await screen.findByRole('button', { name: 'Ground floor' })).not.toBeNull()
   expect(within(building).queryByRole('textbox', { name: 'Floor name' })).toBeNull()
+  expect(within(screen.getByRole('main')).getByRole('button', { name: 'Create room' })).not.toBeNull()
   expect(fetchMock).toHaveBeenCalledWith('/api/projects/1/buildings/10/floors', expect.objectContaining({
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1127,6 +1130,7 @@ test('creates a room in the selected floor', async () => {
       body: JSON.stringify({ name: 'Reception', areaM2: 20, heightM: 3 }),
     }),
   )
+  expect(screen.getByRole('button', { name: 'Reception' }).getAttribute('aria-current')).toBe('true')
 })
 
 test('rejects a room with a non-positive area without sending a request', async () => {
@@ -1924,4 +1928,16 @@ test('offers an Excel export download for the open project', async () => {
   const link = await screen.findByRole('link', { name: 'Export to Excel' })
   expect(link.getAttribute('href')).toBe('/api/projects/1/export')
   expect(link.hasAttribute('download')).toBe(true)
+})
+
+test('shows the signed-in email and a log out button when given them', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [] })))
+  const onLogout = vi.fn()
+
+  render(<App userEmail="ada@example.com" onLogout={onLogout} />)
+
+  expect(screen.getByText('ada@example.com')).not.toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Log out' }))
+  expect(onLogout).toHaveBeenCalledTimes(1)
+  await screen.findByText('No projects yet.')
 })

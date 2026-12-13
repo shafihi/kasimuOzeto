@@ -16,26 +16,32 @@ import io.github.shafihi.ventschedule.domain.VentilationCriteriaSet;
 import io.github.shafihi.ventschedule.domain.VentilationMode;
 import io.github.shafihi.ventschedule.domain.VentilationSystem;
 import io.github.shafihi.ventschedule.repository.ProjectRepository;
+import io.github.shafihi.ventschedule.repository.AppUserRepository;
 import io.github.shafihi.ventschedule.repository.VentilationCriteriaTemplateRepository;
 
 @Service
 public class ProjectService {
     private final ProjectRepository projectRepository;
     private final VentilationCriteriaTemplateRepository criteriaTemplateRepository;
+    private final AppUserRepository userRepository;
 
     public ProjectService(
             ProjectRepository projectRepository,
-            VentilationCriteriaTemplateRepository criteriaTemplateRepository) {
+            VentilationCriteriaTemplateRepository criteriaTemplateRepository,
+            AppUserRepository userRepository) {
+        this.userRepository = userRepository;
         this.projectRepository = projectRepository;
         this.criteriaTemplateRepository = criteriaTemplateRepository;
     }
 
-    public Project createProject(String name) {
-        return projectRepository.save(new Project(name));
+    public Project createProject(String name, Long ownerId) {
+        Project project = new Project(name);
+        project.setOwner(userRepository.getReferenceById(ownerId));
+        return projectRepository.save(project);
     }
 
-    public List<Project> getProjects(boolean archived) {
-        return projectRepository.findByArchived(archived);
+    public List<Project> getProjects(Long ownerId, boolean archived) {
+        return projectRepository.findByOwnerIdAndArchived(ownerId, archived);
     }
 
     // Returns false when the project does not exist.
@@ -155,6 +161,8 @@ public class ProjectService {
             Long criteriaTemplateId) {
         return findRoom(projectId, buildingId, floorId, roomId)
                 .flatMap(room -> criteriaTemplateRepository.findById(criteriaTemplateId)
+                        .filter(template -> projectRepository.existsByIdAndOwnerId(
+                                projectId, template.getOwner().getId()))
                         .map(template -> {
                             room.setCriteriaTemplate(template);
                             projectRepository.flush();

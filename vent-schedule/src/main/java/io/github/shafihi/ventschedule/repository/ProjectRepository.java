@@ -8,5 +8,7 @@ import java.util.List;
 
 public interface ProjectRepository extends JpaRepository<Project, Long> {
 
-    List<Project> findByArchived(boolean archived);
+    List<Project> findByOwnerIdAndArchived(Long ownerId, boolean archived);
+
+    boolean existsByIdAndOwnerId(Long id, Long ownerId);
 }

@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import io.github.shafihi.ventschedule.domain.VentilationCriteriaSet;
 import io.github.shafihi.ventschedule.domain.VentilationCriteriaTemplate;
+import io.github.shafihi.ventschedule.repository.AppUserRepository;
 import io.github.shafihi.ventschedule.repository.RoomRepository;
 import io.github.shafihi.ventschedule.repository.VentilationCriteriaTemplateRepository;
 
@@ -17,8 +18,12 @@ public class VentilationCriteriaTemplateService {
 
     private final RoomRepository roomRepository;
 
+    private final AppUserRepository userRepository;
+
     public VentilationCriteriaTemplateService(
-            VentilationCriteriaTemplateRepository repository, RoomRepository roomRepository) {
+            VentilationCriteriaTemplateRepository repository, RoomRepository roomRepository,
+            AppUserRepository userRepository) {
+        this.userRepository = userRepository;
         this.repository = repository;
         this.roomRepository = roomRepository;
     }
@@ -60,13 +65,15 @@ public class VentilationCriteriaTemplateService {
     }
 
     @Transactional
-    public VentilationCriteriaTemplate create(String name, VentilationCriteriaSet criteriaSet) {
-        return repository.saveAndFlush(new VentilationCriteriaTemplate(name, criteriaSet));
+    public VentilationCriteriaTemplate create(String name, VentilationCriteriaSet criteriaSet, Long ownerId) {
+        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(name, criteriaSet);
+        template.setOwner(userRepository.getReferenceById(ownerId));
+        return repository.saveAndFlush(template);
     }
 
     @Transactional(readOnly = true)
-    public List<VentilationCriteriaTemplate> findAll() {
-        return repository.findAll();
+    public List<VentilationCriteriaTemplate> findAll(Long ownerId) {
+        return repository.findByOwnerId(ownerId);
     }
 
     @Transactional(readOnly = true)

@@ -479,7 +479,7 @@ function RoomDetails({ projectId, buildingId, floorId, room, onUpdated }: {
   )
 }
 
-function App() {
+function App({ userEmail, onLogout }: { userEmail?: string; onLogout?: () => void }) {
   const [theme, setTheme] = useState<Theme>(readTheme)
   const [section, setSection] = useState<'projects' | 'criteria'>('projects')
   const [projectList, setProjectList] = useState<ProjectListState>({ status: 'loading' })
@@ -635,6 +635,7 @@ function App() {
         : current)
       setProjectName('')
       setShowProjectForm(false)
+      selectProject(data.id)
     } catch (error) {
       console.error('Unable to create project', error)
       setCreateError('Unable to create project.')
@@ -680,6 +681,8 @@ function App() {
         : current)
       setBuildingName('')
       setShowBuildingForm(false)
+      setExpandedBuildings((current) => new Set(current).add(data.id))
+      setSelection({ kind: 'building', buildingId: data.id })
     } catch (error) {
       console.error('Unable to create building', error)
       setBuildingError('Unable to create building.')
@@ -733,6 +736,9 @@ function App() {
         : current)
       setFloorNames((current) => ({ ...current, [buildingId]: '' }))
       setFloorFormBuildingId(null)
+      setExpandedBuildings((current) => new Set(current).add(buildingId))
+      setExpandedFloors((current) => new Set(current).add(data.id))
+      setSelection({ kind: 'floor', buildingId, floorId: data.id })
     } catch (error) {
       console.error('Unable to create floor', error)
       setFloorError({ buildingId, message: 'Unable to create floor.' })
@@ -1114,7 +1120,12 @@ function App() {
             revision={openProject} />
           <RoomCreationForm projectId={projectId} buildingId={selectedBuilding.id} floorId={selectedFloor.id}
             busy={creatingRoom} onBusyChange={setCreatingRoom}
-            onCreated={(room) => updateFloorRooms(projectId, selectedBuilding.id, selectedFloor.id, (rooms) => [...rooms, room])} />
+            onCreated={(room) => {
+              updateFloorRooms(projectId, selectedBuilding.id, selectedFloor.id, (rooms) => [...rooms, room])
+              setExpandedBuildings((current) => new Set(current).add(selectedBuilding.id))
+              setExpandedFloors((current) => new Set(current).add(selectedFloor.id))
+              setSelection({ kind: 'room', buildingId: selectedBuilding.id, floorId: selectedFloor.id, roomId: room.id })
+            }} />
           {selectedFloor.rooms.length === 0 && <p className="mt-2 mb-0">No rooms yet.</p>}
         </>
       )
@@ -1209,6 +1220,8 @@ function App() {
             <option value="light">Light</option>
             <option value="dark">Dark</option>
           </select>
+          {userEmail && <span className="text-body-secondary small ms-2">{userEmail}</span>}
+          {onLogout && <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onLogout}>Log out</button>}
         </div>
       </header>
       <div className="container-fluid">

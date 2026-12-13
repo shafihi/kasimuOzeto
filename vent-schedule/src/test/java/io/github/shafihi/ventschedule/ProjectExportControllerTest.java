@@ -36,7 +36,7 @@ import io.github.shafihi.ventschedule.repository.ProjectRepository;
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Transactional
-class ProjectExportControllerTest {
+class ProjectExportControllerTest extends SignedInTestBase {
     private static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     @Autowired
@@ -46,7 +46,7 @@ class ProjectExportControllerTest {
     private ProjectRepository projectRepository;
 
     private Project persistProject() {
-        Project project = new Project("Hospital");
+        Project project = ownedProject("Hospital");
         Building building = new Building("Main block");
         Floor floor = new Floor("Ground floor");
         Room ward = new Room("Ward", 20.0, 3.0);
@@ -121,7 +121,7 @@ class ProjectExportControllerTest {
 
     @Test
     void keepsUnsafeCharactersOutOfTheDownloadFileName() throws Exception {
-        Project project = projectRepository.saveAndFlush(new Project("A\"B\r\nC/D"));
+        Project project = projectRepository.saveAndFlush(ownedProject("A\"B\r\nC/D"));
 
         mockMvc.perform(get("/api/projects/{id}/export", project.getId()))
                 .andExpect(status().isOk())

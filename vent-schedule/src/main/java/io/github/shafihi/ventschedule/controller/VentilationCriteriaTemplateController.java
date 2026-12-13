@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.github.shafihi.ventschedule.domain.VentilationCriteriaSet;
 import io.github.shafihi.ventschedule.domain.VentilationCriteriaTemplate;
+import io.github.shafihi.ventschedule.security.AuthenticatedUser;
 import io.github.shafihi.ventschedule.service.VentilationCriteriaTemplateService;
 
 @RestController
@@ -31,14 +33,15 @@ public class VentilationCriteriaTemplateController {
 
     @PostMapping
     public ResponseEntity<CriteriaTemplateResponse> create(
-            @Valid @RequestBody CreateCriteriaTemplateRequest request) {
-        VentilationCriteriaTemplate template = service.create(request.name(), request.criteriaSet());
+            @Valid @RequestBody CreateCriteriaTemplateRequest request,
+            @AuthenticationPrincipal AuthenticatedUser user) {
+        VentilationCriteriaTemplate template = service.create(request.name(), request.criteriaSet(), user.id());
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(template));
     }
 
     @GetMapping
-    public List<CriteriaTemplateResponse> getAll() {
-        return service.findAll().stream()
+    public List<CriteriaTemplateResponse> getAll(@AuthenticationPrincipal AuthenticatedUser user) {
+        return service.findAll(user.id()).stream()
                 .map(this::toResponse)
                 .toList();
     }
