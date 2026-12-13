@@ -64,11 +64,13 @@
     })
     .then(data => {
       thisForm.querySelector('.loading').classList.remove('d-block');
-      if (data.trim() == 'OK') {
+      let result = null;
+      try { result = JSON.parse(data); } catch (e) { /* plain-text reply */ }
+      if (data.trim() == 'OK' || (result && result.success === true)) {
         thisForm.querySelector('.sent-message').classList.add('d-block');
         thisForm.reset(); 
       } else {
-        throw new Error(data ? data : 'Form submission failed and no error message returned from: ' + action); 
+        throw new Error(result && result.message ? result.message : data ? data : 'Form submission failed and no error message returned from: ' + action); 
       }
     })
     .catch((error) => {
