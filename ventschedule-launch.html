@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starting VentSchedule…</title>
+  <link href="assets/img/favicon.png" rel="icon">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #2c3e50;
+      text-align: center;
+    }
+    main { max-width: 28rem; padding: 1.5rem; }
+    .spinner {
+      width: 3.5rem;
+      height: 3.5rem;
+      margin: 0 auto 1.5rem;
+      border: 0.4rem solid #d5dbe3;
+      border-top-color: #0d6efd;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    a { color: #0d6efd; }
+  </style>
+</head>
+<body>
+  <main role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h1>Starting VentSchedule…</h1>
+    <p>
+      This demo runs on free hosting that sleeps when idle, so it can take up to
+      a minute to wake up. You'll be taken there automatically.
+    </p>
+    <p><small>Not redirected? <a id="manual" href="https://ventschedule.onrender.com">Open VentSchedule</a></small></p>
+  </main>
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=https://ventschedule.onrender.com">
+  </noscript>
+  <script>
+    (function () {
+      var target = "https://ventschedule.onrender.com";
+      var maxWaitMs = 90000;
+      var started = Date.now();
+      var done = false;
+
+      function go() {
+        if (done) return;
+        done = true;
+        window.location.replace(target);
+      }
+
+      // no-cors: we can't read the reply, but the promise only resolves once the server answers.
+      fetch(target + "/?wake=" + started, { mode: "no-cors", cache: "no-store" })
+        .then(go)
+        .catch(function () {
+          setTimeout(go, Math.max(0, maxWaitMs - (Date.now() - started)));
+        });
+
+      setTimeout(go, maxWaitMs);
+    })();
+  </script>
+</body>
+</html>
