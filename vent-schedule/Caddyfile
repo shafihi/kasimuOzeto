@@ -1,0 +1,4 @@
+# With a real domain, Caddy gets and renews the HTTPS certificate automatically.
+{$DOMAIN} {
+	reverse_proxy app:8080
+}

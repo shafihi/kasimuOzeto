@@ -56,6 +56,19 @@ npm run dev
 
 Open `http://localhost:5173`. Requests to `/api` are proxied to the backend.
 
+## Running it with Docker
+
+One command runs the whole app (Spring Boot + React + PostgreSQL + a Caddy HTTPS proxy):
+
+```bash
+cp .env.example .env        # then set POSTGRES_PASSWORD
+docker compose up -d --build
+```
+
+Open `http://localhost` (or the `HTTP_PORT` you set). Data is kept in a Docker volume. On a
+server, set `DOMAIN` to your domain and `COOKIE_SECURE=true` in `.env`; Caddy then obtains an
+HTTPS certificate automatically.
+
 ## Tests
 
 ```bash
@@ -65,7 +78,7 @@ npm test             # frontend, from vent-schedule/frontend/
 
 ## Status and limitations
 
-- Single-user: there is no login or user accounts yet.
+- Accounts use email and password. There is no password reset or email verification yet.
 - The calculations are an aid, not a substitute for professional judgement. Results must be
   checked by a qualified engineer.
 
