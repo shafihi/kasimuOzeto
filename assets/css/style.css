@@ -462,12 +462,8 @@ section {
   border: 1px solid #fffdfd;
   padding: 10px;
   border-radius: 25%;
-  height: 100px; /* Maintain consistent height */
-}
-
-/* Wide logos (e.g. Docker) are fitted into a square so the tile matches the others. */
-#skills-images img[alt="Docker"] {
-  width: 100px;
+  height: 100px;
+  width: 100px; /* Every tile is the same square; logos are scaled to fit inside it. */
   object-fit: contain;
 }
 
