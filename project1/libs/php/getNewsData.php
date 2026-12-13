@@ -1,8 +1,12 @@
 <?php
+require_once __DIR__ . '/getSecret.php';
 // Function to fetch news from NewsData.io API
 function fetchNews($country) {
     // Your API key
-    $apiKey = 'pub_380072839f16a58f7c6f8b205759958528416';
+    $apiKey = getSecret('NEWSDATA_KEY');
+    if (!$apiKey) {
+        return json_encode(['error' => 'News API key is not configured']);
+    }
 
     // API endpoint URL for fetching news
     $url = "https://newsdata.io/api/1/news?apikey={$apiKey}&country={$country}";

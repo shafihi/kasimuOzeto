@@ -1,10 +1,14 @@
 <?php
+require_once __DIR__ . '/getSecret.php';
 // libs/php/getNews.php
 
 // Function to fetch news from an API
 function fetchNews($countryCode) {
     //  API endpoint URL for fetching news
-    $apiKey = '409912cac1304dbb964d62e51f49a057';
+    $apiKey = getSecret('NEWSAPI_KEY');
+    if (!$apiKey) {
+        return json_encode(['error' => 'News API key is not configured']);
+    }
     $url = "https://newsapi.org/v2/top-headlines?country={$countryCode}&apiKey={$apiKey}";
 
     // Initialises cURL session

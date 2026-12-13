@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/getSecret.php';
 
 header('Content-Type: application/json');
 
@@ -93,8 +94,8 @@ if ($currencyCode === 'USD') {
         respondWithError('Currency not found', 404);
     }
 
-$apiKey = getenv('ALLRATESTODAY_API_KEY');
-    if ($apiKey === false || trim($apiKey) === '') {
+$apiKey = getSecret('ALLRATESTODAY_API_KEY');
+    if (!$apiKey) {
         respondWithError('AllRatesToday API key is not configured', 500);
     }
 

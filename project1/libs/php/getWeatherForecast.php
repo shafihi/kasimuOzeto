@@ -1,7 +1,8 @@
 <?php
+require_once __DIR__ . '/getSecret.php';
 
 // WeatherAPI.com API key
-$apiKey = 'dfc3972720fe4d44873161240240102';
+$apiKey = getSecret('WEATHERAPI_KEY');
 
 // Function to fetch weather forecast data for a specific location using latitude and longitude
 function fetchWeatherForecast($latitude, $longitude) {

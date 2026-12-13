@@ -24,5 +24,6 @@ dropdown or by the user's current location, on an interactive map.
 1. From the repository root, run `npm install` to install the front-end libraries.
 2. Serve the repository root with PHP, for example `php -S localhost:8000`, and open
    `http://localhost:8000/project1/`.
-3. Provide your own API credentials for the services above. The currency endpoint reads the
-   `ALLRATESTODAY_API_KEY` environment variable.
+3. Provide your own API credentials for the services above: copy `libs/php/config.example.php`
+   to `libs/php/config.php` (not committed) and fill in the keys. Each key can alternatively be
+   set as an environment variable of the same name.
