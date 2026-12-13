@@ -44,4 +44,26 @@ public class VentilationCriteriaTemplateTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new VentilationCriteriaTemplate("Bathroom", null));
     }
+
+    @Test
+    void replacingTheCriteriaSetChangesTheEffectiveCriteriaTest() {
+        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate("Bathroom",
+                new VentilationCriteriaSet(List.of(new FixedFlowCriterion(6.0)), CriteriaCombination.SUM));
+        VentilationCriteriaSet replacement = new VentilationCriteriaSet(
+                List.of(new FixedFlowCriterion(10.0), new AirChangesPerHourCriterion(4.0)),
+                CriteriaCombination.COMPARE);
+
+        template.replaceCriteriaSet(replacement);
+
+        org.junit.jupiter.api.Assertions.assertEquals(CriteriaCombination.COMPARE, template.criteriaSet().combination());
+        org.junit.jupiter.api.Assertions.assertEquals(2, template.criteriaSet().criteria().size());
+    }
+
+    @Test
+    void rejectsReplacingWithANullCriteriaSetTest() {
+        VentilationCriteriaTemplate template = new VentilationCriteriaTemplate("Bathroom",
+                new VentilationCriteriaSet(List.of(new FixedFlowCriterion(6.0)), CriteriaCombination.SUM));
+
+        assertThrows(IllegalArgumentException.class, () -> template.replaceCriteriaSet(null));
+    }
 }

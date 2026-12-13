@@ -97,6 +97,19 @@ public class VentilationCriteriaTemplate {
         this.name = newName;
     }
 
+    // Replaces the combination and all criteria; the new criteria get new identities.
+    public void replaceCriteriaSet(VentilationCriteriaSet criteriaSet) {
+        if (criteriaSet == null) {
+            throw new IllegalArgumentException("Criteria set must not be null.");
+        }
+        this.combination = criteriaSet.combination();
+        this.criteria.clear();
+        for (VentilationCriterion criterion : criteriaSet.criteria()) {
+            this.criteria.add(PersistedVentilationCriterion.fromDomain(criterion));
+        }
+        this.criteriaSetCache = criteriaSet;
+    }
+
     // Returns the template name.
     public String name() {
         return name;

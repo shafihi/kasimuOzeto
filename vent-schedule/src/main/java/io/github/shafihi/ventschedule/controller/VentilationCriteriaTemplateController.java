@@ -67,6 +67,14 @@ public class VentilationCriteriaTemplateController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    @PutMapping("/{id}/criteria")
+    public ResponseEntity<CriteriaTemplateResponse> edit(
+            @PathVariable Long id, @Valid @RequestBody CreateCriteriaTemplateRequest request) {
+        return service.edit(id, request.name(), request.criteriaSet())
+                .map(template -> ResponseEntity.ok(toResponse(template)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(
             @PathVariable Long id,

@@ -1941,3 +1941,38 @@ test('shows the signed-in email and a log out button when given them', async () 
   expect(onLogout).toHaveBeenCalledTimes(1)
   await screen.findByText('No projects yet.')
 })
+
+test('edits the criteria and combination of an existing template', async () => {
+  const original = {
+    id: 1, name: 'Bathroom', combination: 'SUM',
+    criteria: [{ id: '550e8400-e29b-41d4-a716-446655440000', type: 'AIR_CHANGES_PER_HOUR', value: 6 }],
+  }
+  const edited = {
+    id: 1, name: 'Bathroom', combination: 'COMPARE',
+    criteria: [{ id: '550e8400-e29b-41d4-a716-446655440001', type: 'AIR_CHANGES_PER_HOUR', value: 9 }],
+  }
+  const fetchMock = vi.fn(async (url: string, options?: RequestInit) => {
+    if (url === '/api/projects') return { ok: true, json: async () => [] }
+    if (url === '/api/criteria-templates') return { ok: true, json: async () => [original] }
+    if (url === '/api/criteria-templates/1/criteria' && options?.method === 'PUT') return { ok: true, json: async () => edited }
+    if (url.endsWith('/airflow-totals')) return { ok: true, json: async () => ({ supplyLps: 0, extractLps: 0, incompleteRoomCount: 0 }) }
+    if (url.endsWith('/ventilation-systems')) return { ok: true, json: async () => [] }
+    throw new Error(`Unexpected request: ${url}`)
+  })
+  vi.stubGlobal('fetch', fetchMock)
+
+  render(<App />)
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' }))
+    .getByRole('button', { name: 'Criteria templates' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit template Bathroom' }))
+  fireEvent.change(screen.getByRole('combobox', { name: 'Combine criteria' }), { target: { value: 'COMPARE' } })
+  fireEvent.change(screen.getByRole('spinbutton', { name: 'Value' }), { target: { value: '9' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+  expect(await screen.findByText('Compare and choose')).not.toBeNull()
+  expect(screen.getByText(/: 9$/)).not.toBeNull()
+  expect(fetchMock).toHaveBeenCalledWith('/api/criteria-templates/1/criteria', expect.objectContaining({
+    method: 'PUT',
+    body: JSON.stringify({ name: 'Bathroom', combination: 'COMPARE', criteria: [{ type: 'AIR_CHANGES_PER_HOUR', value: 9 }] }),
+  }))
+})

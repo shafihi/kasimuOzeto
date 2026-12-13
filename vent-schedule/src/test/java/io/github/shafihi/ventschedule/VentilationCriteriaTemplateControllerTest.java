@@ -214,4 +214,53 @@ class VentilationCriteriaTemplateControllerTest extends SignedInTestBase {
         mockMvc.perform(get("/api/criteria-templates/{id}/usage", 999999)).andExpect(status().isNotFound());
         mockMvc.perform(delete("/api/criteria-templates/{id}", 999999)).andExpect(status().isNotFound());
     }
+
+    @Test
+    void editsATemplatesCriteriaAndCombination() throws Exception {
+        VentilationCriteriaTemplate template = persistTemplate("Bathroom");
+        Project project = persistProjectWithRoomsUsing(template, 1);
+        Room room = project.getBuildings().get(0).getFloors().get(0).getRooms().get(0);
+        room.setSelectedCriterionId(template.criteriaSet().criteria().get(0).id());
+        entityManager.flush();
+        entityManager.clear();
+
+        mockMvc.perform(put("/api/criteria-templates/{id}/criteria", template.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "Bathroom v2", "combination": "COMPARE",
+                         "criteria": [{"type": "AIR_CHANGES_PER_HOUR", "value": 8.0},
+                                      {"type": "FIXED_FLOW", "value": 12.0}]}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Bathroom v2"))
+                .andExpect(jsonPath("$.combination").value("COMPARE"))
+                .andExpect(jsonPath("$.criteria.length()").value(2));
+
+        entityManager.clear();
+        mockMvc.perform(get("/api/criteria-templates/{id}", template.getId()))
+                .andExpect(jsonPath("$.criteria[0].type").value("AIR_CHANGES_PER_HOUR"))
+                .andExpect(jsonPath("$.criteria[0].value").value(8.0));
+        Room reloaded = entityManager.find(Room.class, room.getId());
+        org.junit.jupiter.api.Assertions.assertNull(reloaded.getSelectedCriterionId());
+    }
+
+    @Test
+    void editingAMissingTemplateReturnsNotFound() throws Exception {
+        mockMvc.perform(put("/api/criteria-templates/{id}/criteria", 999999)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "X", "combination": "SUM",
+                         "criteria": [{"type": "FIXED_FLOW", "value": 1.0}]}
+                        """))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void editingWithNoCriteriaIsRejected() throws Exception {
+        VentilationCriteriaTemplate template = persistTemplate("Bathroom");
+        mockMvc.perform(put("/api/criteria-templates/{id}/criteria", template.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\": \"X\", \"combination\": \"SUM\", \"criteria\": []}"))
+                .andExpect(status().isBadRequest());
+    }
 }

@@ -300,6 +300,11 @@ public class Room {
         this.selectedCriterionId = selectedCriterionId;
     }
 
+    // Forgets the chosen criterion, e.g. when the criteria it came from were replaced.
+    public void clearSelectedCriterion() {
+        this.selectedCriterionId = null;
+    }
+
     // Returns the selected criterion ID, or null if no criterion is selected.
     public UUID getSelectedCriterionId() {
         return selectedCriterionId;

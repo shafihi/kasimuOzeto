@@ -64,6 +64,18 @@ public class VentilationCriteriaTemplateService {
         });
     }
 
+    // Renames the template and replaces its criteria; rooms that had picked one of the old criteria lose that choice.
+    @Transactional
+    public Optional<VentilationCriteriaTemplate> edit(Long id, String name, VentilationCriteriaSet criteriaSet) {
+        return repository.findById(id).map(template -> {
+            template.rename(name);
+            template.replaceCriteriaSet(criteriaSet);
+            roomRepository.findByCriteriaTemplateId(id).forEach(room -> room.clearSelectedCriterion());
+            repository.flush();
+            return template;
+        });
+    }
+
     @Transactional
     public VentilationCriteriaTemplate create(String name, VentilationCriteriaSet criteriaSet, Long ownerId) {
         VentilationCriteriaTemplate template = new VentilationCriteriaTemplate(name, criteriaSet);

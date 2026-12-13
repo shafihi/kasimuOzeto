@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AssignCriteriaTemplate, CriteriaTemplates, RoomCriteria, criterionLabels, isCriteriaSet } from './CriteriaTemplates'
-import type { CriteriaSet, TemplateSummary } from './CriteriaTemplates'
+import type { CriteriaSet, CriteriaTemplate, TemplateSummary } from './CriteriaTemplates'
 import { RoomVentilation, describeVentilation, isVentilationConfiguration } from './RoomVentilation'
 import type { VentilationConfiguration } from './RoomVentilation'
 import { RoomAirflow } from './RoomAirflow'
@@ -793,6 +793,32 @@ function App({ userEmail, onLogout }: { userEmail?: string; onLogout?: () => voi
       : current)
   }
 
+  // Rooms using an edited template take its new name and criteria, unless they have their own override.
+  function applyEditedTemplate(template: CriteriaTemplate) {
+    setProjectDetails((current) => current?.status === 'success'
+      ? {
+          status: 'success',
+          project: {
+            ...current.project,
+            buildings: current.project.buildings.map((building) => ({
+              ...building,
+              floors: building.floors.map((floor) => ({
+                ...floor,
+                rooms: floor.rooms.map((room) => room.criteriaTemplate?.id === template.id
+                  ? {
+                      ...room,
+                      criteriaTemplate: { id: template.id, name: template.name },
+                      effectiveCriteria: room.criteriaOverride ?? { combination: template.combination, criteria: template.criteria },
+                      selectedCriterionId: null,
+                    }
+                  : room),
+              })),
+            })),
+          },
+        }
+      : current)
+  }
+
   function updateFloorRooms(projectId: number, buildingId: number, floorId: number, update: (rooms: Room[]) => Room[]) {
     updateProjectBuildings(projectId, (buildings) => buildings.map((building) => building.id === buildingId
       ? {
@@ -1233,7 +1259,7 @@ function App({ userEmail, onLogout }: { userEmail?: string; onLogout?: () => voi
             </aside>
           )}
           <main className={section === 'projects' ? 'col-12 col-md-8 col-lg-9 p-4' : 'col-12 p-4'}>
-            {section === 'criteria' ? <CriteriaTemplates onTemplateDeleted={clearDeletedTemplate} onTemplateRenamed={renameTemplateOnRooms} /> : renderMainPanel()}
+            {section === 'criteria' ? <CriteriaTemplates onTemplateDeleted={clearDeletedTemplate} onTemplateRenamed={renameTemplateOnRooms} onTemplateEdited={applyEditedTemplate} /> : renderMainPanel()}
           </main>
         </div>
       </div>

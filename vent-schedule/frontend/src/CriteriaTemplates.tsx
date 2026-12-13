@@ -9,7 +9,7 @@ type Criterion = { id: string; type: CriterionType; value: number }
 export type CriteriaSet = { combination: Combination; criteria: Criterion[] }
 type CriteriaRow = { id: number; type: CriterionType; value: string }
 export type TemplateSummary = { id: number; name: string }
-type CriteriaTemplate = TemplateSummary & { combination: Combination; criteria: Criterion[] }
+export type CriteriaTemplate = TemplateSummary & { combination: Combination; criteria: Criterion[] }
 type TemplateState =
   | { status: 'loading' }
   | { status: 'error' }
@@ -118,9 +118,10 @@ function useTemplates(): [TemplateState, (templates: CriteriaTemplate[]) => void
   return [state, (templates) => setState({ status: 'success', templates })]
 }
 
-export function CriteriaTemplates({ onTemplateDeleted, onTemplateRenamed }: {
+export function CriteriaTemplates({ onTemplateDeleted, onTemplateRenamed, onTemplateEdited }: {
   onTemplateDeleted?: (id: number) => void
   onTemplateRenamed?: (id: number, name: string) => void
+  onTemplateEdited?: (template: CriteriaTemplate) => void
 }) {
   const [state, setTemplates] = useTemplates()
   const [open, setOpen] = useState(false)
@@ -129,6 +130,56 @@ export function CriteriaTemplates({ onTemplateDeleted, onTemplateRenamed }: {
   const [rows, setRows] = useState<CriteriaRow[]>([{ id: 1, type: 'AIR_CHANGES_PER_HOUR', value: '' }])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editName, setEditName] = useState('')
+  const [editCombination, setEditCombination] = useState<Combination>('SUM')
+  const [editRows, setEditRows] = useState<CriteriaRow[]>([])
+  const [editSaving, setEditSaving] = useState(false)
+  const [editError, setEditError] = useState<string | null>(null)
+
+  function startEditing(template: CriteriaTemplate) {
+    setEditingId(template.id)
+    setEditName(template.name)
+    setEditCombination(template.combination)
+    setEditRows(template.criteria.map((criterion, index) => ({ id: index + 1, type: criterion.type, value: String(criterion.value) })))
+    setEditError(null)
+  }
+
+  async function saveEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (state.status !== 'success' || editingId === null) return
+    const trimmedName = editName.trim()
+    const criteria = editRows.map((row) => ({ type: row.type, value: Number(row.value) }))
+    if (!trimmedName || criteria.some((criterion) => !Number.isFinite(criterion.value) || criterion.value <= 0)) {
+      setEditError('Enter a template name and a positive value for each criterion.')
+      return
+    }
+    setEditSaving(true)
+    setEditError(null)
+    try {
+      const response = await fetch(`/api/criteria-templates/${editingId}/criteria`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmedName, combination: editCombination, criteria }),
+      })
+      if (response.status === 409) {
+        setEditError('A criteria template with this name already exists.')
+        return
+      }
+      if (!response.ok) throw new Error(`Failed to edit criteria template: ${response.status}`)
+      const data: unknown = await response.json()
+      if (!isTemplate(data)) throw new Error('Invalid edited criteria template response')
+      setTemplates(state.templates.map((t) => t.id === data.id ? data : t))
+      onTemplateEdited?.(data)
+      setEditingId(null)
+    } catch (requestError) {
+      console.error('Unable to edit criteria template', requestError)
+      setEditError('Unable to save changes.')
+    } finally {
+      setEditSaving(false)
+    }
+  }
 
   function reset() {
     setOpen(false)
@@ -201,11 +252,29 @@ export function CriteriaTemplates({ onTemplateDeleted, onTemplateRenamed }: {
             <ul className="list-group">
               {state.templates.map((template) => (
                 <li key={template.id} className="list-group-item">
+                  {editingId === template.id ? (
+                    <form onSubmit={saveEdit} noValidate>
+                      <label htmlFor="edit-template-name" className="form-label">Template name</label>
+                      <input id="edit-template-name" className="form-control mb-2" value={editName}
+                        onChange={(event) => setEditName(event.target.value)} disabled={editSaving} />
+                      <CriteriaFields prefix="edit-template" combination={editCombination} onCombinationChange={setEditCombination}
+                        rows={editRows} onRowsChange={setEditRows} disabled={editSaving} />
+                      <div className="mt-2">
+                        <button type="submit" className="btn btn-primary me-2" disabled={editSaving}>{editSaving ? 'Saving...' : 'Save changes'}</button>
+                        <button type="button" className="btn btn-outline-secondary" disabled={editSaving}
+                          onClick={() => setEditingId(null)}>Cancel editing</button>
+                      </div>
+                      {editError && <p role="alert">{editError}</p>}
+                    </form>
+                  ) : (<>
                   <strong>{template.name}</strong>
                   <p className="mb-1">{template.combination === 'SUM' ? 'Add together' : 'Compare and choose'}</p>
                   <ul>{template.criteria.map((criterion) => (
                     <li key={criterion.id}>{criterionLabels[criterion.type]}: {criterion.value}</li>
                   ))}</ul>
+                  <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => startEditing(template)}>
+                    Edit template {template.name}
+                  </button>{' '}
                   <RenameButton label={`Rename template ${template.name}`} currentName={template.name}
                     url={`/api/criteria-templates/${template.id}`}
                     onRenamed={(name) => {
@@ -226,6 +295,7 @@ export function CriteriaTemplates({ onTemplateDeleted, onTemplateRenamed }: {
                       setTemplates(state.templates.filter((t) => t.id !== template.id))
                       onTemplateDeleted?.(template.id)
                     }} />
+                  </>)}
                 </li>
               ))}
             </ul>
